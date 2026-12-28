@@ -29,9 +29,12 @@ class CryptoStoreCoreOrchestratorMixin:
         self._init_storage_backend(namespace_key)
         self._init_persist_infrastructure()
         self._initializing = True
-
-        self._init_memory_caches()
-        self._init_identity_state()
+        try:
+            self._init_memory_caches()
+            self._init_identity_state()
+        except Exception:
+            self.close()
+            raise
         self._initializing = False
 
 

@@ -9,7 +9,7 @@ from typing import Any
 from astrbot.api import logger
 from astrbot.api.message_components import Video
 
-from ..common import send_content
+from ..common import _check_olm_startup, send_content
 from .build import _build_video_content
 
 
@@ -63,6 +63,7 @@ async def send_video(
     upload_size_limit: int,
     thread_is_falling_back: bool | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     video_path = await segment.convert_to_file_path()
     filename = Path(video_path).name
 

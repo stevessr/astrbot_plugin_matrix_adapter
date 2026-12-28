@@ -9,7 +9,7 @@ from typing import Any
 from astrbot.api import logger
 from astrbot.api.message_components import Record
 
-from ..common import send_content
+from ..common import _check_olm_startup, send_content
 from .build import _build_audio_content
 
 
@@ -53,6 +53,7 @@ async def send_audio(
     upload_size_limit: int,
     thread_is_falling_back: bool | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     audio_path = await segment.convert_to_file_path()
     filename = Path(audio_path).name
 

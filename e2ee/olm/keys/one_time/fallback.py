@@ -16,43 +16,49 @@ class OlmMachineFallbackKeyMixin:
         Returns:
             签名的 fallback key 字典
         """
-        if not self._account:
-            raise RuntimeError("Olm 账户未初始化")
+        with self._olm_lock:
+            if not self._account:
+                raise RuntimeError("Olm 账户未初始化")
 
-        # 生成新的 fallback key
-        self._account.generate_fallback_key()
+            # Do not evict the previous private key just to retry an upload.
+            if not self._account.fallback_key:
+                self._account.generate_fallback_key()
 
-        # 获取 fallback key
-        fallback_key = self._account.fallback_key
+            # 获取 fallback key
+            fallback_key = self._account.fallback_key
 
-        if not fallback_key:
-            logger.warning("没有可用的 fallback key")
-            return {}
+            if not fallback_key:
+                logger.warning("没有可用的 fallback key")
+                return {}
 
-        # 签名 fallback key
-        signed_keys = {}
-        for key_id, key in fallback_key.items():
-            key_str = key.to_base64()
-            signed_key = {
-                "key": key_str,
-                "fallback": True,  # 标记为 fallback key
-            }
+            # 签名 fallback key
+            signed_keys = {}
+            for key_id, key in fallback_key.items():
+                key_str = key.to_base64()
+                signed_key = {
+                    "key": key_str,
+                    "fallback": True,  # 标记为 fallback key
+                }
 
-            # 生成签名
-            key_json = _canonical_json(signed_key)
-            signature = self._account.sign(key_json.encode()).to_base64()
-            signed_key["signatures"] = {
-                self.user_id: {f"ed25519:{self.device_id}": signature}
-            }
+                # 生成签名
+                key_json = _canonical_json(signed_key)
+                signature = self._account.sign(key_json.encode()).to_base64()
+                signed_key["signatures"] = {
+                    self.user_id: {f"ed25519:{self.device_id}": signature}
+                }
 
-            signed_keys[f"signed_curve25519:{key_id}"] = signed_key
+                signed_keys[f"signed_curve25519:{key_id}"] = signed_key
 
-        logger.info(f"生成了 {len(signed_keys)} 个 fallback key")
-        return signed_keys
+            # Persist generated fallback key before /keys/upload.
+            self._save_account()
+
+            logger.info(f"生成了 {len(signed_keys)} 个 fallback key")
+            return signed_keys
 
     def get_unpublished_fallback_key_count(self) -> int:
         """获取未发布的 fallback key 数量"""
-        if not self._account:
-            return 0
-        # vodozemac 的 fallback_key 属性返回未标记为已发布的 fallback key
-        return len(self._account.fallback_key) if self._account.fallback_key else 0
+        with self._olm_lock:
+            if not self._account:
+                return 0
+            # vodozemac 的 fallback_key 属性返回未标记为已发布的 fallback key
+            return len(self._account.fallback_key) if self._account.fallback_key else 0

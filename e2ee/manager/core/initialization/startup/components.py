@@ -12,14 +12,28 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
     async def _init_olm_components(self):
         """创建存储和加密机器。"""
         store_cls = resolve_manager_symbol("CryptoStore", _DEFAULT_CRYPTO_STORE)
-        self._store = store_cls(
-            self.store_path,
-            self.user_id,
-            self.device_id,
-            namespace_key=self._store_namespace,
-        )
         olm_cls = resolve_manager_symbol("OlmMachine", _DEFAULT_OLM_MACHINE)
-        self._olm = olm_cls(self._store, self.user_id, self.device_id)
+        store = None
+        try:
+            store = store_cls(
+                self.store_path,
+                self.user_id,
+                self.device_id,
+                namespace_key=self._store_namespace,
+            )
+            olm = olm_cls(store, self.user_id, self.device_id)
+        except Exception:
+            # The adapter must not treat an unreadable local identity as
+            # permission to continue sending without encryption.
+            self.olm_startup_failed = True
+            self._initialized = False
+            if store is not None:
+                store.close()
+            raise
+
+        self._store = store
+        self._olm = olm
+        self.olm_startup_failed = False
 
         # 上传设备密钥
         await self._upload_device_keys()

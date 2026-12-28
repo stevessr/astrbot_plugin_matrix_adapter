@@ -43,30 +43,31 @@ class E2EEManagerDeviceKeysCoreMixin:
                 else:
                     logger.debug("设备密钥包含所有必要的加密算法")
 
-            one_time_keys, fallback_keys = self._prepare_one_time_and_fallback_keys(
-                server_otk_count
-            )
-
-            if device_keys or one_time_keys or fallback_keys:
-                logger.debug("正在上传密钥到服务器...")
-                response = await self.client.upload_keys(
-                    device_keys=device_keys,
-                    one_time_keys=one_time_keys if one_time_keys else None,
-                    fallback_keys=fallback_keys if fallback_keys else None,
+            async with self._key_upload_lock():
+                one_time_keys, fallback_keys = self._prepare_one_time_and_fallback_keys(
+                    server_otk_count
                 )
-                if "error" in response or "errcode" in response:
-                    logger.error(f"密钥上传失败：{response}")
-                    return
 
-                self._olm.mark_keys_as_published()
+                if device_keys or one_time_keys or fallback_keys:
+                    logger.debug("正在上传密钥到服务器...")
+                    response = await self.client.upload_keys(
+                        device_keys=device_keys,
+                        one_time_keys=one_time_keys if one_time_keys else None,
+                        fallback_keys=fallback_keys if fallback_keys else None,
+                    )
+                    if "error" in response or "errcode" in response:
+                        logger.error(f"密钥上传失败：{response}")
+                        return
 
-                counts = response.get("one_time_key_counts", {})
-                logger.info(f"密钥已上传，一次性密钥数量：{counts}")
+                    self._olm.mark_keys_as_published()
 
-                if device_keys:
-                    await self._verify_uploaded_device_keys()
-            else:
-                logger.debug("没有需要上传的密钥")
+                    counts = response.get("one_time_key_counts", {})
+                    logger.info(f"密钥已上传，一次性密钥数量：{counts}")
+
+                    if device_keys:
+                        await self._verify_uploaded_device_keys()
+                else:
+                    logger.debug("没有需要上传的密钥")
 
         except Exception as e:
             import traceback

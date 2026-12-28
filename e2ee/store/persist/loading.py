@@ -4,19 +4,29 @@ from astrbot.api import logger
 class CryptoStorePersistLoadingMixin:
     def _load_all(self):
         """从磁盘加载所有存储数据"""
+        # A failed read must never be treated as an empty Olm store.
+        account = self._data_store.get(self._RECORD_ACCOUNT, strict=True)
+        sessions = self._data_store.get(self._RECORD_SESSIONS, strict=True)
+        if account is not None:
+            if not isinstance(account, dict) or not isinstance(
+                account.get("pickle"), str
+            ):
+                raise ValueError("Olm 账户记录格式错误")
+            self._account_pickle = account["pickle"]
+            if not self._account_pickle:
+                raise ValueError("Olm 账户记录为空")
+        elif self._has_device_record:
+            raise ValueError("已绑定的 Olm 设备缺少账户记录")
+        if sessions is not None:
+            if (
+                not isinstance(sessions, dict)
+                or not all(isinstance(records, list) for records in sessions.values())
+                or (sessions and not self._account_pickle)
+            ):
+                raise ValueError("Olm 会话记录缺少有效账户或格式错误")
+            self._olm_sessions = sessions
+
         try:
-            account_data = self._read_record(self._RECORD_ACCOUNT)
-            if isinstance(account_data, dict):
-                pickle = account_data.get("pickle")
-                if isinstance(pickle, str):
-                    self._account_pickle = pickle
-                logger.debug("加载了 Olm 账户")
-
-            sessions_data = self._read_record(self._RECORD_SESSIONS)
-            if isinstance(sessions_data, dict):
-                self._olm_sessions = sessions_data
-                logger.debug(f"加载了 {len(self._olm_sessions)} 个 Olm 会话")
-
             megolm_inbound_data = self._read_record(self._RECORD_MEGOLM_INBOUND)
             if isinstance(megolm_inbound_data, dict):
                 self._megolm_inbound = megolm_inbound_data

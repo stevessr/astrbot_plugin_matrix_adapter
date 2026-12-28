@@ -54,28 +54,26 @@ class E2EEManagerKeyMaintenanceMixin:
                 return
             self._last_otk_maintenance_ts = now
 
-            keys_to_generate = max(0, DEFAULT_ONE_TIME_KEYS_COUNT - server_otk_count)
-            one_time_keys = {}
-            if needs_otk_refill and keys_to_generate > 0:
-                one_time_keys = self._olm.generate_one_time_keys(keys_to_generate)
+            async with self._key_upload_lock():
+                one_time_keys, fallback_keys = self._prepare_one_time_and_fallback_keys(
+                    server_otk_count,
+                    refill=needs_otk_refill,
+                    replace_fallback=needs_fallback_replacement,
+                )
 
-            fallback_keys = {}
-            if needs_fallback_replacement:
-                fallback_keys = self._olm.generate_fallback_key()
+                if not one_time_keys and not fallback_keys:
+                    return
 
-            if not one_time_keys and not fallback_keys:
-                return
+                response = await self.client.upload_keys(
+                    one_time_keys=one_time_keys if one_time_keys else None,
+                    fallback_keys=fallback_keys if fallback_keys else None,
+                )
 
-            response = await self.client.upload_keys(
-                one_time_keys=one_time_keys if one_time_keys else None,
-                fallback_keys=fallback_keys if fallback_keys else None,
-            )
+                if "error" in response or "errcode" in response:
+                    logger.warning(f"自动补充一次性密钥失败：{response}")
+                    return
 
-            if "error" in response or "errcode" in response:
-                logger.warning(f"自动补充一次性密钥失败：{response}")
-                return
-
-            self._olm.mark_keys_as_published()
+                self._olm.mark_keys_as_published()
             updated_counts = response.get("one_time_key_counts", {})
             actions = []
             if one_time_keys:

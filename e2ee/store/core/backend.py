@@ -18,6 +18,7 @@ class CryptoStoreCoreBackendMixin:
             storage_backend_config=self.storage_backend_config,
             json_filename_resolver=self._json_filename_resolver,
             store_name="crypto",
+            allow_json_fallback=False,
         )
 
 

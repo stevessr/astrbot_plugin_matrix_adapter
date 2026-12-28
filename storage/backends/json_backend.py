@@ -27,13 +27,18 @@ class JsonBackend:
     def _path_for_key(self, record_key: str) -> Path:
         return self.folder_path / self._filename_resolver(record_key)
 
-    def get(self, record_key: str) -> Any | None:
+    def get(self, record_key: str, *, strict: bool = False) -> Any | None:
         path = self._path_for_key(record_key)
-        if not path.exists():
-            return None
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if strict and data is None:
+                raise ValueError("Unexpected null record")
+            return data
+        except FileNotFoundError:
+            return None
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
+            if strict:
+                raise
             logger.debug(f"Failed to read json record {record_key}: {e}")
             return None
 

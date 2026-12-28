@@ -2,6 +2,7 @@
 
 from astrbot.api.event import MessageChain
 
+from ...events.common import _check_olm_startup
 from .context import SendContext, build_send_context
 from .segments import send_segments
 
@@ -20,6 +21,7 @@ async def send_with_client_impl(
     thread_is_falling_back: bool | None = None,
 ) -> int:
     """Send a message chain using the provided client."""
+    _check_olm_startup(e2ee_manager)
     context = await build_send_context(
         client,
         message_chain,

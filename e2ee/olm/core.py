@@ -5,6 +5,8 @@ Olm Machine - Olm/Megolm 加密操作封装
 注意：此模块需要安装 vodozemac 库。
 """
 
+from threading import RLock
+
 from ..megolm import OlmMachineMegolmMixin
 from ..store import CryptoStore
 from .account import OlmMachineAccountMixin
@@ -61,6 +63,9 @@ class OlmMachine(
         self._account: Account | None = None
 
         # Olm 会话缓存：sender_key -> [Session]
+        self._olm_lock = RLock()
+        self._conflicting_olm_sessions: dict[str, set[str]] = {}
+        self._unreadable_olm_sessions: dict[str, list[str]] = {}
         self._olm_sessions: dict[str, list[Session]] = {}
 
         # Megolm 会话缓存

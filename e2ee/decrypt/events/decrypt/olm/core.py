@@ -1,8 +1,8 @@
 """Olm event decryption orchestration."""
 
-import json
-
 from astrbot.api import logger
+
+from .....olm.types import OlmMessageReplay, OlmSessionWedged
 
 
 class E2EEManagerDecryptOlmOrchestratorMixin:
@@ -38,22 +38,18 @@ class E2EEManagerDecryptOlmOrchestratorMixin:
             logger.info(f"Olm 解密后事件类型：{inner_type}")
 
             return decrypted
-        except json.JSONDecodeError as je:
-            logger.error(f"Olm 解密后 JSON 解析失败：{je}")
-            logger.error(
-                f"明文内容（前 200 字符）：{str(plaintext)[:200] if plaintext else 'None'}"
-            )
+        except OlmMessageReplay:
+            logger.debug("丢弃重复投递的 Olm 消息")
             return None
-        except Exception as e:
-            logger.error(f"Olm 解密失败：{e}")
-
-            # 对于任何 Olm 解密失败，都尝试请求新会话
-            # 包括：未知一次性密钥、没有可用会话等情况
+        except OlmSessionWedged as e:
+            logger.warning(f"Olm 会话无法解密消息：{e}")
             if sender:
                 await self._request_new_session(sender_key, sender)
-            else:
-                logger.warning("Olm 解密失败但缺少 sender_user_id，跳过请求新会话")
-
+            return None
+        except Exception as e:
+            # Local storage failures and invalid payloads cannot be repaired
+            # by establishing another session with the sender.
+            logger.error(f"Olm 消息处理失败：{e}")
             return None
 
 
