@@ -7,6 +7,7 @@ class MatrixAuthTokenMixin:
     async def _login_via_token(self):
         self._log("info", "Logging in with access token...")
         original_error = None
+        soft_logout = False
 
         try:
             self.client.restore_login(
@@ -18,13 +19,12 @@ class MatrixAuthTokenMixin:
             sync_response = await self.client.sync(timeout=0, full_state=False)
             if "error" in sync_response or "errcode" in sync_response:
                 error_msg = sync_response.get("error", "Unknown error")
+                soft_logout = sync_response.get("soft_logout") is True
                 raise RuntimeError(f"Token validation failed: {error_msg}")
 
             whoami = await self.client.whoami()
             self.user_id = whoami.get("user_id", self.user_id)
-            device_id = whoami.get("device_id")
-            if device_id:
-                self.config.set_device_id(device_id)
+            self._adopt_device_id(whoami.get("device_id"))
             self._log("info", f"Successfully logged in as {self.user_id}")
             return
 
@@ -38,6 +38,8 @@ class MatrixAuthTokenMixin:
                 or "Unknown access token" in error_str
                 or "Token validation failed" in error_str
             )
+            soft_logout = soft_logout or getattr(e, "soft_logout", False)
+            self._session_lost = is_token_invalid and not soft_logout
 
             if not is_token_invalid:
                 raise RuntimeError(
@@ -60,6 +62,7 @@ class MatrixAuthTokenMixin:
                 return
 
             except Exception as refresh_error:
+                self._record_refresh_rejection(refresh_error)
                 self._log("error", f"Token refresh failed: {refresh_error}")
 
         if self.password:

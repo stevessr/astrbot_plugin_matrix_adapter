@@ -15,11 +15,17 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
         olm_cls = resolve_manager_symbol("OlmMachine", _DEFAULT_OLM_MACHINE)
         store = None
         try:
+            # Resolved here because login may still change the device ID after
+            # construction. Cross-signing keys, trust records and the backup key
+            # belong to the user and stay in self.store_path.
+            store_path, namespace_key = store_cls.locate(
+                self.store_path, self._store_namespace, self.user_id, self.device_id
+            )
             store = store_cls(
-                self.store_path,
+                store_path,
                 self.user_id,
                 self.device_id,
-                namespace_key=self._store_namespace,
+                namespace_key=namespace_key,
             )
             olm = olm_cls(store, self.user_id, self.device_id)
         except Exception:
@@ -78,6 +84,7 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
             request_secret_from_devices=self.request_secret_from_devices,
             repair_current_device_keys=self._upload_device_keys,
             oauth_uia_callback=self.oauth_uia_callback,
+            store_path=self.store_path,
             namespace_key=self._store_namespace,
         )
 

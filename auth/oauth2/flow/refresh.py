@@ -8,6 +8,14 @@ import aiohttp
 from ..core import _log
 
 
+class OAuthTokenRefreshError(Exception):
+    """The token endpoint refused the refresh token."""
+
+    def __init__(self, status: int, error_text: str):
+        self.status = status
+        super().__init__(f"Token refresh failed: {error_text}")
+
+
 class MatrixOAuth2FlowRefreshMixin:
     async def refresh_access_token(self) -> dict[str, Any]:
         """
@@ -47,7 +55,7 @@ class MatrixOAuth2FlowRefreshMixin:
                 ) as response:
                     if response.status != 200:
                         error_text = await response.text()
-                        raise Exception(f"Token refresh failed: {error_text}")
+                        raise OAuthTokenRefreshError(response.status, error_text)
 
                     token_response = await response.json()
 

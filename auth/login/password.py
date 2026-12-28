@@ -40,9 +40,7 @@ class MatrixAuthPasswordMixin:
                 device_id=self.device_id,
             )
             self.user_id = response.get("user_id")
-            device_id = response.get("device_id")
-            if device_id:
-                self.config.set_device_id(device_id)
+            self._adopt_device_id(response.get("device_id"))
             self.access_token = response.get("access_token")
             self.refresh_token = response.get("refresh_token")
             self._log("info", f"Successfully logged in as {self.user_id}")

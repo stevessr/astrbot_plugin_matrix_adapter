@@ -30,6 +30,8 @@ class MatrixAuthIdentityMixin:
         self.oauth2_handler = None
         self._active_auth_webhook_handler = None
         self._device_id_rotated_for_reauth = False
+        self._session_lost = True
+        self._reauth_device_id: str | None = None
 
     def _log(self, level, msg):
         extra = {"plugin_tag": "matrix", "short_levelname": level[:4].upper()}
@@ -49,9 +51,43 @@ class MatrixAuthIdentityMixin:
         except Exception:
             return getattr(self.config, "device_id", None)
 
+    def _adopt_device_id(self, device_id: str | None) -> None:
+        """Use the device the server bound the access token to everywhere."""
+        if not device_id:
+            return
+        self.config.set_device_id(device_id)
+        self.client.device_id = device_id
+
+    def _record_token_rejection(self, error: Exception) -> None:
+        """Only an M_UNKNOWN_TOKEN without soft_logout destroys the session."""
+        self._session_lost = getattr(
+            error, "errcode", None
+        ) == "M_UNKNOWN_TOKEN" and not getattr(error, "soft_logout", False)
+
+    def _record_refresh_rejection(self, error: Exception) -> None:
+        """A refused refresh ends the session unless it repeats soft_logout.
+
+        Network failures, rate limits and server errors say nothing about the
+        session, so the verdict on the access token stands.
+        """
+        status = getattr(error, "status", None)
+        if isinstance(status, int) and 400 <= status < 500 and status != 429:
+            self._session_lost = not getattr(error, "soft_logout", False)
+
     def _reset_device_id_for_reauth(self, reason: str) -> str | None:
+        """Choose the device ID for logging in again.
+
+        Matrix lets a client keep its device and encryption state only after a
+        soft logout. Otherwise the server has destroyed the device, and its
+        state must not be reused under the same ID.
+        """
         if self._device_id_rotated_for_reauth:
             return self._current_device_id_for_logging()
+
+        if not self._session_lost:
+            self._reauth_device_id = self._current_device_id_for_logging()
+            self._log("info", f"Keeping the current device_id for re-auth ({reason})")
+            return self._reauth_device_id
 
         reset_device_id = getattr(self.config, "reset_device_id", None)
         if not callable(reset_device_id):
@@ -66,6 +102,7 @@ class MatrixAuthIdentityMixin:
 
         previous_device_id = self._current_device_id_for_logging()
         new_device_id = reset_device_id()
+        self._reauth_device_id = new_device_id
         if hasattr(self.client, "device_id"):
             try:
                 self.client.device_id = new_device_id

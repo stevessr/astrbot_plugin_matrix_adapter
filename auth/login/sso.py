@@ -42,9 +42,7 @@ class MatrixAuthSsoMixin:
         if self.user_id:
             self.config.user_id = self.user_id
 
-        device_id = response.get("device_id")
-        if device_id:
-            self.config.set_device_id(device_id)
+        self._adopt_device_id(response.get("device_id"))
         self.access_token = response.get("access_token")
         self.refresh_token = response.get("refresh_token")
 

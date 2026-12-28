@@ -25,6 +25,8 @@ class MatrixAuthOAuth2Mixin:
                 client_id=self.client_id,
                 client_secret=self.client_secret,
                 redirect_uri=redirect_uri,
+                # OAuth clients allocate the device ID through the login scope.
+                device_id=self._reauth_device_id,
             )
             self._active_auth_webhook_handler = (
                 self.oauth2_handler if redirect_uri else None
@@ -61,9 +63,7 @@ class MatrixAuthOAuth2Mixin:
             if self.user_id:
                 self.config.user_id = self.user_id
 
-            device_id = response.get("device_id")
-            if device_id:
-                self.config.set_device_id(device_id)
+            self._adopt_device_id(response.get("device_id"))
             self.access_token = response.get("access_token")
             self.refresh_token = response.get("refresh_token")
 

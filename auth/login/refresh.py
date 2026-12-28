@@ -22,6 +22,7 @@ class MatrixAuthRefreshMixin:
             self._config_needs_save = True
 
         except Exception as e:
+            self._record_refresh_rejection(e)
             self._log("error", f"Failed to refresh OAuth2 token: {e}")
             raise RuntimeError(f"Token refresh failed: {e}")
 

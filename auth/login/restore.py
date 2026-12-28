@@ -33,12 +33,14 @@ class MatrixAuthRestoreMixin:
             if user_id:
                 self.user_id = user_id
                 self.config.user_id = user_id
+            self._adopt_device_id(whoami.get("device_id"))
 
             self._log("info", f"Restored OAuth2 session for {self.user_id}")
             return True
 
         except Exception as e:
             self._log("info", f"Stored Access Token invalid: {e}")
+            self._record_token_rejection(e)
 
             if self.refresh_token:
                 self._log("info", "Attempting to refresh OAuth2 token...")

@@ -13,6 +13,8 @@ class MatrixAuthDispatchMixin:
 
     async def _login_wrapper(self):
         self._device_id_rotated_for_reauth = False
+        self._session_lost = True
+        self._reauth_device_id = None
         # Always try to load token first for potential restoration
         self._load_token()
 
