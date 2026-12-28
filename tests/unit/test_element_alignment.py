@@ -631,6 +631,44 @@ class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(sticker_chain.chain[0].info.thumbnail_url)
         sticker_receiver._download_encrypted_media_file.assert_awaited_once()
 
+    async def test_encrypted_media_never_falls_back_to_plaintext_url(self):
+        cases = (
+            ("receiver.events.image", "handle_image", "pic.png", "加密图片下载或解密失败"),
+            ("receiver.events.video", "handle_video", "clip.mp4", "加密视频下载或解密失败"),
+            ("receiver.events.file", "handle_file", "doc.pdf", "加密文件下载或解密失败"),
+            ("receiver.events.audio.handler", "handle_audio", "voice.ogg", "加密语音下载或解密失败"),
+            ("receiver.events.sticker", "handle_sticker", "cat.png", "加密贴纸下载或解密失败"),
+        )
+        for mod_name, fn_name, body, expected_msg in cases:
+            with self.subTest(handler=mod_name):
+                handler = getattr(load_module(mod_name), fn_name)
+                chain = types.SimpleNamespace(chain=[])
+                receiver = types.SimpleNamespace(
+                    client=object(),
+                    mxc_converter=lambda url: f"https://cdn.example.org/{url}",
+                    _is_media_over_auto_download_limit=lambda size: False,
+                    _should_auto_download_media=lambda kind: True,
+                    _download_encrypted_media_file=AsyncMock(
+                        side_effect=RuntimeError("bad key")
+                    ),
+                    _download_media_file=AsyncMock(return_value="/tmp/plain"),
+                    _extract_media_size=lambda content: 10,
+                    _normalize_media_size=lambda size: size,
+                )
+                event = types.SimpleNamespace(
+                    content={
+                        "body": body,
+                        "url": "mxc://example.org/plain",
+                        "file": {"url": "mxc://example.org/enc"},
+                        "info": {"mimetype": "application/octet-stream", "size": 10},
+                    },
+                    body=body,
+                )
+                await handler(receiver, chain, event, "")
+                receiver._download_media_file.assert_not_awaited()
+                self.assertEqual(len(chain.chain), 1)
+                self.assertIn(expected_msg, chain.chain[0].text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,7 @@ async def handle_image(receiver, chain, event, _: str):
     media_block = _extract_media_block(content)
     info_data = content.get("info") or {}
     file_info = content.get("file")
-    # MSC3267: fall back to the m.media block when legacy url/info are absent
+    # Extensible Events: fall back to the m.media block when legacy url/info are absent
     mxc_url = content.get("url") or media_block.get("mxc")
     if not info_data and media_block:
         info_data = {
@@ -47,9 +47,12 @@ async def handle_image(receiver, chain, event, _: str):
             rendered = True
         except Exception as e:
             logger.error(f"Failed to download Matrix encrypted image: {e}")
+            chain.chain.append(Plain(f"[加密图片下载或解密失败：{filename}]"))
+            rendered = True
 
     if (
         not rendered
+        and not file_info
         and mxc_url
         and receiver.client
         and receiver._should_auto_download_media("m.image")

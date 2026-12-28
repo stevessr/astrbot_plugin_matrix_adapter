@@ -45,9 +45,12 @@ async def handle_video(receiver, chain, event, _: str):
             rendered = True
         except Exception as e:
             logger.error(f"Failed to download Matrix encrypted video: {e}")
+            chain.chain.append(Plain(f"[加密视频下载或解密失败：{filename}]"))
+            rendered = True
 
     if (
         not rendered
+        and not file_info
         and mxc_url
         and receiver.client
         and receiver._should_auto_download_media("m.video")

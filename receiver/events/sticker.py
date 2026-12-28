@@ -59,7 +59,7 @@ async def handle_sticker(receiver, chain, event, _: str):
             except Exception as e:
                 logger.error(f"Failed to download Matrix encrypted sticker: {e}")
 
-        if mxc_url:
+        if mxc_url and not file_info and not thumbnail_file:
             try:
                 cache_path = await receiver._download_media_file(
                     mxc_url,
@@ -78,7 +78,7 @@ async def handle_sticker(receiver, chain, event, _: str):
             except Exception as e:
                 logger.error(f"Failed to download Matrix sticker: {e}")
 
-    if mxc_url and not file_info:
+    if mxc_url and not file_info and not thumbnail_file:
         sticker = Sticker(
             body=event.body,
             url=mxc_url,
@@ -91,6 +91,12 @@ async def handle_sticker(receiver, chain, event, _: str):
             chain.chain.append(
                 Plain(
                     f"[贴纸过大，已跳过自动下载：{event.content.get('body', 'sticker.png')}]"
+                )
+            )
+        elif file_info or thumbnail_file:
+            chain.chain.append(
+                Plain(
+                    f"[加密贴纸下载或解密失败：{event.content.get('body', 'sticker.png')}]"
                 )
             )
         else:

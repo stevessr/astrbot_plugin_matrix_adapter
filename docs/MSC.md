@@ -115,13 +115,13 @@
 | MSC1946 / MSC2472 SSSS | ✅ | secret storage / sharing |
 | MSC2241 in-room verification | ✅ | `m.room.message` verification request + room verification events |
 | MSC2858 multiple SSO providers | ✅ fixed | `idp_id` 使用 stable `/login/sso/redirect/{idpId}`，若 server advertise providers 则未知 ID 本地拒绝 |
-| MSC1544 QR verification | ⚠️ partial | 同账号 `0x01/0x02`：stable show/scan/`m.reciprocate.v1`、QR payload binding、done 与 cross-signing trust flow 已实现；跨用户 `0x00` / in-room QR 尚未实现 |
+| MSC1544 QR verification | ✅ | 同账号 `0x01/0x02` 与跨用户 `0x00`：show/scan/`m.reciprocate.v1`、QR payload binding、done、in-room QR 与 `user_signing_key` 发布已实现 |
 | MSC2403 knock | ✅ | stable knock endpoint/sync |
 | MSC2844 v3 endpoints | ✅ | 常规 Client-Server endpoint 已使用 stable v3/v1 路径 |
 
 ### v1.1 QR Verification 安全边界
 
-QR verification 会直接影响 cross-signing trust，因此这里按真实安全边界记为 **partial**。同账号设备自验证已覆盖 `m.qr_code.show.v1` / `m.qr_code.scan.v1` / `m.reciprocate.v1`、modes `0x01/0x02`、UTF-8 request ID 的二进制 payload binding、扫码 key 校验、shared-secret 校验、key mismatch cancel、done gating、device-store 与 cross-signing trust publication；新设备随后可请求缺失 cross-signing / backup secrets。当前 QR 协商明确限制为同账号，MSC1544 的跨用户 mode `0x00` 与相应 in-room QR trust flow 尚未实现，因此不宣称 full support。
+QR verification 已覆盖同账号 `0x01/0x02` 与跨用户 `0x00` 的 `m.qr_code.show.v1` / `m.qr_code.scan.v1` / `m.reciprocate.v1`、UTF-8 request ID 二进制 payload binding、扫码 key 校验、shared-secret 校验、key mismatch cancel、done gating、in-room QR 传输、TOFU master-key 钉扎更新与 `user_signing_key` 跨用户签名发布；同时 PR #18 状态机加固已绑定 session 身份、强制步骤前置顺序、失败即中止（fail-closed）并刷新/清理超时任务。
 
 ## v1.2
 
@@ -147,7 +147,7 @@ QR verification 会直接影响 cross-signing trust，因此这里按真实安�
 | MSC2674 structured relations | ✅ | `m.relates_to` 原样支持 |
 | MSC2675/MSC3666 relation aggregation | ✅ | parser 保留/应用 bundled relation data |
 | MSC3787 `knock_restricted` | ✅ | receiver/sender 接受新 join rule |
-| MSC3700 Megolm `sender_key/device_id` deprecation | ✅ security semantics | 出站继续发送兼容字段；入站来源绑定使用 session provenance + validated device keys |
+| MSC3700 Megolm `sender_key/device_id` deprecation | ✅ | 出站默认省略已弃用 `sender_key`/`device_id`（保留 `include_deprecated_metadata=True` 兼容选项）；入站来源绑定使用 session provenance + validated device keys |
 | UIA `type` may be omitted | ✅ | OAuth UIA completion 支持 session-only payload |
 
 此前普通 password/token login 虽能保存 refresh token、也实现 `/refresh`，但没有请求 refresh token。现在登录 payload 默认包含 `{"refresh_token": true}`，标准 Matrix refresh 链路真正闭环。
@@ -237,24 +237,27 @@ POST /_matrix/client/v3/publicRooms?server=remote.example
 ## v1.18
 
 - ✅ OAuth account management/device grant、account moderation、recent emoji、forced forget、`/send` redactions、reporting improvements、animated images。
-- ⚠️ MSC4153 remains partial。
+- ✅ MSC4153 `master_key -> self_signing_key -> device_key` 信任链校验、TOFU master-key 钉扎与 `exclude_insecure_devices`（默认关闭以保持兼容）。
 
 ## v1.19
 
 - ✅ Mutual Rooms、`unsigned.replaces_state`、`m.key_backup`、Image Packs、directory order。
 - ✅ strict MXC grammar、EncryptedFile validation、`/context` token mapping、SAS commitment clarification。
-- ⚠️ MSC4268 core history sharing present; full `m.room_key_bundle` intentionally incomplete pending trust/encrypted-attachment audit。
+- ✅ MSC4268 `m.room_key_bundle`（仅导出 `shared_history=true` 会话、AES-256-CTR 加密上传、乱序 `pending_key_bundles` 持久化与进房导入）。
 
 ## E2EE 安全边界
 
-- MSC1544：只有 QR constants/header，没有完整 trust flow，因此不计为支持。
-- MSC4153：同账号 verified-device policy 已有；跨用户 master/self-signing trust chain 未完整强制，因此继续标 partial。
-- MSC4268：`shared_history`、Key Backup、安全轮换已有；完整 bundle attachment encryption/import/trust validation 未完成前不主动发送 `m.room_key_bundle`。
+- MSC1544：同账号（`0x01/0x02`）与跨用户（`0x00`）QR 验证、in-room 传输与跨用户签名发布已实现；未完成实机 Element 端到端互操作验收。
+- MSC4153：`master_key -> self_signing_key -> device_key` 链校验与 TOFU 钉扎已实现；`exclude_insecure_devices` 默认 `False` 兼容旧环境，但已钉扎 `master_key` 发生意外变更时始终阻断并下发 `m.unverified`。
+- MSC4268：`m.room_key_bundle` 导出/加密上传/乱序缓存/进房导入已实现，仅包含 `shared_history=true` 会话；未完成实机 Element 端到端互操作验收。
 - SAS legacy MAC：没有 libolm-compatible backend 时不生成伪兼容结果，fail closed。
+- SAS 验证后端：无可用 DH/SAS backend 时拒绝发起/接受验证（fail closed），不生成伪造公钥或推导密钥。
+- 加密附件接收：`image`/`video`/`file`/`audio`/`sticker` 在存在 `file`（或 `thumbnail_file`）时禁止回退下载明文 `url`，解密/下载失败显式提示 `[加密<类型>下载或解密失败：<filename>]`。
 
 ## Regression 测试索引
 
 - `tests/unit/test_matrix_v101_stable.py`
+- `tests/unit/test_matrix_v101_verification_state_machine.py`
 - `tests/unit/test_matrix_v102_stable.py`
 - `tests/unit/test_matrix_v103_stable.py`
 - `tests/unit/test_matrix_v104_stable.py`
