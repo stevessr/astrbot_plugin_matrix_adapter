@@ -16,7 +16,8 @@ class MatrixAdapterRuntimeShutdownMixin:
                 self.runtime_state.mark_sync_stopped()
 
             try:
-                await self.client.set_presence("offline")
+                # Presence is best-effort within AstrBot's shutdown budget.
+                await asyncio.wait_for(self.client.set_presence("offline"), timeout=1.0)
                 if getattr(self, "runtime_state", None):
                     self.runtime_state.mark_presence_updated()
             except Exception as e:
