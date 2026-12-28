@@ -13,6 +13,8 @@ class CryptoStoreCoreConstantsMixin:
     _RECORD_MEGOLM_OUTBOUND_META = "megolm_outbound_meta"
     _RECORD_DEVICE_KEYS = "device_keys"
     _RECORD_STORED_DEVICE_ID = "stored_device_id"
+    _RECORD_OLM_MESSAGE_HASHES = "olm_message_hashes"
+    _MAX_OLM_MESSAGE_HASHES = 4096
     _PERSIST_QUEUE_WAIT_TIMEOUT_SECONDS = 15.0
     _PERSIST_FLUSH_TIMEOUT_SECONDS = 10.0
     _LEGACY_FILES = {
@@ -25,6 +27,7 @@ class CryptoStoreCoreConstantsMixin:
         _RECORD_MEGOLM_OUTBOUND_META: "megolm_outbound_meta.json",
         _RECORD_DEVICE_KEYS: "device_keys.json",
         _RECORD_STORED_DEVICE_ID: "stored_device_id.json",
+        _RECORD_OLM_MESSAGE_HASHES: "olm_message_hashes.json",
     }
 
 

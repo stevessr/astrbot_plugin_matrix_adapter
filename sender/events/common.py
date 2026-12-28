@@ -1,4 +1,9 @@
+import asyncio
+from pathlib import Path
+from typing import Any
+
 from aiohttp import ClientConnectionError
+
 from astrbot.api import logger
 
 from ...client.base.errors import describe_matrix_error
@@ -9,6 +14,7 @@ from ...constants import (
     M_ROOM_MESSAGE,
     MEGOLM_ALGO,
 )
+from ...utils.media_crypto import encrypt_encrypted_file
 
 
 class SendBlockedError(RuntimeError):
@@ -33,6 +39,7 @@ def is_transient(error: Exception) -> bool:
 def describe_error(error: Exception) -> str:
     """Identify an error without its message, which may quote message text."""
     if isinstance(error, SendBlockedError) and str(error) in {
+        "Encrypted media upload requires plaintext bytes",
         "Invalid Matrix ciphertext",
         "Invalid Matrix room encryption state",
         "Matrix encryption failed",
@@ -64,16 +71,8 @@ def _encrypted_payload_without_relation(content: dict) -> dict:
     return payload
 
 
-async def encrypt_content(manager, room_id: str, msg_type: str, content: dict) -> dict:
-    """Encrypt the payload and expose only the aggregation relation."""
-    if manager is None:
-        raise SendBlockedError("Matrix encryption manager unavailable")
-    payload = _encrypted_payload_without_relation(content)
-    try:
-        encrypted = await manager.encrypt_message(room_id, msg_type, payload)
-    except Exception as error:  # noqa: BLE001 - redact untrusted exception text
-        logger.warning(f"Matrix encryption failed: {describe_error(error)}")
-        raise MessageEncryptionError("Matrix encryption failed") from None
+def validate_megolm_envelope(encrypted: object) -> dict:
+    """Validate and normalize a Megolm ``m.room.encrypted`` envelope."""
     if (
         not isinstance(encrypted, dict)
         or encrypted.get("algorithm") != MEGOLM_ALGO
@@ -84,11 +83,24 @@ async def encrypt_content(manager, room_id: str, msg_type: str, content: dict) -
         )
     ):
         raise MessageEncryptionError("Invalid Matrix ciphertext")
-    envelope = {
+    return {
         key: encrypted[key]
         for key in ("algorithm", "ciphertext", "sender_key", "session_id", "device_id")
         if key in encrypted
     }
+
+
+async def encrypt_content(manager, room_id: str, msg_type: str, content: dict) -> dict:
+    """Encrypt the payload and expose only the aggregation relation."""
+    if manager is None:
+        raise SendBlockedError("Matrix encryption manager unavailable")
+    payload = _encrypted_payload_without_relation(content)
+    try:
+        encrypted = await manager.encrypt_message(room_id, msg_type, payload)
+    except Exception as error:  # noqa: BLE001 - redact untrusted exception text
+        logger.warning(f"Matrix encryption failed: {describe_error(error)}")
+        raise MessageEncryptionError("Matrix encryption failed") from None
+    envelope = validate_megolm_envelope(encrypted)
     return _copy_cleartext_relates_to(envelope, content)
 
 
@@ -143,6 +155,87 @@ def _check_olm_startup(e2ee_manager) -> None:
         raise RuntimeError("Olm 本地状态初始化失败，已停止发送消息")
 
 
+def _is_encrypted_for_room(client, room_id: str, is_encrypted_room: bool) -> bool:
+    if not isinstance(is_encrypted_room, bool):
+        raise SendBlockedError("Invalid Matrix room encryption state")
+    known = getattr(client, "is_room_known_encrypted", None)
+    if not is_encrypted_room and callable(known):
+        return known(room_id) is True
+    return is_encrypted_room
+
+
+def apply_media_file_field(
+    content: dict[str, Any], file_info: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Replace plaintext media URL references with the Matrix ``file`` object."""
+    if file_info is not None:
+        content.pop("url", None)
+        content["file"] = file_info
+        # Avoid leaving an unencrypted mxc pointer outside ``file``.
+        content.pop("org.matrix.msc3267.media", None)
+        content.pop("m.media", None)
+    return content
+
+
+async def upload_media_for_room(
+    client,
+    *,
+    room_id: str,
+    is_encrypted_room: bool,
+    e2ee_manager,
+    content_type: str,
+    filename: str,
+    data: bytes | None = None,
+    file_path: str | Path | None = None,
+) -> tuple[str, dict[str, Any] | None]:
+    """Upload media bytes, encrypting with AES-256-CTR in encrypted rooms."""
+    encrypted_room = _is_encrypted_for_room(client, room_id, is_encrypted_room)
+    if not encrypted_room:
+        if data is not None:
+            upload_resp = await client.upload_file(
+                data=data,
+                content_type=content_type,
+                filename=filename,
+            )
+        elif file_path is not None:
+            upload_resp = await client.upload_file_path(
+                file_path=file_path,
+                content_type=content_type,
+                filename=filename,
+            )
+        else:
+            raise ValueError("data or file_path is required for media upload")
+        return upload_resp["content_uri"], None
+
+    if e2ee_manager is None:
+        raise SendBlockedError("Matrix encryption manager unavailable")
+
+    if data is not None:
+        plaintext = data
+    elif file_path is not None:
+        plaintext = await asyncio.to_thread(Path(file_path).read_bytes)
+    else:
+        raise SendBlockedError("Encrypted media upload requires plaintext bytes")
+
+    try:
+        ciphertext, file_info = await asyncio.to_thread(
+            encrypt_encrypted_file, plaintext
+        )
+    except Exception as error:  # noqa: BLE001 - redact untrusted exception text
+        logger.warning(f"Matrix media encryption failed: {describe_error(error)}")
+        raise MessageEncryptionError("Matrix encryption failed") from None
+
+    # Do not leak the plaintext MIME type or filename when uploading ciphertext.
+    upload_resp = await client.upload_file(
+        data=ciphertext,
+        content_type="application/octet-stream",
+        filename="encrypted",
+    )
+    content_uri = upload_resp["content_uri"]
+    file_info["url"] = content_uri
+    return content_uri, file_info
+
+
 async def send_content(
     client,
     content: dict,
@@ -172,12 +265,7 @@ async def send_content(
     elif reply_to:
         content["m.relates_to"] = {"m.in_reply_to": {"event_id": reply_to}}
 
-    if not isinstance(is_encrypted_room, bool):
-        raise SendBlockedError("Invalid Matrix room encryption state")
-    # Sync can run during a long attachment upload or component conversion.
-    known = getattr(client, "is_room_known_encrypted", None)
-    if not is_encrypted_room and callable(known):
-        is_encrypted_room = known(room_id) is True
+    is_encrypted_room = _is_encrypted_for_room(client, room_id, is_encrypted_room)
     if is_encrypted_room and not _is_reaction(msg_type, content):
         content = await encrypt_content(e2ee_manager, room_id, msg_type, content)
         msg_type = M_ROOM_ENCRYPTED

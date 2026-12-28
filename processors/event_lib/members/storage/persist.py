@@ -12,6 +12,22 @@ class MatrixEventProcessorMemberStoragePersistMixin:
     def _init_member_storage(self):
         self.user_store = MatrixUserStore()
         self.room_member_store = MatrixRoomMemberStore()
+        self._bind_client_room_encryption_store()
+
+    def _bind_client_room_encryption_store(self) -> None:
+        client = getattr(self, "client", None)
+        store = getattr(self, "room_member_store", None)
+        if client is None or store is None:
+            return
+        mark = getattr(client, "mark_room_encrypted", None)
+        get_encrypted = getattr(store, "get_encrypted_rooms", None)
+        if callable(mark) and callable(get_encrypted):
+            for room_id in get_encrypted():
+                mark(room_id, persist=False)
+        set_persister = getattr(client, "set_encrypted_room_persister", None)
+        persist_fn = getattr(store, "mark_room_encrypted", None)
+        if callable(set_persister) and callable(persist_fn):
+            set_persister(persist_fn)
 
     async def _persist_interacted_user(self, room, event):
         """Persist profile info for interacted users."""

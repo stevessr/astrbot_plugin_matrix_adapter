@@ -5,7 +5,12 @@ from astrbot.api import logger
 from astrbot.api.message_components import File
 
 from ...constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES, M_MEDIA_KEY
-from .common import _check_olm_startup, send_content
+from .common import (
+    _check_olm_startup,
+    apply_media_file_field,
+    send_content,
+    upload_media_for_room,
+)
 
 
 async def send_file(
@@ -34,30 +39,35 @@ async def send_file(
     if file_size > size_limit:
         logger.warning(f"文件大小超过限制（{file_size} > {size_limit}），上传可能失败")
 
-    upload_resp = await client.upload_file_path(
+    content_uri, file_info = await upload_media_for_room(
+        client,
+        room_id=room_id,
+        is_encrypted_room=is_encrypted_room,
+        e2ee_manager=e2ee_manager,
         file_path=file_path,
         content_type=content_type,
         filename=filename,
     )
-
-    content_uri = upload_resp["content_uri"]
     # 根据 Matrix 规范，m.file 消息应该包含 info 字段
-    content = {
-        "msgtype": "m.file",
-        "body": filename,
-        "url": content_uri,
-        "filename": filename,
-        "info": {
-            "mimetype": content_type,
-            "size": file_size,
+    content = apply_media_file_field(
+        {
+            "msgtype": "m.file",
+            "body": filename,
+            "url": content_uri,
+            "filename": filename,
+            "info": {
+                "mimetype": content_type,
+                "size": file_size,
+            },
+            # MSC3267 extensible media block
+            M_MEDIA_KEY: {
+                "mxc": content_uri,
+                "mimetype": content_type,
+                "size": file_size,
+            },
         },
-        # MSC3267 extensible media block
-        M_MEDIA_KEY: {
-            "mxc": content_uri,
-            "mimetype": content_type,
-            "size": file_size,
-        },
-    }
+        file_info,
+    )
 
     await send_content(
         client,

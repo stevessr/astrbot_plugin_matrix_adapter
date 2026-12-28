@@ -9,7 +9,12 @@ from typing import Any
 from astrbot.api import logger
 from astrbot.api.message_components import Video
 
-from ..common import _check_olm_startup, send_content
+from ..common import (
+    _check_olm_startup,
+    apply_media_file_field,
+    send_content,
+    upload_media_for_room,
+)
 from .build import _build_video_content
 
 
@@ -74,13 +79,15 @@ async def send_video(
             f"视频大小超过限制（{video_size} > {upload_size_limit}），上传可能失败"
         )
 
-    upload_resp = await client.upload_file_path(
+    content_uri, file_info = await upload_media_for_room(
+        client,
+        room_id=room_id,
+        is_encrypted_room=is_encrypted_room,
+        e2ee_manager=e2ee_manager,
         file_path=video_path,
         content_type=content_type,
         filename=filename,
     )
-
-    content_uri = upload_resp["content_uri"]
 
     # 根据 Matrix 规范构建 info 对象
     info: dict[str, Any] = {"mimetype": content_type, "size": video_size}
@@ -88,8 +95,9 @@ async def send_video(
     # 尝试获取视频时长和尺寸（使用 ffprobe 或 moviepy）
     await _probe_video_metadata(video_path, info)
 
-    content = _build_video_content(
-        filename, content_uri, content_type, video_size, info
+    content = apply_media_file_field(
+        _build_video_content(filename, content_uri, content_type, video_size, info),
+        file_info,
     )
 
     await send_content(

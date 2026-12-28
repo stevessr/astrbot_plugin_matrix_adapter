@@ -11,6 +11,8 @@ class CryptoStoreCoreCachesMixin:
         # 内存缓存
         self._account_pickle: str | None = None
         self._olm_sessions: dict[str, list[str]] = {}  # sender_key -> [session_pickles]
+        self._olm_message_hashes: list[str] = []
+        self._olm_message_hash_set: set[str] = set()
         self._megolm_inbound: dict[str, str] = {}  # session_id -> pickle
         self._megolm_inbound_meta: dict[str, dict[str, Any]] = {}
         self._megolm_replay: dict[str, dict[str, str]] = {}

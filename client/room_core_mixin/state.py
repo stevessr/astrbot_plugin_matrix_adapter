@@ -36,11 +36,36 @@ class RoomCoreStateMixin:
             self.mark_room_encrypted(room_id)
         return state
 
-    def mark_room_encrypted(self, room_id: str) -> None:
+    def set_encrypted_room_persister(self, persist_fn) -> None:
+        """Attach a callback that persists newly discovered encrypted rooms."""
+        self._encrypted_room_persister = persist_fn
+
+    def mark_room_encrypted(self, room_id: str, *, persist: bool = True) -> None:
         """Remember an encrypted room: the server cannot turn encryption off."""
         if not hasattr(self, "_encrypted_rooms"):
             self._encrypted_rooms: set[str] = set()
+        already_known = room_id in self._encrypted_rooms
         self._encrypted_rooms.add(room_id)
+        if hasattr(self, "_synced_unencrypted_rooms"):
+            self._synced_unencrypted_rooms.discard(room_id)
+        if persist and not already_known:
+            persister = getattr(self, "_encrypted_room_persister", None)
+            if callable(persister):
+                persister(room_id)
+
+    def set_sync_state_active(self, active: bool) -> None:
+        """Track whether /sync is currently keeping room state up to date."""
+        self._sync_state_active = bool(active)
+        if not self._sync_state_active and hasattr(self, "_synced_unencrypted_rooms"):
+            self._synced_unencrypted_rooms.clear()
+
+    def is_room_state_cached_unencrypted(self, room_id: str) -> bool:
+        """True only when /sync is healthy and this room was verified unencrypted."""
+        return (
+            getattr(self, "_sync_state_active", False) is True
+            and not self.is_room_known_encrypted(room_id)
+            and room_id in getattr(self, "_synced_unencrypted_rooms", ())
+        )
 
     def is_room_known_encrypted(self, room_id: str) -> bool:
         """Positive cache only. A miss cannot authorize plaintext."""
@@ -69,7 +94,13 @@ class RoomCoreStateMixin:
         except MatrixAPIError as exc:
             if exc.status == 404 and exc.errcode == "M_NOT_FOUND":
                 # Sync may have enabled encryption while the GET was pending.
-                return self.is_room_known_encrypted(room_id)
+                if self.is_room_known_encrypted(room_id):
+                    return True
+                if getattr(self, "_sync_state_active", False) is True:
+                    if not hasattr(self, "_synced_unencrypted_rooms"):
+                        self._synced_unencrypted_rooms: set[str] = set()
+                    self._synced_unencrypted_rooms.add(room_id)
+                return False
             raise
         if not isinstance(content, dict):
             raise TypeError("Invalid Matrix room state")

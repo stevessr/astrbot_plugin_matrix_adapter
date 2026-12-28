@@ -21,6 +21,7 @@ class E2EEManagerCoreInitializationConstructorStateMixin:
         self._cross_signing = None  # CrossSigning
         self._initialized = False
         self.olm_startup_failed = False
+        self._revoked_device_id: str | None = None
         self._closing = False
         # session_id -> {"@user:server|DEVICEID", ...}
         self._room_key_share_cache: dict[str, set[str]] = {}

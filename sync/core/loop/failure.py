@@ -15,6 +15,11 @@ class MatrixSyncManagerLoopFailureMixin:
     """Record and back off from Matrix API sync failures."""
 
     async def _handle_sync_api_error(self, e: MatrixAPIError):
+        set_sync_active = getattr(
+            getattr(self, "client", None), "set_sync_state_active", None
+        )
+        if callable(set_sync_active):
+            set_sync_active(False)
         self._last_sync_failure_at = time.time()
         self._sync_failure_count += 1
         self._last_sync_error = str(e)

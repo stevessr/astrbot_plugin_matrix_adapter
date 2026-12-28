@@ -59,6 +59,9 @@ class MatrixOutboundTrackerTests(unittest.IsolatedAsyncioTestCase):
                     raise RuntimeError("boom")
                 return {"event_id": f"$event{self.calls}"}
 
+            async def is_room_encrypted(self, room_id: str) -> bool:
+                return False
+
         return FakeClient()
 
     async def test_send_message_tracks_success(self):

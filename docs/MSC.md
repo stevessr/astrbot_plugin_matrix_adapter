@@ -72,7 +72,7 @@
 | MSC4140 | Delayed Events | ✅ |
 | MSC4142 | Reply Mention Semantics | ✅ |
 | MSC4144 | Per-Message Profiles | ✅ |
-| MSC4145 | Edits in Threads | ✅ |
+| MSC4145 | Simple Verified Accounts | N/A（旧表误标为 Edits in Threads；线程内编辑由 MSC2676 `m.replace` 指向原事件并继承原线程关系） |
 | MSC4147 | Device Keys in Olm Payload | ✅ signed sender device keys |
 | MSC4153 | Exclude non-cross-signed devices | ⚠️ partial: cross-user trust chain not fully enforced |
 | MSC4156 / MSC4213 | Remote `via` / remove `server_name` | ✅ stable wire only |

@@ -1,11 +1,20 @@
-"""Utilities for decrypting Matrix encrypted media (stable v1.19 schema)."""
+"""Utilities for encrypting and decrypting Matrix media (stable v1.19 schema)."""
 
 from __future__ import annotations
 
 import base64
 import hashlib
 import hmac
+import os
 from typing import Any
+
+
+def _encode_unpadded_urlsafe_b64(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+
+def _encode_unpadded_b64(value: bytes) -> str:
+    return base64.b64encode(value).rstrip(b"=").decode("ascii")
 
 
 def _decode_unpadded_base64(value: str) -> bytes:
@@ -99,4 +108,41 @@ def decrypt_encrypted_file(file_info: dict[str, Any], ciphertext: bytes) -> byte
     return decryptor.update(ciphertext) + decryptor.finalize()
 
 
-__all__ = ["decrypt_encrypted_file"]
+def encrypt_encrypted_file(plaintext: bytes) -> tuple[bytes, dict[str, Any]]:
+    """Encrypt a Matrix attachment with AES-256-CTR + SHA-256 (v2 schema).
+
+    Returns ``(ciphertext, file_info)`` without ``url``; the caller attaches
+    ``file_info["url"] = content_uri`` after uploading the ciphertext.
+    """
+    if not isinstance(plaintext, bytes):
+        raise TypeError("plaintext must be bytes")
+
+    try:
+        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    except Exception as exc:  # pragma: no cover - optional dependency
+        raise RuntimeError("cryptography is required to encrypt Matrix media") from exc
+
+    key = os.urandom(32)
+    # Matrix spec: high 64 bits random, low 64 bits zeroed for AES-CTR IV.
+    iv = os.urandom(8) + b"\x00" * 8
+    cipher = Cipher(algorithms.AES(key), modes.CTR(iv))
+    encryptor = cipher.encryptor()
+    ciphertext = encryptor.update(plaintext) + encryptor.finalize()
+    sha256_digest = hashlib.sha256(ciphertext).digest()
+
+    file_info: dict[str, Any] = {
+        "v": "v2",
+        "key": {
+            "kty": "oct",
+            "key_ops": ["encrypt", "decrypt"],
+            "alg": "A256CTR",
+            "k": _encode_unpadded_urlsafe_b64(key),
+            "ext": True,
+        },
+        "iv": _encode_unpadded_b64(iv),
+        "hashes": {"sha256": _encode_unpadded_b64(sha256_digest)},
+    }
+    return ciphertext, file_info
+
+
+__all__ = ["decrypt_encrypted_file", "encrypt_encrypted_file"]

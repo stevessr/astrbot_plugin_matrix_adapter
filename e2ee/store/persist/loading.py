@@ -26,6 +26,16 @@ class CryptoStorePersistLoadingMixin:
                 raise ValueError("Olm 会话记录缺少有效账户或格式错误")
             self._olm_sessions = sessions
 
+        olm_hashes = self._data_store.get(self._RECORD_OLM_MESSAGE_HASHES, strict=True)
+        if olm_hashes is not None:
+            if not isinstance(olm_hashes, list) or not all(
+                isinstance(item, str) and item for item in olm_hashes
+            ):
+                raise ValueError("Olm 已解密消息摘要记录格式错误")
+            deduped = list(dict.fromkeys(olm_hashes))[-self._MAX_OLM_MESSAGE_HASHES :]
+            self._olm_message_hashes = deduped
+            self._olm_message_hash_set = set(deduped)
+
         try:
             megolm_inbound_data = self._read_record(self._RECORD_MEGOLM_INBOUND)
             if isinstance(megolm_inbound_data, dict):

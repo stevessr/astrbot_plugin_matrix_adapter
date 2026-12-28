@@ -53,16 +53,28 @@ class MatrixPlatformEventMessagesPayloadOrchestratorMixin:
         if not isinstance(is_encrypted_room, bool):
             raise SendBlockedError("Invalid Matrix room encryption state")
         if not is_encrypted_room:
-            try:
-                state_changed = await require_room_encryption_state(
-                    self.client, room_id
-                )
-            except TransientStateError:
-                if not skippable:
-                    raise
-                return False, current_event_id, last_sent_text, time.monotonic()
-            if state_changed:
+            known_encrypted = getattr(self.client, "is_room_known_encrypted", None)
+            if callable(known_encrypted) and known_encrypted(room_id) is True:
                 raise SendBlockedError("Matrix live room encryption state changed")
+            cached_unencrypted = getattr(
+                self.client, "is_room_state_cached_unencrypted", None
+            )
+            use_sync_cache = (
+                current_event_id is not None
+                and callable(cached_unencrypted)
+                and cached_unencrypted(room_id) is True
+            )
+            if not use_sync_cache:
+                try:
+                    state_changed = await require_room_encryption_state(
+                        self.client, room_id
+                    )
+                except TransientStateError:
+                    if not skippable:
+                        raise
+                    return False, current_event_id, last_sent_text, time.monotonic()
+                if state_changed:
+                    raise SendBlockedError("Matrix live room encryption state changed")
 
         try:
             if current_event_id is None:

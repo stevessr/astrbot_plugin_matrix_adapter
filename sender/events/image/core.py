@@ -5,7 +5,12 @@ from pathlib import Path
 
 from astrbot.api.message_components import Image
 
-from ..common import _check_olm_startup, send_content
+from ..common import (
+    _check_olm_startup,
+    apply_media_file_field,
+    send_content,
+    upload_media_for_room,
+)
 from .compress import _compress_image
 from .content import _build_image_content
 from .size import (
@@ -57,29 +62,28 @@ async def send_image(
             width, height = _get_image_dimensions_from_data(image_data)
             is_animated = _is_image_animated_from_data(image_data)
 
-    if image_data is not None:
-        upload_resp = await client.upload_file(
-            data=image_data,
-            content_type=content_type,
-            filename=filename,
-        )
-    else:
-        upload_resp = await client.upload_file_path(
-            file_path=image_path,
-            content_type=content_type,
-            filename=filename,
-        )
+    content_uri, file_info = await upload_media_for_room(
+        client,
+        room_id=room_id,
+        is_encrypted_room=is_encrypted_room,
+        e2ee_manager=e2ee_manager,
+        data=image_data,
+        file_path=None if image_data is not None else image_path,
+        content_type=content_type,
+        filename=filename,
+    )
 
-    content_uri = upload_resp["content_uri"]
-
-    content = _build_image_content(
-        content_uri,
-        filename,
-        content_type,
-        uploaded_size,
-        width,
-        height,
-        is_animated=is_animated,
+    content = apply_media_file_field(
+        _build_image_content(
+            content_uri,
+            filename,
+            content_type,
+            uploaded_size,
+            width,
+            height,
+            is_animated=is_animated,
+        ),
+        file_info,
     )
 
     await send_content(

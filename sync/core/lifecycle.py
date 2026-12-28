@@ -11,6 +11,11 @@ class MatrixSyncManagerLifecycleMixin:
     def stop(self):
         """Signal the sync loop to stop (non-blocking)."""
         self._running = False
+        set_sync_active = getattr(
+            getattr(self, "client", None), "set_sync_state_active", None
+        )
+        if callable(set_sync_active):
+            set_sync_active(False)
         logger.debug("Sync loop stop requested")
 
     async def stop_and_wait(self, timeout_seconds: float = 5.0) -> None:

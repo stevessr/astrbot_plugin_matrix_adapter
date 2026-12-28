@@ -37,9 +37,18 @@ class E2EEManagerCoreInitializationConstructorStorageMixin:
         # Ensure the directory exists
         storage_paths.ensure_directory(self.store_path, treat_as_file=False)
 
-    def bind_identity(self, user_id: str, device_id: str) -> None:
+    def bind_identity(
+        self,
+        user_id: str,
+        device_id: str,
+        *,
+        revoked_device_id: str | None = None,
+    ) -> None:
         """Adopt the identity confirmed by login before any store is opened."""
         self.device_id = device_id
+        self._revoked_device_id = (
+            revoked_device_id if isinstance(revoked_device_id, str) and revoked_device_id else None
+        )
         if user_id != self.user_id:
             self.user_id = user_id
             # Startup resolves the new location where failures stop sync.

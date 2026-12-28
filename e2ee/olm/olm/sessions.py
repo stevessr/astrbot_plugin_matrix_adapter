@@ -1,5 +1,7 @@
 """Olm session creation and persistence helpers."""
 
+from __future__ import annotations
+
 from astrbot.api import logger
 
 from ..types import Curve25519PublicKey, Session

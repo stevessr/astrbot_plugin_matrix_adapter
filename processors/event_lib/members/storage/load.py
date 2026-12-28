@@ -52,6 +52,10 @@ class MatrixEventProcessorMemberStorageLoadMixin:
             room.room_aliases = room_data.get("room_aliases", [])
         if "encryption" in room_data:
             room.encryption = room_data.get("encryption")
+            if isinstance(room.encryption, dict):
+                mark = getattr(getattr(self, "client", None), "mark_room_encrypted", None)
+                if callable(mark):
+                    mark(room.room_id, persist=False)
         if "create" in room_data:
             room.create = room_data.get("create")
         if "tombstone" in room_data:

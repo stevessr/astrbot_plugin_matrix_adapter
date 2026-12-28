@@ -27,7 +27,14 @@ RoomCoreMixin.get_room_members = RoomMembershipMixin.get_room_members
 RoomCoreMixin.room_messages = RoomMessageHistoryMixin.room_messages
 RoomCoreMixin.get_joined_rooms = RoomMessageHistoryMixin.get_joined_rooms
 RoomCoreMixin.get_room_state = RoomCoreStateMixin.get_room_state
+RoomCoreMixin.set_encrypted_room_persister = (
+    RoomCoreStateMixin.set_encrypted_room_persister
+)
 RoomCoreMixin.mark_room_encrypted = RoomCoreStateMixin.mark_room_encrypted
+RoomCoreMixin.set_sync_state_active = RoomCoreStateMixin.set_sync_state_active
+RoomCoreMixin.is_room_state_cached_unencrypted = (
+    RoomCoreStateMixin.is_room_state_cached_unencrypted
+)
 RoomCoreMixin.is_room_known_encrypted = RoomCoreStateMixin.is_room_known_encrypted
 RoomCoreMixin.is_room_encrypted = RoomCoreStateMixin.is_room_encrypted
 RoomCoreMixin.get_room_state_event = RoomCoreStateMixin.get_room_state_event

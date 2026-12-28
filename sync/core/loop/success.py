@@ -23,6 +23,12 @@ class MatrixSyncManagerLoopSuccessMixin:
 
         await self._dispatch_events(sync_response)
 
+        set_sync_active = getattr(
+            getattr(self, "client", None), "set_sync_state_active", None
+        )
+        if callable(set_sync_active):
+            set_sync_active(True)
+
         # Mark success only after dispatch completes
         self._last_sync_success_at = time.time()
         self._sync_consecutive_failures = 0

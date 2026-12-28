@@ -1,5 +1,7 @@
 """Audio and metadata message sending for Matrix music events."""
 
+from ...common import apply_media_file_field, upload_media_for_room
+
 
 async def _send_audio_message(
     client,
@@ -22,19 +24,25 @@ async def _send_audio_message(
     image,
 ) -> None:
     filename = file_path.name
-    upload_resp = await client.upload_file_path(
+    content_uri, file_info = await upload_media_for_room(
+        client,
+        room_id=room_id,
+        is_encrypted_room=is_encrypted_room,
+        e2ee_manager=e2ee_manager,
         file_path=file_path,
         content_type=content_type,
         filename=filename,
     )
-    content_uri = upload_resp["content_uri"]
     body = title or filename
-    content_data = {
-        "msgtype": "m.audio",
-        "body": body,
-        "url": content_uri,
-        "info": {"mimetype": content_type, "size": audio_size},
-    }
+    content_data = apply_media_file_field(
+        {
+            "msgtype": "m.audio",
+            "body": body,
+            "url": content_uri,
+            "info": {"mimetype": content_type, "size": audio_size},
+        },
+        file_info,
+    )
     await sender(
         client,
         content_data,

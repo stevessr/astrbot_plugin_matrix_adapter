@@ -1,14 +1,84 @@
 """Startup component construction: store, olm, verification, backups."""
 
+import hashlib
+import json
+import re
+import shutil
+import time
+from pathlib import Path
+
 from astrbot.api import logger
 
 from .....olm import OlmMachine as _DEFAULT_OLM_MACHINE
+from .....storage import build_e2ee_data_store
 from .....store import CryptoStore as _DEFAULT_CRYPTO_STORE
 from .....verification import SASVerification
-from ...compat import resolve_manager_symbol
+from ...compat import resolve_manager_symbol, resolve_plugin_config
 
 
 class E2EEManagerCoreInitializationStartupComponentsMixin:
+    def _archive_user_level_e2ee_state(self, revoked_device_id: str) -> Path | None:
+        """Archive user-level secrets and trust records after a hard logout.
+
+        Unlike a soft logout, a hard logout means the previous device session was
+        destroyed (possibly due to compromise). Archiving keeps data recoverable
+        without silently inheriting old cross-signing, trust, or backup keys.
+        """
+        store_path = Path(self.store_path)
+        label = re.sub(r"[^A-Za-z0-9_-]", "_", revoked_device_id)[:32]
+        digest = hashlib.sha256(revoked_device_id.encode()).hexdigest()[:16]
+        archive_dir = (
+            store_path / "archived_identities" / f"{label}-{digest}-{time.time_ns()}"
+        )
+        archived_any = False
+
+        backup_key_path = store_path / "extracted_backup_key.bin"
+        if backup_key_path.exists():
+            archive_dir.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(backup_key_path), str(archive_dir / backup_key_path.name))
+            archived_any = True
+
+        storage_backend_config = resolve_plugin_config().storage_backend_config
+        for record_key, filename, store_name in (
+            ("cross_signing", "cross_signing.json", "cross_signing"),
+            ("trusted_devices", "trusted_devices.json", "trusted_devices"),
+        ):
+            data_store = build_e2ee_data_store(
+                folder_path=store_path,
+                namespace_key=self._store_namespace or store_path.as_posix(),
+                storage_backend_config=storage_backend_config,
+                json_filename_resolver=lambda _, fn=filename: fn,
+                store_name=store_name,
+                allow_json_fallback=False,
+            )
+            existing = data_store.get(record_key, strict=True)
+            if existing is not None:
+                archive_dir.mkdir(parents=True, exist_ok=True)
+                (archive_dir / filename).write_text(
+                    json.dumps(existing, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+                data_store.delete(record_key)
+                archived_any = True
+            legacy_path = store_path / filename
+            if legacy_path.exists():
+                archive_dir.mkdir(parents=True, exist_ok=True)
+                target_name = (
+                    f"{filename}.legacy"
+                    if (archive_dir / filename).exists()
+                    else filename
+                )
+                shutil.move(str(legacy_path), str(archive_dir / target_name))
+                archived_any = True
+
+        if archived_any:
+            logger.warning(
+                "检测到硬注销换设备，已归档原用户级交叉签名/信任/备份密钥状态；"
+                "新设备需重新验证或使用恢复密钥恢复历史密钥"
+            )
+            return archive_dir
+        return None
+
     async def _init_olm_components(self):
         """创建存储和加密机器。"""
         store_cls = resolve_manager_symbol("CryptoStore", _DEFAULT_CRYPTO_STORE)
@@ -19,9 +89,13 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
                 self._init_storage_paths(
                     self._store_base_path, self.homeserver, self.user_id
                 )
+            revoked_device_id = getattr(self, "_revoked_device_id", None)
+            if revoked_device_id:
+                self._archive_user_level_e2ee_state(revoked_device_id)
+                self._revoked_device_id = None
             # Resolved here because login may still change the device ID after
             # construction. Cross-signing keys, trust records and the backup key
-            # belong to the user and stay in self.store_path.
+            # belong to the user and stay in self.store_path (archived on hard logout).
             store_path, namespace_key = store_cls.locate(
                 self.store_path, self._store_namespace, self.user_id, self.device_id
             )

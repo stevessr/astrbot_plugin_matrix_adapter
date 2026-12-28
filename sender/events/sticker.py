@@ -3,7 +3,13 @@ from pathlib import Path
 
 from astrbot.api import logger
 
-from .common import _check_olm_startup, send_content
+from .common import (
+    SendBlockedError,
+    _check_olm_startup,
+    apply_media_file_field,
+    send_content,
+    upload_media_for_room,
+)
 
 
 async def send_sticker(
@@ -21,9 +27,14 @@ async def send_sticker(
     _check_olm_startup(e2ee_manager)
     filename = "sticker.png"
     content_type = segment.info.mimetype or "image/png"
+    known = getattr(client, "is_room_known_encrypted", None)
+    encrypted_room = bool(
+        is_encrypted_room or (callable(known) and known(room_id) is True)
+    )
     mxc_url = getattr(segment, "mxc_url", None)
+    file_info = None
 
-    if mxc_url and mxc_url.startswith("mxc://"):
+    if not encrypted_room and mxc_url and mxc_url.startswith("mxc://"):
         content_uri = mxc_url
     else:
         sticker_path_obj: Path | None = None
@@ -34,11 +45,16 @@ async def send_sticker(
         except ValueError as e:
             segment_url = getattr(segment, "url", None)
             if (
-                "MXC URL" in str(e)
+                not encrypted_room
+                and "MXC URL" in str(e)
                 and isinstance(segment_url, str)
                 and segment_url.startswith("mxc://")
             ):
                 content_uri = segment_url
+            elif encrypted_room:
+                raise SendBlockedError(
+                    "Encrypted media upload requires plaintext bytes"
+                ) from None
             else:
                 raise
 
@@ -67,14 +83,19 @@ async def send_sticker(
                     f"Sticker 超过大小限制 ({sticker_size} > {upload_size_limit})"
                 )
 
-            upload_resp = await client.upload_file_path(
+            content_uri, file_info = await upload_media_for_room(
+                client,
+                room_id=room_id,
+                is_encrypted_room=encrypted_room,
+                e2ee_manager=e2ee_manager,
                 file_path=sticker_path_obj,
                 content_type=content_type,
                 filename=filename,
             )
-            content_uri = upload_resp["content_uri"]
 
-            segment.mxc_url = content_uri
+            # Never cache an encrypted ciphertext MXC URI as reusable plaintext.
+            if file_info is None:
+                segment.mxc_url = content_uri
 
             if width and height:
                 segment.info.width = width
@@ -82,7 +103,7 @@ async def send_sticker(
             if is_animated is not None:
                 segment.info.is_animated = is_animated
 
-    content = segment.to_matrix_content(content_uri)
+    content = apply_media_file_field(segment.to_matrix_content(content_uri), file_info)
 
     await send_content(
         client,

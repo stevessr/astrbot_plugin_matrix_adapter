@@ -15,8 +15,13 @@ async def _startup_e2ee(self) -> None:
                 )
                 # 持久化服务器返回的 device_id
                 self._matrix_config.set_device_id(actual_device_id)
+            revoked_device_id = getattr(
+                getattr(self, "auth", None), "_revoked_device_id", None
+            )
             self.e2ee_manager.bind_identity(
-                self._matrix_config.user_id, actual_device_id
+                self._matrix_config.user_id,
+                actual_device_id,
+                revoked_device_id=revoked_device_id,
             )
             await self.e2ee_manager.initialize()
         except Exception as e:

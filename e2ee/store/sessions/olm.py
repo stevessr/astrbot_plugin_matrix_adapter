@@ -34,10 +34,18 @@ class CryptoStoreOlmSessionsMixin:
             self._olm_sessions = updated
 
     def is_olm_message_known(self, digest: bytes) -> bool:
-        """Check a previously decrypted Olm message, including after restart."""
-        return (
-            self._data_store.get(f"olm_message_{digest.hex()}", strict=True) is not None
-        )
+        """Check a previously decrypted Olm message against the bounded hash log."""
+        return digest.hex() in self._olm_message_hash_set
 
     def remember_olm_message(self, digest: bytes) -> None:
-        self._data_store.upsert(f"olm_message_{digest.hex()}", True)
+        """Persist a decrypted Olm message digest in one bounded store record."""
+        hex_digest = digest.hex()
+        if hex_digest in self._olm_message_hash_set:
+            return
+        updated = [*self._olm_message_hashes, hex_digest][
+            -self._MAX_OLM_MESSAGE_HASHES :
+        ]
+        # Commit before mutating memory so failed writes never silently drop replays.
+        self._data_store.upsert(self._RECORD_OLM_MESSAGE_HASHES, updated)
+        self._olm_message_hashes = updated
+        self._olm_message_hash_set = set(updated)

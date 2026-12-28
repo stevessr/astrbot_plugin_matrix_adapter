@@ -37,3 +37,28 @@ class MatrixRoomStorageMixin:
                 backend="json",
                 json_filename_resolver=self._json_filename,
             )
+
+    _ENCRYPTED_ROOMS_KEY = "__encrypted_rooms__"
+
+    def get_encrypted_rooms(self) -> set[str]:
+        """Return room IDs previously recorded as encrypted."""
+        try:
+            data = self._store.get(self._ENCRYPTED_ROOMS_KEY)
+            if isinstance(data, list):
+                return {rid for rid in data if isinstance(rid, str) and rid}
+        except Exception as e:
+            logger.debug(f"加载加密房间集合失败：{e}")
+        return set()
+
+    def mark_room_encrypted(self, room_id: str) -> None:
+        """Persist a room ID as irreversibly encrypted."""
+        if not isinstance(room_id, str) or not room_id:
+            return
+        try:
+            rooms = self.get_encrypted_rooms()
+            if room_id in rooms:
+                return
+            rooms.add(room_id)
+            self._store.upsert(self._ENCRYPTED_ROOMS_KEY, sorted(rooms))
+        except Exception as e:
+            logger.warning(f"持久化加密房间状态失败：{e}")
