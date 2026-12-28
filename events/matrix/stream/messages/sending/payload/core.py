@@ -4,6 +4,14 @@ import time
 
 from astrbot.api import logger
 
+from .......sender.events.common import (
+    SendBlockedError,
+    TransientStateError,
+    describe_error,
+    is_transient,
+    require_room_encryption_state,
+)
+
 
 class MatrixPlatformEventMessagesPayloadOrchestratorMixin:
     """Build and send single live-message payloads."""
@@ -37,14 +45,29 @@ class MatrixPlatformEventMessagesPayloadOrchestratorMixin:
         )
         tracker_metadata = self._build_live_tracker_metadata(final, current_event_id)
 
+        # Every edit carries the whole text, so a failed intermediate edit can be
+        # left to the next one. The initial message and final edit cannot.
+        skippable = current_event_id is not None and not final
+
+        # A room may become encrypted while the generator is running.
+        if not isinstance(is_encrypted_room, bool):
+            raise SendBlockedError("Invalid Matrix room encryption state")
+        if not is_encrypted_room:
+            try:
+                state_changed = await require_room_encryption_state(
+                    self.client, room_id
+                )
+            except TransientStateError:
+                if not skippable:
+                    raise
+                return False, current_event_id, last_sent_text, time.monotonic()
+            if state_changed:
+                raise SendBlockedError("Matrix live room encryption state changed")
+
         try:
             if current_event_id is None:
                 current_event_id = await self._send_initial_live_message(
-                    room_id,
-                    msg_type,
-                    content,
-                    tracker_metadata,
-                    is_encrypted_room,
+                    room_id, msg_type, content, tracker_metadata, is_encrypted_room
                 )
             else:
                 await self._edit_live_message(
@@ -55,9 +78,13 @@ class MatrixPlatformEventMessagesPayloadOrchestratorMixin:
                     is_encrypted_room,
                     stream_thread_root,
                 )
-        except Exception as e:
-            logger.warning(f"Matrix live message update failed: {e}")
-            return False, current_event_id, last_sent_text, last_flush_at
+        except Exception as error:
+            logger.warning(
+                f"Matrix live message update failed: {describe_error(error)}"
+            )
+            if skippable and is_transient(error):
+                return False, current_event_id, last_sent_text, time.monotonic()
+            raise RuntimeError("Matrix live message delivery failed") from None
 
         return True, current_event_id, text, time.monotonic()
 

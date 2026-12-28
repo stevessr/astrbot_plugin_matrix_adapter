@@ -30,8 +30,8 @@ class MatrixPlatformEventMessagesPayloadBuildMixin:
         }
         try:
             formatted_body = markdown_to_html(text)
-        except Exception as e:
-            logger.warning(f"Failed to render live message markdown: {e}")
+        except Exception:
+            logger.warning("Failed to render live message markdown")
             formatted_body = html.escape(text).replace("\n", "<br>")
         if formatted_body:
             content["format"] = MATRIX_HTML_FORMAT

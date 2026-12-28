@@ -1,10 +1,9 @@
 """Encrypted and plain streaming message sends."""
 
-from astrbot.api import logger
+import asyncio
 
 from ....constants import M_ROOM_ENCRYPTED
-from ...events.common import _check_olm_startup, _copy_cleartext_relates_to
-from .payload import _encrypted_payload_without_relation
+from ...events.common import MessageEncryptionError, _check_olm_startup, encrypt_content
 
 
 async def send_message_encrypted(
@@ -14,30 +13,23 @@ async def send_message_encrypted(
     msg_type: str,
     content: dict,
     tracker_metadata: dict | None = None,
+    retry_delay: float | None = None,
 ) -> dict:
     """加密并发送消息"""
     _check_olm_startup(e2ee_manager)
+    # Keep submission outside the retry scope, even if a transport raises
+    # an exception of the same type as the encryptor.
     try:
-        encrypted = await e2ee_manager.encrypt_message(
-            room_id,
-            msg_type,
-            _encrypted_payload_without_relation(content),
-        )
-        if encrypted:
-            _copy_cleartext_relates_to(encrypted, content)
-            return await client.send_message(
-                room_id=room_id,
-                msg_type=M_ROOM_ENCRYPTED,
-                content=encrypted,
-                tracker_metadata=tracker_metadata,
-            )
-        logger.warning("流式发送：加密失败，回退到未加密发送")
-    except Exception as e:
-        logger.warning(f"流式发送：加密异常 {e}，回退到未加密发送")
+        encrypted = await encrypt_content(e2ee_manager, room_id, msg_type, content)
+    except MessageEncryptionError:
+        if retry_delay is None:
+            raise
+        await asyncio.sleep(retry_delay)
+        encrypted = await encrypt_content(e2ee_manager, room_id, msg_type, content)
     return await client.send_message(
         room_id=room_id,
-        msg_type=msg_type,
-        content=content,
+        msg_type=M_ROOM_ENCRYPTED,
+        content=encrypted,
         tracker_metadata=tracker_metadata,
     )
 

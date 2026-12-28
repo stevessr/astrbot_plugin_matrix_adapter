@@ -78,7 +78,7 @@ class MatrixHTTPTransportRequestMixin(
                 )
 
         except (aiohttp.ClientError, asyncio.TimeoutError) as e:
-            logger.error(f"Matrix HTTP request failed: {e}")
+            logger.error(f"Matrix HTTP request failed: {type(e).__name__}")
             if _retry_count < MAX_RETRIES:
                 retry_after_s = 5 * (_retry_count + 1)
                 return await self._retry_request(

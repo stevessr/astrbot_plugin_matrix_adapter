@@ -62,5 +62,6 @@ class E2EEManagerSessionEncryptMessageCoreMixin:
             return self._olm.encrypt_megolm(room_id, event_type, content)
 
         except Exception as e:
-            logger.error(f"加密消息失败：{e}")
+            # The exception text may quote the message being encrypted.
+            logger.error(f"加密消息失败：{type(e).__name__}")
             return None

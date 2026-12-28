@@ -15,6 +15,8 @@ class MatrixEventProcessorRoomStateUpdateMixin:
     ) -> bool:
         previous_history_visibility = getattr(room, "history_visibility", None)
         self._apply_room_state_event(room, event_data)
+        if event_type == M_ROOM_ENCRYPTION and event_data.get("state_key") == "":
+            self.client.mark_room_encrypted(room.room_id)
         e2ee_manager = getattr(self, "e2ee_manager", None)
         if event_type == M_ROOM_HISTORY_VISIBILITY and e2ee_manager:
             on_visibility_changed = getattr(

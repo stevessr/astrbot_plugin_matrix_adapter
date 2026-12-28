@@ -26,26 +26,57 @@ class RoomCoreStateMixin:
         """
         room = quote_path_segment(room_id)
         endpoint = f"/_matrix/client/v3/rooms/{room}/state"
-        return await self._request("GET", endpoint)
+        state = await self._request("GET", endpoint)
+        if isinstance(state, list) and any(
+            isinstance(event, dict)
+            and event.get("type") == M_ROOM_ENCRYPTION
+            and event.get("state_key", "") == ""
+            for event in state
+        ):
+            self.mark_room_encrypted(room_id)
+        return state
+
+    def mark_room_encrypted(self, room_id: str) -> None:
+        """Remember an encrypted room: the server cannot turn encryption off."""
+        if not hasattr(self, "_encrypted_rooms"):
+            self._encrypted_rooms: set[str] = set()
+        self._encrypted_rooms.add(room_id)
+
+    def is_room_known_encrypted(self, room_id: str) -> bool:
+        """Positive cache only. A miss cannot authorize plaintext."""
+        return room_id in getattr(self, "_encrypted_rooms", ())
 
     async def is_room_encrypted(self, room_id: str) -> bool:
         """
         Check if a room has encryption enabled
+
+        Reads the single state event: this runs before every plaintext live
+        edit, and the full state of a large room is megabytes of members.
 
         Args:
             room_id: Room ID
 
         Returns:
             True if room is encrypted
+
+        Raises:
+            Exception: The server gave no definite answer
         """
+        if self.is_room_known_encrypted(room_id):
+            return True
         try:
-            state = await self.get_room_state(room_id)
-            for event in state:
-                if event.get("type") == M_ROOM_ENCRYPTION:
-                    return True
-            return False
-        except Exception:
-            return False
+            content = await self.get_room_state_event(room_id, M_ROOM_ENCRYPTION)
+        except MatrixAPIError as exc:
+            if exc.status == 404 and exc.errcode == "M_NOT_FOUND":
+                # Sync may have enabled encryption while the GET was pending.
+                return self.is_room_known_encrypted(room_id)
+            raise
+        if not isinstance(content, dict):
+            raise TypeError("Invalid Matrix room state")
+        # Even redacted content counts. Also remember results from custom clients
+        # which override get_room_state_event.
+        self.mark_room_encrypted(room_id)
+        return True
 
     async def get_room_state_event(
         self,
@@ -68,7 +99,14 @@ class RoomCoreStateMixin:
         state = quote_path_segment(state_key)
         endpoint = f"/_matrix/client/v3/rooms/{room}/state/{event}/{state}"
         params = {"format": format} if format is not None else None
-        return await self._request("GET", endpoint, params=params)
+        result = await self._request("GET", endpoint, params=params)
+        if (
+            event_type == M_ROOM_ENCRYPTION
+            and state_key == ""
+            and isinstance(result, dict)
+        ):
+            self.mark_room_encrypted(room_id)
+        return result
 
     async def get_room_live_messaging_allowed(self, room_id: str) -> bool:
         """Probe the homeserver for the room-level MSC4357 policy.
@@ -130,7 +168,10 @@ class RoomCoreStateMixin:
         event = quote_path_segment(event_type)
         state = quote_path_segment(state_key)
         endpoint = f"/_matrix/client/v3/rooms/{room}/state/{event}/{state}"
-        return await self._request("PUT", endpoint, data=content)
+        result = await self._request("PUT", endpoint, data=content)
+        if event_type == M_ROOM_ENCRYPTION and state_key == "":
+            self.mark_room_encrypted(room_id)
+        return result
 
 
 __all__ = ["RoomCoreStateMixin"]

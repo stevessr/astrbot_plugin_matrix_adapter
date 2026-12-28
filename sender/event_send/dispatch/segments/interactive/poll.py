@@ -2,18 +2,14 @@
 
 from astrbot.api import logger
 
+from .....events.common import describe_error
+
 
 async def _dispatch_poll(context, segment, dispatchers) -> tuple[bool, bool]:
     """Dispatch a poll component."""
     try:
-        # 仅记录投票摘要与选项数量，避免在日志中泄露完整选项列表
-        question_summary = dispatchers["_truncate_text"](
-            getattr(segment, "question", "") or "", max_len=120
-        )
         answers_count = len(getattr(segment, "answers", []) or [])
-        logger.debug(
-            f"发送投票消息：question={question_summary}, answers_count={answers_count}"
-        )
+        logger.debug(f"发送投票消息：answers_count={answers_count}")
         await dispatchers["send_poll"](
             context.client,
             context.room_id,
@@ -35,7 +31,7 @@ async def _dispatch_poll(context, segment, dispatchers) -> tuple[bool, bool]:
         )
         return True, True
     except Exception as e:
-        logger.error(f"处理投票消息过程出错：{e}")
+        logger.error(f"处理投票消息过程出错：{describe_error(e)}")
     return True, False
 
 

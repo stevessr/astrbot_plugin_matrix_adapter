@@ -2,6 +2,8 @@
 
 from astrbot.api import logger
 
+from ....events.common import SendBlockedError, describe_error
+
 
 async def dispatch_text(context, segment, dispatchers) -> tuple[bool, bool]:
     """Dispatch reply/plain components and report (handled, succeeded)."""
@@ -11,6 +13,8 @@ async def dispatch_text(context, segment, dispatchers) -> tuple[bool, bool]:
     if not isinstance(segment, dispatchers["Plain"]):
         return False, False
 
+    if not isinstance(context.is_encrypted_room, bool):
+        raise SendBlockedError("Invalid Matrix room encryption state")
     try:
         await dispatchers["send_plain"](
             context.client,
@@ -27,5 +31,7 @@ async def dispatch_text(context, segment, dispatchers) -> tuple[bool, bool]:
         )
         return True, True
     except Exception as e:
-        logger.error(f"发送文本消息失败：{e}")
+        logger.error(f"发送文本消息失败：{describe_error(e)}")
+        if context.is_encrypted_room:
+            raise RuntimeError("Matrix encrypted text delivery failed") from None
         return True, False

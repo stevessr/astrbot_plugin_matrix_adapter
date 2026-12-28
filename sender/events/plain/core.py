@@ -40,8 +40,8 @@ async def send_plain(
     else:
         try:
             formatted_body = markdown_to_html(text)
-        except Exception as e:
-            logger.warning(f"Failed to render markdown: {e}")
+        except Exception:
+            logger.warning("Failed to render markdown")
             formatted_body = html.escape(text).replace("\n", "<br>")
 
     if hasattr(segment, "format") and segment.format:

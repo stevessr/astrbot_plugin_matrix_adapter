@@ -3,7 +3,11 @@ from __future__ import annotations
 from astrbot.api import logger
 
 from ....constants import M_ROOM_MESSAGE
-from ....sender.events.common import send_content
+from ....sender.events.common import (
+    describe_error,
+    require_room_encryption_state,
+    send_content,
+)
 
 
 class SASVerificationManualNotifySendingMixin:
@@ -13,19 +17,7 @@ class SASVerificationManualNotifySendingMixin:
         message: str,
         transaction_id: str,
     ) -> bool:
-        is_encrypted_room = False
-        try:
-            is_encrypted_room = await self.client.is_room_encrypted(room_id)
-            logger.debug(
-                "[E2EE-Verify] 手动通知房间状态："
-                f"room={room_id} encrypted={is_encrypted_room} "
-                f"txn={self._mask_txn_id(transaction_id)}"
-            )
-        except Exception as e:
-            logger.debug(
-                "[E2EE-Verify] 获取房间加密状态失败，按未加密处理："
-                f"room={room_id} err={e}"
-            )
+        is_encrypted_room = await require_room_encryption_state(self.client, room_id)
 
         await send_content(
             client=self.client,
@@ -62,7 +54,7 @@ class SASVerificationManualNotifySendingMixin:
             except Exception as e:
                 logger.warning(
                     "[E2EE-Verify] 手动验证通知发送失败："
-                    f"room={room_id} txn={self._mask_txn_id(transaction_id)} err={e}"
+                    f"room={room_id} txn={self._mask_txn_id(transaction_id)} err={describe_error(e)}"
                 )
 
         return sent_count

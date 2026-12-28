@@ -1,7 +1,5 @@
 """Live message stream finalization."""
 
-from astrbot.api.event import MessageChain
-
 
 class MatrixPlatformEventMessagesLiveFinalizeMixin:
     """Finalize the streaming buffer at generator exhaustion."""
@@ -24,8 +22,7 @@ class MatrixPlatformEventMessagesLiveFinalizeMixin:
         """Flush the final buffer and mark the stream operation complete."""
         if current_event_id is None:
             if buffer:
-                await self.send(MessageChain().message(buffer))
-                used_self_send = True
+                raise RuntimeError("Matrix live message missing initial event")
             if not used_self_send:
                 await self._mark_stream_operation(metric_cls)
             return

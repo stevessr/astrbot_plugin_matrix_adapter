@@ -21,15 +21,13 @@ class SenderMediaPollsMixin:
     ) -> dict | None:
         """Send a poll to a room."""
         from ....events import send_poll
-        from ....events.common import _check_olm_startup
+        from ....events.common import (
+            _check_olm_startup,
+            require_room_encryption_state,
+        )
 
         _check_olm_startup(self.e2ee_manager)
-        is_encrypted_room = False
-        if self.e2ee_manager:
-            try:
-                is_encrypted_room = await self.client.is_room_encrypted(room_id)
-            except Exception:
-                is_encrypted_room = False
+        is_encrypted_room = await require_room_encryption_state(self.client, room_id)
 
         return await send_poll(
             self.client,
@@ -80,6 +78,7 @@ class SenderMediaPollsMixin:
             room_id,
             poll_start_event_id,
             answer_ids,
+            e2ee_manager=self.e2ee_manager,
             event_type=event_type,
             poll_key=poll_key,
         )

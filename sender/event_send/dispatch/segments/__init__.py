@@ -48,7 +48,7 @@ from ....events import (
     send_sticker,
     send_video,
 )
-from ....events.common import send_content
+from ....events.common import require_room_encryption_state, send_content
 from ....events.record_component import coerce_record_component, is_record_component
 from ...content import (
     _fallback_content_for_segment,
@@ -118,7 +118,14 @@ async def send_segments(context: SendContext) -> int:
     }
 
     sent_count = 0
+    state_may_be_stale = False
     for segment in context.chain_to_send:
+        # An earlier upload can take minutes; the room may be encrypted by now.
+        if state_may_be_stale and not context.is_encrypted_room:
+            context.is_encrypted_room = await require_room_encryption_state(
+                context.client, context.room_id
+            )
+        state_may_be_stale = not isinstance(segment, Reply)
         for dispatch in (
             dispatch_text,
             dispatch_media,

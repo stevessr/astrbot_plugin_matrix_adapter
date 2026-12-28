@@ -54,12 +54,7 @@ class SenderLocationBeaconMixin:
             MSC1767_TEXT_KEY: description or geo_uri,
         }
 
-        return await self.client.send_room_event(
-            room_id=room_id,
-            event_type=M_BEACON,
-            content=content,
-            txn_id=None,
-        )
+        return await self.send_custom_message(room_id, M_BEACON, content)
 
 
 __all__ = ["SenderLocationBeaconMixin"]

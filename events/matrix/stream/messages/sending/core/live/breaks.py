@@ -1,7 +1,5 @@
 """Live message break-chunk handling."""
 
-from astrbot.api.event import MessageChain
-
 
 class MatrixPlatformEventMessagesLiveBreakMixin:
     """Handle break chunks in the streaming generator."""
@@ -23,8 +21,7 @@ class MatrixPlatformEventMessagesLiveBreakMixin:
         """Finalize a pending buffer on break; return the reset state tuple."""
         if current_event_id is None:
             if buffer:
-                await self.send(MessageChain().message(buffer))
-                used_self_send = True
+                raise RuntimeError("Matrix live message missing initial event")
         else:
             (
                 _,

@@ -60,6 +60,8 @@ async def send_poll_response(
     answer_ids: list[str],
     event_type: str = "m.poll.response",
     poll_key: str = "m.poll",
+    *,
+    e2ee_manager=None,
 ) -> dict | None:
     """Send a response to an existing poll."""
     return await _send_poll_response(
@@ -67,6 +69,7 @@ async def send_poll_response(
         room_id,
         poll_start_event_id,
         answer_ids,
+        e2ee_manager=e2ee_manager,
         event_type=event_type,
         poll_key=poll_key,
         send_content_fn=send_content,
