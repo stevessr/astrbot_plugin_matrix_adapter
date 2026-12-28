@@ -3,6 +3,7 @@
 from astrbot.api import logger
 
 from .....constants import SIGNED_CURVE25519
+from ....constants import WITHHELD_UNVERIFIED
 
 
 class E2EEManagerSessionShareKeysLockedCoreMixin:
@@ -40,11 +41,25 @@ class E2EEManagerSessionShareKeysLockedCoreMixin:
         shared_history = shared_history is True
 
         try:
+            withheld_devices: list[tuple[str, str, str]] = []
             devices_to_send = await self._collect_room_key_devices(
                 room_id=room_id,
                 members=members,
                 shared_devices=shared_devices,
+                withheld_devices=withheld_devices,
             )
+
+            send_withheld = getattr(self, "_send_room_key_withheld", None)
+            if callable(send_withheld):
+                for uid, did, withhold_reason in withheld_devices:
+                    await send_withheld(
+                        uid,
+                        did,
+                        room_id,
+                        session_id,
+                        WITHHELD_UNVERIFIED,
+                        withhold_reason,
+                    )
 
             if not devices_to_send:
                 logger.debug(

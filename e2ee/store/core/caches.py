@@ -20,6 +20,8 @@ class CryptoStoreCoreCachesMixin:
         self._megolm_outbound: dict[str, str] = {}  # room_id -> pickle
         self._megolm_outbound_meta: dict[str, dict[str, Any]] = {}
         self._device_keys: dict[str, dict] = {}  # user_id -> {device_id: keys}
+        self._pinned_master_keys: dict[str, str] = {}  # user_id -> master ed25519 pubkey
+        self._pending_key_bundles: dict[str, dict[str, Any]] = {}  # room_id -> bundle
 
 
 __all__ = ["CryptoStoreCoreCachesMixin"]

@@ -9,7 +9,7 @@
 | MSC | 能力 | 状态 |
 |---|---|---|
 | MSC1219 | Key Backup | ✅ `/room_keys/*` + startup/restore |
-| MSC1544 | QR Verification | ⚠️ partial：同账号 self-verification modes `0x01/0x02` 已实现 show/scan/reciprocate/done 与 trust transition；跨用户 mode `0x00` / in-room QR 尚未实现 |
+| MSC1544 | QR Verification | ✅ 同账号 self-verification (`0x01/0x02`) 与跨用户 (`0x00`) show/scan/reciprocate/done（含房间内传输与 `user_signing_key` 发布） |
 | MSC1756 | Cross-signing | ✅ device-signing/signatures + UIA integration |
 | MSC1767 | Extensible Events | ✅ |
 | MSC1929 | Server Support Discovery | ✅ `get_server_support()` |
@@ -74,7 +74,7 @@
 | MSC4144 | Per-Message Profiles | ✅ |
 | MSC4145 | Simple Verified Accounts | N/A（旧表误标为 Edits in Threads；线程内编辑由 MSC2676 `m.replace` 指向原事件并继承原线程关系） |
 | MSC4147 | Device Keys in Olm Payload | ✅ signed sender device keys |
-| MSC4153 | Exclude non-cross-signed devices | ⚠️ partial: cross-user trust chain not fully enforced |
+| MSC4153 | Exclude non-cross-signed devices | ✅ `master_key -> self_signing_key -> device_key` Ed25519 链校验、TOFU master-key pin 与 `exclude_insecure_devices` 下发 `m.unverified` withheld |
 | MSC4156 / MSC4213 | Remote `via` / remove `server_name` | ✅ stable wire only |
 | MSC4169 | Redactions via `/send` | ✅ |
 | MSC4175 | User Time Zone | ✅ `m.tz` |
@@ -84,7 +84,7 @@
 | MSC4230 | Animated Images | ✅ |
 | MSC4260 | User Reporting | ✅ |
 | MSC4267 | Forced Forget | ✅ |
-| MSC4268 | Encrypted History Sharing | ⚠️ partial/core: no proactive full `m.room_key_bundle` |
+| MSC4268 | Encrypted History Sharing | ✅ `m.room_key_bundle`（仅导出 `shared_history=true` 会话、AES-256-CTR 加密上传、乱序 `pending_key_bundles` 持久化与进房导入） |
 | MSC4277 | Reporting Improvements | ✅ |
 | MSC4287 | Key Backup Account Data | ✅ |
 | MSC4289 | Room v12 Creators | ✅ |

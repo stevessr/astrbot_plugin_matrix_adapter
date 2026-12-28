@@ -87,10 +87,12 @@ class MemoryPgSQL:
 
     def __init__(self):
         self.tables = {}
+        self.hashes = {}
 
     def patches(self):
         backend = load_module("storage.backends.pgsql_backend").PgSQLBackend
         tables = self.tables
+        hashes = self.hashes
 
         def get(store, key, *, strict=False):
             return tables[store.table_name].get(key)
@@ -99,7 +101,10 @@ class MemoryPgSQL:
             patch.object(
                 backend,
                 "_ensure_table",
-                lambda store: tables.setdefault(store.table_name, {}),
+                lambda store: (
+                    tables.setdefault(store.table_name, {}),
+                    hashes.setdefault(store.table_name, set()),
+                ),
             ),
             patch.object(backend, "table_exists", lambda store, name: name in tables),
             patch.object(backend, "get", get),
@@ -112,6 +117,20 @@ class MemoryPgSQL:
                 backend,
                 "delete",
                 lambda store, key: tables[store.table_name].pop(key, None),
+            ),
+            patch.object(
+                backend,
+                "has_olm_message_hash",
+                lambda store, sender_key, message_hash: (
+                    (sender_key, message_hash) in hashes.setdefault(store.table_name, set())
+                ),
+            ),
+            patch.object(
+                backend,
+                "record_olm_message_hash",
+                lambda store, sender_key, message_hash, **kwargs: hashes.setdefault(
+                    store.table_name, set()
+                ).add((sender_key, message_hash)),
             ),
         )
 

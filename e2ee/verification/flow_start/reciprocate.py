@@ -8,6 +8,22 @@ from astrbot.api import logger
 class SASVerificationFlowReciprocateMixin:
     """校验 QR shared secret 并完成 reciprocate 流程。"""
 
+    async def _cancel_reciprocate(
+        self,
+        session: dict,
+        sender: str,
+        from_device: str | None,
+        transaction_id: str,
+        code: str,
+        reason: str,
+    ) -> None:
+        is_in_room = session.get("is_in_room", False)
+        room_id = session.get("room_id")
+        if is_in_room and room_id:
+            await self._send_in_room_cancel(room_id, transaction_id, code, reason)
+        elif from_device:
+            await self._send_cancel(sender, from_device, transaction_id, code, reason)
+
     async def _handle_reciprocate_start(
         self,
         sender: str,
@@ -20,36 +36,36 @@ class SASVerificationFlowReciprocateMixin:
         received_secret = content.get("secret")
         if not isinstance(expected_secret, str) or not expected_secret:
             logger.warning("[E2EE-Verify] 收到 reciprocate，但当前会话没有待确认的 QR")
-            if from_device:
-                await self._send_cancel(
-                    sender,
-                    from_device,
-                    transaction_id,
-                    "m.unexpected_message",
-                    "No QR code is pending for this verification",
-                )
+            await self._cancel_reciprocate(
+                session,
+                sender,
+                from_device,
+                transaction_id,
+                "m.unexpected_message",
+                "No QR code is pending for this verification",
+            )
             return True
         if not isinstance(received_secret, str) or not received_secret:
             logger.warning("[E2EE-Verify] 收到 reciprocate，但缺少 secret")
-            if from_device:
-                await self._send_cancel(
-                    sender,
-                    from_device,
-                    transaction_id,
-                    "m.bad_message_format",
-                    "Missing reciprocate secret",
-                )
+            await self._cancel_reciprocate(
+                session,
+                sender,
+                from_device,
+                transaction_id,
+                "m.bad_message_format",
+                "Missing reciprocate secret",
+            )
             return True
         if not hmac.compare_digest(received_secret, expected_secret):
             logger.warning("[E2EE-Verify] QR reciprocate secret 不匹配")
-            if from_device:
-                await self._send_cancel(
-                    sender,
-                    from_device,
-                    transaction_id,
-                    "m.key_mismatch",
-                    "QR shared secret mismatch",
-                )
+            await self._cancel_reciprocate(
+                session,
+                sender,
+                from_device,
+                transaction_id,
+                "m.key_mismatch",
+                "QR shared secret mismatch",
+            )
             return True
 
         session["qr_reciprocated"] = True
@@ -62,10 +78,9 @@ class SASVerificationFlowReciprocateMixin:
         )
 
         if self.auto_verify_mode == "auto_reject":
-            if from_device:
-                await self._send_cancel(
-                    sender, from_device, transaction_id, "m.user", "自动拒绝"
-                )
+            await self._cancel_reciprocate(
+                session, sender, from_device, transaction_id, "m.user", "自动拒绝"
+            )
             return True
 
         if self.auto_verify_mode == "manual":

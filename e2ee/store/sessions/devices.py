@@ -45,3 +45,49 @@ class CryptoStoreDeviceSessionsMixin:
     def get_all_device_keys(self) -> dict[str, dict]:
         """获取所有已知的设备密钥"""
         return self._device_keys
+
+    def get_pinned_master_key(self, user_id: str) -> str | None:
+        """Return the pinned cross-signing master key for ``user_id``."""
+        cache = getattr(self, "_pinned_master_keys", None)
+        return cache.get(user_id) if isinstance(cache, dict) else None
+
+    def pin_master_key(self, user_id: str, master_key: str) -> bool:
+        """TOFU-pin a user's master key; return False if it changed."""
+        if not user_id or not master_key:
+            return False
+        current = self.get_pinned_master_key(user_id)
+        if current is not None:
+            return current == master_key
+        updated = {**getattr(self, "_pinned_master_keys", {}), user_id: master_key}
+        self._data_store.upsert(self._RECORD_PINNED_MASTER_KEYS, updated)
+        self._pinned_master_keys = updated
+        return True
+
+    def replace_pinned_master_key(self, user_id: str, master_key: str) -> None:
+        """Explicitly update a pinned master key after user verification."""
+        if not user_id or not master_key:
+            return
+        updated = {**getattr(self, "_pinned_master_keys", {}), user_id: master_key}
+        self._data_store.upsert(self._RECORD_PINNED_MASTER_KEYS, updated)
+        self._pinned_master_keys = updated
+
+    def save_pending_key_bundle(self, room_id: str, bundle: dict) -> None:
+        """Persist an MSC4268 room key bundle awaiting room join/import."""
+        updated = {**getattr(self, "_pending_key_bundles", {}), room_id: dict(bundle)}
+        self._data_store.upsert(self._RECORD_PENDING_KEY_BUNDLES, updated)
+        self._pending_key_bundles = updated
+
+    def get_pending_key_bundle(self, room_id: str) -> dict | None:
+        cache = getattr(self, "_pending_key_bundles", None)
+        bundle = cache.get(room_id) if isinstance(cache, dict) else None
+        return dict(bundle) if isinstance(bundle, dict) else None
+
+    def pop_pending_key_bundle(self, room_id: str) -> dict | None:
+        cache = getattr(self, "_pending_key_bundles", None)
+        if not isinstance(cache, dict) or room_id not in cache:
+            return None
+        updated = dict(cache)
+        bundle = updated.pop(room_id)
+        self._data_store.upsert(self._RECORD_PENDING_KEY_BUNDLES, updated)
+        self._pending_key_bundles = updated
+        return dict(bundle) if isinstance(bundle, dict) else None

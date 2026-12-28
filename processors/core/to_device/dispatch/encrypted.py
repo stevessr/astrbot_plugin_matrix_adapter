@@ -5,6 +5,7 @@ from astrbot.api import logger
 from .....constants import (
     M_FORWARDED_ROOM_KEY,
     M_ROOM_KEY,
+    M_ROOM_KEY_BUNDLE,
 )
 
 
@@ -49,6 +50,17 @@ class MatrixEventProcessorToDeviceEncryptedMixin:
                         forwarded=True,
                     )
                     logger.debug("成功处理加密的 m.forwarded_room_key 事件")
+                elif inner_type == M_ROOM_KEY_BUNDLE:
+                    bundle_handler = getattr(
+                        self.e2ee_manager, "handle_room_key_bundle", None
+                    )
+                    if callable(bundle_handler):
+                        await bundle_handler(
+                            inner_content,
+                            content.get("sender_key", ""),
+                            sender_user_id=sender,
+                        )
+                        logger.debug("成功处理加密的 m.room_key_bundle 事件")
                 elif inner_type and inner_type.startswith("m.key.verification."):
                     logger.debug(f"收到加密的验证事件：{inner_type}")
                     await self.e2ee_manager.handle_verification_event(

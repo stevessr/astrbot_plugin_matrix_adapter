@@ -75,8 +75,7 @@ class SASVerificationFlowRequestDispatchMixin:
                 sender, from_device, methods, transaction_id
             )
             if (
-                sender == self.user_id
-                and self._supports_method(methods, M_QR_CODE_SHOW_V1_METHOD)
+                self._supports_method(methods, M_QR_CODE_SHOW_V1_METHOD)
                 and self._supports_method(methods, M_RECIPROCATE_V1_METHOD)
             ):
                 notify_scan = getattr(self, "_notify_admin_to_scan_peer_qr", None)

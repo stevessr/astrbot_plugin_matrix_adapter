@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,50 @@ class SQLiteBackend:
                     updated_at INTEGER NOT NULL
                 )
                 """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS olm_message_hashes (
+                    sender_key TEXT NOT NULL,
+                    message_hash TEXT NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    PRIMARY KEY (sender_key, message_hash)
+                )
+                """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_olm_hashes_created_at "
+                "ON olm_message_hashes (created_at)"
+            )
+            conn.commit()
+
+    def has_olm_message_hash(self, sender_key: str, message_hash: str) -> bool:
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM olm_message_hashes "
+                "WHERE sender_key = ? AND message_hash = ?",
+                (sender_key, message_hash),
+            ).fetchone()
+        return row is not None
+
+    def record_olm_message_hash(
+        self,
+        sender_key: str,
+        message_hash: str,
+        *,
+        retention_seconds: int = 90 * 86400,
+    ) -> None:
+        now = int(time.time())
+        cutoff = now - max(1, int(retention_seconds))
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT OR IGNORE INTO olm_message_hashes "
+                "(sender_key, message_hash, created_at) VALUES (?, ?, ?)",
+                (sender_key, message_hash, now),
+            )
+            conn.execute(
+                "DELETE FROM olm_message_hashes WHERE created_at < ?",
+                (cutoff,),
             )
             conn.commit()
 

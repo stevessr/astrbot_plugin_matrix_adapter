@@ -64,5 +64,21 @@ class CryptoStorePersistLoadingMixin:
                 self._device_keys = device_keys_data
                 logger.debug(f"加载了 {len(self._device_keys)} 个用户的设备密钥")
 
+            pinned_master_keys = self._read_record(self._RECORD_PINNED_MASTER_KEYS)
+            if isinstance(pinned_master_keys, dict):
+                self._pinned_master_keys = {
+                    str(k): str(v)
+                    for k, v in pinned_master_keys.items()
+                    if isinstance(k, str) and isinstance(v, str) and v
+                }
+
+            pending_bundles = self._read_record(self._RECORD_PENDING_KEY_BUNDLES)
+            if isinstance(pending_bundles, dict):
+                self._pending_key_bundles = {
+                    str(k): dict(v)
+                    for k, v in pending_bundles.items()
+                    if isinstance(k, str) and isinstance(v, dict)
+                }
+
         except Exception as e:
             logger.error(f"加载加密存储失败：{e}")

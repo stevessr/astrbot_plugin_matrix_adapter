@@ -29,7 +29,7 @@ class OlmMachineMessageDecryptionCoreMixin:
             digest = hashlib.sha256(sender_key.encode() + bytes([kind]) + body).digest()
             # Check before even attempting a new fallback-key session. Its
             # previous session may already have expired from the live store.
-            if self.store.is_olm_message_known(digest):
+            if self.store.is_olm_message_known(digest, sender_key=sender_key):
                 raise OlmMessageReplay("丢弃已解密的重复 Olm 消息")
 
             prekey = message.to_pre_key()
@@ -40,5 +40,5 @@ class OlmMachineMessageDecryptionCoreMixin:
                 if prekey is None:
                     raise OlmSessionWedged("没有可解密此消息的 Olm 会话")
                 plaintext = self._create_inbound_session(sender_key, prekey)
-            self.store.remember_olm_message(digest)
+            self.store.remember_olm_message(digest, sender_key=sender_key)
             return plaintext

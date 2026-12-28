@@ -30,11 +30,10 @@ class SASVerificationFlowIdentityMixin:
         return f"{PREFIX_ED25519}{device_id}" in signatures
 
     def _can_continue_with_qr(self, sender: str, methods: object) -> bool:
-        if sender != self.user_id:
+        if not sender:
             return False
-        # MSC1544 requires m.reciprocate.v1 alongside either QR direction. A
-        # peer which can scan/show but cannot reciprocate cannot complete the
-        # verification, so do not select QR in that case.
+        # MSC1544 supports both same-account (0x01/0x02) and cross-user (0x00)
+        # QR flows, and requires m.reciprocate.v1 alongside either QR direction.
         can_reciprocate = self._supports_method(methods, M_RECIPROCATE_V1_METHOD)
         if not can_reciprocate:
             return False

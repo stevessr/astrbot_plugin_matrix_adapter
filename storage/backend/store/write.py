@@ -19,4 +19,13 @@ class MatrixFolderDataStoreWriteMixin:
         self._backend_impl.delete(record_key)
 
 
+    def record_olm_message_hash(self, sender_key: str, message_hash: str) -> bool:
+        """Insert into dedicated Olm hash table; returns False on JSON backend."""
+        recorder = getattr(self._backend_impl, "record_olm_message_hash", None)
+        if not callable(recorder):
+            return False
+        recorder(sender_key, message_hash)
+        return True
+
+
 __all__ = ["MatrixFolderDataStoreWriteMixin"]

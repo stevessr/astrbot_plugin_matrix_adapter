@@ -13,6 +13,9 @@ class E2EEManagerSessionShareEventsMembershipMixin:
     async def on_room_member_joined(self, room_id: str, user_id: str) -> None:
         """Share allowed history, or rotate before encrypting for a new member."""
         if user_id == self.user_id:
+            import_bundle = getattr(self, "import_pending_room_key_bundle", None)
+            if callable(import_bundle):
+                await import_bundle(room_id)
             return
         self.invalidate_room_members_cache(room_id)
 
@@ -67,6 +70,9 @@ class E2EEManagerSessionShareEventsMembershipMixin:
                 reason="member_invite",
                 force_members_refresh=True,
             )
+        send_bundle = getattr(self, "send_room_key_bundle", None)
+        if callable(send_bundle) and getattr(self, "_store", None) is not None:
+            await send_bundle(room_id, user_id, reason="member_invite")
 
     async def on_room_member_left(self, room_id: str, user_id: str) -> None:
         """Rotate so a departed or banned member cannot decrypt future events."""

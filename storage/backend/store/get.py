@@ -35,4 +35,12 @@ class MatrixFolderDataStoreGetMixin:
         return None
 
 
+    def has_olm_message_hash(self, sender_key: str, message_hash: str) -> bool | None:
+        """Query dedicated Olm hash table when the backend supports it."""
+        checker = getattr(self._backend_impl, "has_olm_message_hash", None)
+        if not callable(checker):
+            return None
+        return bool(checker(sender_key, message_hash))
+
+
 __all__ = ["MatrixFolderDataStoreGetMixin"]
