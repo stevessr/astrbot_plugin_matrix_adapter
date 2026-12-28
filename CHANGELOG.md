@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-29
 
 - **Olm 重启恢复与设备隔离（issue #10 / PR #22）**：启动后按需从存储加载 Olm 会话；`device_id` 变更不再删除旧数据而是按设备隔离目录/数据表；OTK / fallback key 先同步落盘再上传并复用未确认批次；修复 Token / OAuth2 刷新、`device_id` 同步与 `soft_logout` 语义；校验 MXID 与 PostgreSQL schema 长度，并按 `(user_id, device_id)` 隔离同步游标。
-- **Olm 消息摘要有界化与硬注销秘密归档**：`olm_message_hashes` 由每条消息独立文件改为有界单记录（上限 `4096`，FIFO 淘汰，启动严格校验）；硬注销换设备时归档并清空用户级 `cross_signing`、`trusted_devices` 与 `extracted_backup_key.bin`。
+- **Olm 消息摘要有界化、独立表与硬注销秘密归档**：JSON 后端 `olm_message_hashes` 改为有界单记录（上限 `4096`，FIFO 淘汰，启动严格校验）；SQLite 与 PostgreSQL 新增独立 `olm_message_hashes` 表及 `created_at` 索引，支持 O(1) 查插与过期清理；硬注销换设备时归档并清空用户级 `cross_signing`、`trusted_devices` 与 `extracted_backup_key.bin`。
+- **验证状态机加固（PR #18）**：绑定验证事务会话身份、强制前置步骤顺序、拒绝并行/重复事务；无可用 DH/SAS 后端时 fail-closed（移除伪造公钥/推导回退）；收发有效事件刷新超时并在取消时停止超时；对端 MAC 校验前不发送 `done`；改用稳定取消码 `m.invalid_message`。
+- **Element E2EE 协议对齐（MSC3700 / MSC4153 / MSC4268 / MSC1544）**：Megolm 出站会话改为同步落盘并默认省略已弃用 `sender_key`/`device_id`（保留 `include_deprecated_metadata=True` 选项）；实现 MSC4153 `master_key -> self_signing_key -> device_key` 信任链校验、TOFU `master_key` 钉扎及 `exclude_insecure_devices`（默认 `False`，已钉扎变更始终阻断并下发 `m.unverified`）；实现 MSC4268 `m.room_key_bundle` 历史密钥包（仅导出 `shared_history=true` 会话、AES-256-CTR 加密上传、乱序 `pending_key_bundles` 持久化与进房导入）；实现 MSC1544 跨用户 QR（mode `0x00`）、房间内 QR 传输与 `user_signing_key` 发布；同步更新 `docs/MSC.md`。
 - **优雅停机（PR #23）**：`stop_and_wait()` 改用 `asyncio.wait()` 避免预期 `/sync` 取消跳过资源释放；离线 `presence` 上报增加 1 秒超时。
-- **禁止加密房明文回退与附件字节加密（PR #24 及后续对齐）**：移除加密失败/状态不明时的明文回退，房间加密状态改为单事件查询、不可逆缓存并跨重启持久化；`/sync` 健康时流式编辑跳过重复 REST GET；加密房间媒体附件改为 AES-256-CTR + SHA-256 密文上传（`file` 对象），`resend_pending` 增加加密检查与错误脱敏；修正 `docs/MSC.md` 中 MSC4145 说明。
-- **语音占位符识别加固（issue #20 / PR #21）**：共享多语言语音占位标签与字幕判定策略，隔离引用消息中的语音，保留模糊字幕与下载失败提示。
-- **测试重构**：将 12,534 行的 `tests/unit/test_matrix_new_spec_compat.py` 拆分为 8 个领域测试模块并保留共享 loader；补充 `tests/unit/test_element_alignment.py`。
+- **禁止加密房明文回退与附件加密加固（PR #24 及后续对齐）**：移除加密失败/状态不明时的明文回退，房间加密状态改为单事件查询、不可逆缓存并跨重启持久化；`/sync` 健康时流式编辑与普通消息发送跳过重复 REST GET 并在 `timeline.limited` 时失效缓存；加密房间媒体附件改为 AES-256-CTR + SHA-256 密文上传（`file` 对象）；入站 `image`/`video`/`file`/`audio`/`sticker` 在含 `file`（或 `thumbnail_file`）时禁止回退下载明文 `url`，解密/下载失败显式提示；`resend_pending` 增加加密检查与错误脱敏。
+- **语音体验与占位符识别加固（issue #19 / issue #20 / PR #21）**：出站语音按 MSC3246 计算 `waveform` 并按 MSC3245 仅对语音消息打 `org.matrix.msc3245.voice`（移除 `msc3245.voice.v2`）；共享多语言语音占位标签与字幕判定策略，隔离引用消息中的语音，保留模糊字幕与下载失败提示。
+- **代码与测试重构**：拆分 `e2ee/sessions/key_bundle.py`、`sender/events/common.py` 为模块化包；拆分 `test_matrix_new_spec_compat.py` 及 9 个超 1,000 行测试模块，补充 `test_element_alignment.py` 与 `test_element_alignment_batch2_3.py`；全量 CI 依赖单元测试 `572 passed (skipped=1)`。
 
 ## 0.4.1 - 2026-11-12
 
