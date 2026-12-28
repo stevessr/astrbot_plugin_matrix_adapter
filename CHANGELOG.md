@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Olm 重启恢复与设备隔离（issue #10 / PR #22）**：启动后按需从存储加载 Olm 会话；`device_id` 变更不再删除旧数据而是按设备隔离目录/数据表；OTK / fallback key 先同步落盘再上传并复用未确认批次；修复 Token / OAuth2 刷新、`device_id` 同步与 `soft_logout` 语义；校验 MXID 与 PostgreSQL schema 长度，并按 `(user_id, device_id)` 隔离同步游标。
+- **Olm 消息摘要有界化与硬注销秘密归档**：`olm_message_hashes` 由每条消息独立文件改为有界单记录（上限 `4096`，FIFO 淘汰，启动严格校验）；硬注销换设备时归档并清空用户级 `cross_signing`、`trusted_devices` 与 `extracted_backup_key.bin`。
+- **优雅停机（PR #23）**：`stop_and_wait()` 改用 `asyncio.wait()` 避免预期 `/sync` 取消跳过资源释放；离线 `presence` 上报增加 1 秒超时。
+- **禁止加密房明文回退与附件字节加密（PR #24 及后续对齐）**：移除加密失败/状态不明时的明文回退，房间加密状态改为单事件查询、不可逆缓存并跨重启持久化；`/sync` 健康时流式编辑跳过重复 REST GET；加密房间媒体附件改为 AES-256-CTR + SHA-256 密文上传（`file` 对象），`resend_pending` 增加加密检查与错误脱敏；修正 `docs/MSC.md` 中 MSC4145 说明。
+- **语音占位符识别加固（issue #20 / PR #21）**：共享多语言语音占位标签与字幕判定策略，隔离引用消息中的语音，保留模糊字幕与下载失败提示。
+- **测试重构**：将 12,534 行的 `tests/unit/test_matrix_new_spec_compat.py` 拆分为 8 个领域测试模块并保留共享 loader；补充 `tests/unit/test_element_alignment.py`。
+
 ## 0.4.1 - 2026-11-12
 
 - **修复出站语音上传崩溃（issue #19）**：`MediaUploadBytesResultMixin` 与 `MediaUploadTransferResultMixin` 的同名 `_consume_upload_result` 因 MRO 遮蔽导致 file 上传路径（语音/文件/视频等所有 `upload_file_path` 调用）按错误签名调用 bytes 版而抛 `TypeError: takes 1 positional argument but 5 were given`；现分别重命名为 `_consume_bytes_upload_result` / `_consume_file_upload_result` 并同步调用点。
