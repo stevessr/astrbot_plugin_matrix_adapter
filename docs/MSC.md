@@ -51,7 +51,7 @@
 | MSC3442 | `prev_content` in `unsigned` | ✅ `MatrixEvent.prev_content` only trusts `unsigned.prev_content` |
 | MSC3488 / MSC3489 / MSC3672 | Location / Live Location | ✅ |
 | MSC3567 | Optional `/messages from` | ✅ |
-| MSC3700 | Deprecated Megolm sender metadata | ✅ send for compatibility; do not trust for source authentication |
+| MSC3700 | Deprecated Megolm sender metadata | ✅ omitted by default (opt-in compat flag); never trusted for source auth |
 | MSC3765 | Rich Room Topics | ✅ |
 | MSC3771 / MSC3773 | Thread receipts / notifications | ✅ adapter-relevant receipt handling |
 | MSC3783 | SAS MAC `hkdf-hmac-sha256.v2` | ✅ hardened negotiated MAC |

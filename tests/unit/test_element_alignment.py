@@ -472,5 +472,165 @@ class HardLogoutSecretArchiveTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIsNone(ds.get(key))
 
 
+class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
+    async def test_megolm_outbound_commits_synchronously_before_mutating_memory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _init_temp_config(tmp)
+            store_cls = load_module("e2ee.store").CryptoStore
+            store = store_cls(Path(tmp), "@bot:example.org", "DEV1")
+
+            original_upsert = store._data_store.upsert
+            calls = []
+
+            def failing_upsert(key, data):
+                calls.append(key)
+                raise OSError("disk full")
+
+            store._data_store.upsert = failing_upsert
+            with self.assertRaises(OSError):
+                store.save_megolm_outbound("!r:example.org", "pickle-v1")
+            self.assertIsNone(store.get_megolm_outbound("!r:example.org"))
+            self.assertEqual(calls, [store._RECORD_MEGOLM_OUTBOUND])
+
+            store._data_store.upsert = original_upsert
+            store.save_megolm_outbound("!r:example.org", "pickle-v1")
+            store.save_megolm_outbound_metadata(
+                "!r:example.org", "sid-1", shared_history=True
+            )
+            self.assertTrue(
+                store.record_megolm_outbound_message("!r:example.org", "sid-1")
+            )
+
+            reloaded = store_cls(Path(tmp), "@bot:example.org", "DEV1")
+            self.assertEqual(reloaded.get_megolm_outbound("!r:example.org"), "pickle-v1")
+            self.assertEqual(
+                reloaded.get_megolm_outbound_metadata("!r:example.org")["message_count"],
+                1,
+            )
+
+            reloaded.delete_megolm_outbound("!r:example.org")
+            reloaded_after_del = store_cls(Path(tmp), "@bot:example.org", "DEV1")
+            self.assertIsNone(reloaded_after_del.get_megolm_outbound("!r:example.org"))
+            self.assertIsNone(
+                reloaded_after_del.get_megolm_outbound_metadata("!r:example.org")
+            )
+
+    async def test_require_room_encryption_reuses_sync_cache_and_limited_sync_invalidates(self):
+        errors = load_module("client.base.errors")
+        state_cls = load_module("client.room_core_mixin.state").RoomCoreStateMixin
+        common = load_module("sender.events.common")
+
+        class FakeClient(state_cls):
+            def __init__(self):
+                self.gets = 0
+
+            async def _request(self, method, endpoint, params=None, data=None):
+                self.gets += 1
+                raise errors.MatrixAPIError(404, {"errcode": "M_NOT_FOUND"}, "not found")
+
+        client = FakeClient()
+        client.set_sync_state_active(True)
+        self.assertFalse(await common.require_room_encryption_state(client, "!r:x"))
+        self.assertEqual(client.gets, 1)
+        self.assertFalse(await common.require_room_encryption_state(client, "!r:x"))
+        self.assertEqual(client.gets, 1)
+
+        client.invalidate_room_unencrypted_cache("!r:x")
+        self.assertFalse(await common.require_room_encryption_state(client, "!r:x"))
+        self.assertEqual(client.gets, 2)
+
+    async def test_voice_waveform_and_msc3245_flag(self):
+        import struct
+
+        audio_core = load_module("sender.events.audio.core")
+        audio_build = load_module("sender.events.audio.build")
+
+        pcm = struct.pack("<8h", 0, 1000, 0, -1000, 0, 500, 0, 0)
+        waveform = audio_core._compute_waveform_from_pcm(pcm, samples=4)
+        self.assertEqual(len(waveform), 4)
+        self.assertEqual(max(waveform), 1024)
+        self.assertEqual(waveform[-1], 0)
+        self.assertTrue(all(0 <= sample <= 1024 for sample in waveform))
+
+        voice = audio_build._build_audio_content(
+            "voice.ogg",
+            "mxc://example.org/v",
+            "audio/ogg",
+            100,
+            {"mimetype": "audio/ogg", "size": 100, "duration": 2000},
+            is_voice=True,
+            waveform=waveform,
+        )
+        self.assertEqual(voice["org.matrix.msc3245.voice"], {})
+        self.assertNotIn("org.matrix.msc3245.voice.v2", voice)
+        self.assertEqual(voice["org.matrix.msc1767.audio"]["waveform"], waveform)
+        self.assertEqual(voice["org.matrix.msc1767.audio"]["duration"], 2000)
+
+        plain_audio = audio_build._build_audio_content(
+            "song.mp3",
+            "mxc://example.org/s",
+            "audio/mpeg",
+            200,
+            {"mimetype": "audio/mpeg", "size": 200},
+            is_voice=False,
+        )
+        self.assertNotIn("org.matrix.msc3245.voice", plain_audio)
+        self.assertNotIn("org.matrix.msc1767.audio", plain_audio)
+
+    async def test_encrypted_audio_failure_and_sticker_thumbnail_file(self):
+        audio_handler = load_module("receiver.events.audio.handler")
+        sticker_handler = load_module("receiver.events.sticker")
+
+        chain = types.SimpleNamespace(chain=[])
+        receiver = types.SimpleNamespace(
+            client=object(),
+            mxc_converter=None,
+            _is_media_over_auto_download_limit=lambda size: False,
+            _should_auto_download_media=lambda kind: True,
+            _download_encrypted_media_file=AsyncMock(side_effect=ValueError("bad sha256")),
+            _normalize_media_size=lambda size: size,
+            _extract_media_size=lambda content: (content.get("info") or {}).get("size"),
+        )
+        audio_event = types.SimpleNamespace(
+            content={
+                "msgtype": "m.audio",
+                "body": "voice.ogg",
+                "file": {"url": "mxc://example.org/enc_audio"},
+                "info": {"mimetype": "audio/ogg", "size": 10},
+            },
+            body="voice.ogg",
+        )
+        await audio_handler.handle_audio(receiver, chain, audio_event, "")
+        self.assertIn("加密语音下载或解密失败", chain.chain[0].text)
+
+        # Sticker with encrypted thumbnail_file must not leak plaintext thumbnail_url.
+        sticker_chain = types.SimpleNamespace(chain=[])
+        thumb_info = {"url": "mxc://example.org/enc_thumb"}
+        sticker_receiver = types.SimpleNamespace(
+            client=object(),
+            _is_media_over_auto_download_limit=lambda size: False,
+            _should_auto_download_media=lambda kind: True,
+            _download_encrypted_media_file=AsyncMock(return_value="/tmp/thumb.png"),
+            _normalize_media_size=lambda size: size,
+        )
+        sticker_event = types.SimpleNamespace(
+            content={
+                "body": "cat.png",
+                "info": {
+                    "mimetype": "image/png",
+                    "size": 10,
+                    "thumbnail_url": "mxc://example.org/plain_thumb",
+                    "thumbnail_file": thumb_info,
+                },
+            },
+            body="cat.png",
+        )
+        await sticker_handler.handle_sticker(sticker_receiver, sticker_chain, sticker_event, "")
+        self.assertEqual(len(sticker_chain.chain), 1)
+        self.assertEqual(sticker_chain.chain[0].url, "file:////tmp/thumb.png")
+        self.assertIsNone(sticker_chain.chain[0].info.thumbnail_url)
+        sticker_receiver._download_encrypted_media_file.assert_awaited_once()
+
+
 if __name__ == "__main__":
     unittest.main()

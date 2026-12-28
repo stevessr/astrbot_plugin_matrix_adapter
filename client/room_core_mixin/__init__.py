@@ -32,6 +32,9 @@ RoomCoreMixin.set_encrypted_room_persister = (
 )
 RoomCoreMixin.mark_room_encrypted = RoomCoreStateMixin.mark_room_encrypted
 RoomCoreMixin.set_sync_state_active = RoomCoreStateMixin.set_sync_state_active
+RoomCoreMixin.invalidate_room_unencrypted_cache = (
+    RoomCoreStateMixin.invalidate_room_unencrypted_cache
+)
 RoomCoreMixin.is_room_state_cached_unencrypted = (
     RoomCoreStateMixin.is_room_state_cached_unencrypted
 )

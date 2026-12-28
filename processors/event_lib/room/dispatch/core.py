@@ -67,6 +67,12 @@ class MatrixEventProcessorRoomDispatchCoreMixin:
 
         if isinstance(room.encryption, dict):
             self.client.mark_room_encrypted(room_id)
+        elif room.timeline_limited:
+            invalidate = getattr(
+                self.client, "invalidate_room_unencrypted_cache", None
+            )
+            if callable(invalidate):
+                invalidate(room_id)
         if e2ee_manager and isinstance(room.encryption, dict):
             set_encryption_config = getattr(
                 e2ee_manager,

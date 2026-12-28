@@ -41,6 +41,9 @@ async def handle_audio(receiver, chain, event, _: str):
             rendered = True
         except Exception as e:
             logger.error(f"Failed to download Matrix encrypted audio: {e}")
+            if not mxc_url:
+                chain.chain.append(Plain(f"[加密语音下载或解密失败：{filename}]"))
+                rendered = True
 
     if (
         not rendered

@@ -59,6 +59,11 @@ class RoomCoreStateMixin:
         if not self._sync_state_active and hasattr(self, "_synced_unencrypted_rooms"):
             self._synced_unencrypted_rooms.clear()
 
+    def invalidate_room_unencrypted_cache(self, room_id: str) -> None:
+        """Drop a room's negative encryption cache (e.g. after a limited sync)."""
+        if hasattr(self, "_synced_unencrypted_rooms"):
+            self._synced_unencrypted_rooms.discard(room_id)
+
     def is_room_state_cached_unencrypted(self, room_id: str) -> bool:
         """True only when /sync is healthy and this room was verified unencrypted."""
         return (

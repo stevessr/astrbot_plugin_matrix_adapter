@@ -2,7 +2,9 @@
 
 import asyncio
 import json
+import math
 import mimetypes
+import struct
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +48,65 @@ async def _probe_audio_duration(audio_path: str, info: dict[str, Any]) -> None:
         logger.debug(f"获取音频元数据失败：{e}")
 
 
+def _compute_waveform_from_pcm(pcm: bytes, samples: int = 50) -> list[int] | None:
+    """Compute RMS amplitude samples scaled to Element/MSC3246 range 0..1024."""
+    total_frames = len(pcm) // 2
+    if total_frames <= 0 or samples <= 0:
+        return None
+    bucket_count = min(samples, total_frames)
+    bucket_size = total_frames / bucket_count
+    raw_rms: list[float] = []
+    for idx in range(bucket_count):
+        start = int(idx * bucket_size)
+        end = max(start + 1, int((idx + 1) * bucket_size))
+        chunk = pcm[start * 2 : end * 2]
+        frame_count = len(chunk) // 2
+        if frame_count <= 0:
+            raw_rms.append(0.0)
+            continue
+        energy = sum(
+            s * s for (s,) in struct.iter_unpack("<h", chunk[: frame_count * 2])
+        )
+        raw_rms.append(math.sqrt(energy / frame_count))
+    peak = max(raw_rms, default=0.0)
+    if peak <= 0.0:
+        return [0] * bucket_count
+    return [min(1024, max(0, round((value / peak) * 1024))) for value in raw_rms]
+
+
+async def _probe_audio_waveform(
+    audio_path: str, samples: int = 50
+) -> list[int] | None:
+    """Extract an MSC3246 waveform via ffmpeg when available."""
+    try:
+        process = await asyncio.create_subprocess_exec(
+            "ffmpeg",
+            "-v",
+            "quiet",
+            "-i",
+            audio_path,
+            "-f",
+            "s16le",
+            "-ac",
+            "1",
+            "-ar",
+            "8000",
+            "-",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, _ = await asyncio.wait_for(process.communicate(), timeout=10)
+        if process.returncode == 0 and stdout:
+            return _compute_waveform_from_pcm(stdout, samples=samples)
+    except FileNotFoundError:
+        logger.debug("ffmpeg 不可用，跳过语音波形提取")
+    except TimeoutError:
+        logger.debug("ffmpeg 提取波形超时，跳过语音波形提取")
+    except Exception as e:
+        logger.debug(f"提取语音波形失败：{e}")
+    return None
+
+
 async def send_audio(
     client,
     segment: Record,
@@ -57,6 +118,8 @@ async def send_audio(
     e2ee_manager,
     upload_size_limit: int,
     thread_is_falling_back: bool | None = None,
+    *,
+    is_voice: bool = True,
 ) -> None:
     _check_olm_startup(e2ee_manager)
     audio_path = await segment.convert_to_file_path()
@@ -82,11 +145,20 @@ async def send_audio(
     # 根据 Matrix 规范构建 info 对象
     info: dict[str, Any] = {"mimetype": content_type, "size": audio_size}
 
-    # 尝试获取音频时长（使用 ffprobe）
+    # 尝试获取音频时长（使用 ffprobe）与语音波形（使用 ffmpeg）
     await _probe_audio_duration(audio_path, info)
+    waveform = await _probe_audio_waveform(audio_path) if is_voice else None
 
     content = apply_media_file_field(
-        _build_audio_content(filename, content_uri, content_type, audio_size, info),
+        _build_audio_content(
+            filename,
+            content_uri,
+            content_type,
+            audio_size,
+            info,
+            is_voice=is_voice,
+            waveform=waveform,
+        ),
         file_info,
     )
 

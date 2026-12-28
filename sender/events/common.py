@@ -52,6 +52,12 @@ def describe_error(error: Exception) -> str:
 
 async def require_room_encryption_state(client, room_id: str) -> bool:
     """Only an explicit negative result permits plaintext."""
+    known = getattr(client, "is_room_known_encrypted", None)
+    if callable(known) and known(room_id) is True:
+        return True
+    cached_unencrypted = getattr(client, "is_room_state_cached_unencrypted", None)
+    if callable(cached_unencrypted) and cached_unencrypted(room_id) is True:
+        return False
     try:
         encrypted = await client.is_room_encrypted(room_id)
     except Exception as error:  # noqa: BLE001 - redact untrusted exception text

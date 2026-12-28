@@ -7,7 +7,14 @@ from ...olm.types import GroupSession, InboundGroupSession
 
 
 class OlmMachineMegolmOutboundEncryptionMixin:
-    def encrypt_megolm(self, room_id: str, event_type: str, content: dict) -> dict:
+    def encrypt_megolm(
+        self,
+        room_id: str,
+        event_type: str,
+        content: dict,
+        *,
+        include_deprecated_metadata: bool = False,
+    ) -> dict:
         """
         使用 Megolm 加密消息
 
@@ -67,12 +74,16 @@ class OlmMachineMegolmOutboundEncryptionMixin:
         if callable(record_message):
             record_message(room_id, session.session_id)
 
-        return {
+        envelope = {
             "algorithm": MEGOLM_ALGO,
-            "sender_key": self._account.curve25519_key.to_base64()
-            if self._account
-            else "",
             "session_id": session.session_id,
             "ciphertext": ciphertext.to_base64(),
-            "device_id": self.device_id,
         }
+        # Matrix v1.3 deprecated sender_key/device_id on Megolm events; omit by
+        # default to match Element / matrix-rust-sdk and reduce device metadata.
+        if include_deprecated_metadata:
+            envelope["sender_key"] = (
+                self._account.curve25519_key.to_base64() if self._account else ""
+            )
+            envelope["device_id"] = self.device_id
+        return envelope

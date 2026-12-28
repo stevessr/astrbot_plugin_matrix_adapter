@@ -1020,11 +1020,19 @@ class MatrixVoiceCompatTests(unittest.IsolatedAsyncioTestCase):
 
             segment = record_cls(file=audio_file.name)
 
+            async def fake_exec(*args, **kwargs):
+                if args and args[0] == "ffmpeg":
+                    return types.SimpleNamespace(
+                        returncode=1,
+                        communicate=mock.AsyncMock(return_value=(b"", b"")),
+                    )
+                return FakeProcess()
+
             with (
                 mock.patch.object(
                     audio_sender.asyncio,
                     "create_subprocess_exec",
-                    new=mock.AsyncMock(return_value=FakeProcess()),
+                    new=fake_exec,
                 ),
                 mock.patch.object(audio_sender, "send_content", new=fake_send_content),
             ):
