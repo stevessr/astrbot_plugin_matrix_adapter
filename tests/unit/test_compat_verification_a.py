@@ -129,7 +129,14 @@ class MatrixVerificationCompatPartATests(unittest.IsolatedAsyncioTestCase):
             def __init__(self):
                 self.user_id = "@bot:example.org"
                 self.device_id = "BOT123"
-                self._sessions = {"txn123": {"we_started_it": True}}
+                self._sessions = {
+                    "txn123": {
+                        "sender": "@bot:example.org",
+                        "their_device": "DEV456",
+                        "state": "request_sent",
+                        "we_started_it": True,
+                    }
+                }
                 self.qr_calls = []
                 self.start_calls = []
                 self.cancel_calls = []
@@ -188,7 +195,24 @@ class MatrixVerificationCompatPartATests(unittest.IsolatedAsyncioTestCase):
         class DummyVerifier(flow_module.SASVerificationFlowMixin):
             def __init__(self):
                 self.auto_verify_mode = "auto_accept"
-                self._sessions = {"txn123": {"their_device": "DEV456"}}
+                self._sessions = {
+                    "txn123": {
+                        "sender": "@alice:example.org",
+                        "their_device": "DEV456",
+                        "state": "start_sent",
+                        "we_are_initiator": True,
+                        "start_sent": True,
+                        "start_content": {
+                            "from_device": "BOT123",
+                            "method": "m.sas.v1",
+                            "key_agreement_protocols": ["curve25519-hkdf-sha256"],
+                            "hashes": ["sha256"],
+                            "message_authentication_codes": ["hkdf-hmac-sha256.v2"],
+                            "short_authentication_string": ["decimal", "emoji"],
+                            "transaction_id": "txn123",
+                        },
+                    }
+                }
                 self.key_calls = []
 
             async def _send_in_room_key(self, room_id, transaction_id):
@@ -201,6 +225,7 @@ class MatrixVerificationCompatPartATests(unittest.IsolatedAsyncioTestCase):
         await verifier._handle_accept(
             "@alice:example.org",
             {
+                "method": "m.sas.v1",
                 "commitment": "abc",
                 "key_agreement_protocol": "curve25519-hkdf-sha256",
                 "hash": "sha256",

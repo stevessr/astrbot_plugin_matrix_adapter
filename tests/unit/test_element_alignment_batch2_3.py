@@ -430,7 +430,10 @@ class MSC1544CrossUserQRTests(unittest.IsolatedAsyncioTestCase):
         qr_bytes = displayer._sessions["txn-cross-1"]["qr_payload"]
         self.assertEqual(qr_bytes[7], crypto.QR_CODE_MODE_VERIFY_OTHER_USER)
 
+        session_mod = load_module("e2ee.verification.utils.session")
+
         class Scanner(
+            session_mod.SASVerificationFlowSessionGuardMixin,
             decoding_mod.SASVerificationQRDecodingMixin,
             scanning_mod.SASVerificationQRScanningMixin,
             sessions_mod.SASVerificationQRSessionMixin,

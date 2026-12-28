@@ -611,7 +611,12 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
                 self.auto_verify_mode = "auto_accept"
                 self._sessions = {
                     "txn123": {
+                        "sender": "@alice:example.org",
                         "from_device": "DEV456",
+                        "state": "key_exchanged",
+                        "method": "m.sas.v1",
+                        "their_key": "peer-curve25519",
+                        "key_sent": True,
                         "their_device": "DEV456",
                         "fingerprint": "fingerprint-ed25519",
                         "master_key_id": "ed25519:MASTERKEY",
@@ -670,7 +675,12 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
                 self.auto_verify_mode = "auto_accept"
                 self._sessions = {
                     "txn123": {
+                        "sender": "@alice:example.org",
                         "from_device": "DEV456",
+                        "state": "key_exchanged",
+                        "method": "m.sas.v1",
+                        "their_key": "peer-curve25519",
+                        "key_sent": True,
                         "their_device": "DEV456",
                         "fingerprint": "fingerprint-ed25519",
                         "master_key_id": "ed25519:MASTERKEY",
@@ -737,8 +747,15 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
                 self.auto_verify_mode = "auto_accept"
                 self._sessions = {
                     "txn123": {
+                        "sender": "@alice:example.org",
                         "from_device": "DEV456",
+                        "state": "key_exchanged",
+                        "method": "m.sas.v1",
+                        "their_key": "peer-curve25519",
+                        "key_sent": True,
                         "their_device": "DEV456",
+                        "sas_bytes": b"123456",
+                        "sas_emojis": [("x", "x")],
                     }
                 }
                 self.done_calls = []

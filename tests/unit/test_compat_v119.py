@@ -436,12 +436,18 @@ class MatrixV119CompatTests(unittest.IsolatedAsyncioTestCase):
                 self.cancelled = []
                 self._sessions = {
                     "txn": {
+                        "sender": "@peer:example.org",
+                        "state": "accepted",
+                        "method": "m.sas.v1",
                         "we_are_initiator": True,
+                        "start_sent": True,
+                        "key_sent": True,
                         "start_content": start_content,
                         "their_commitment": expected,
                         "their_device": "PEER",
                         "our_public_key": "our-key",
                         "established_sas": object(),
+                        "sas_decimals": [(1, 2, 3)],
                     }
                 }
 
@@ -470,7 +476,20 @@ class MatrixV119CompatTests(unittest.IsolatedAsyncioTestCase):
                 self.sent.append((event_type, user_id, device_id, dict(content)))
 
         sender = DummySender()
-        with mock.patch.object(send_module, "VODOZEMAC_SAS_AVAILABLE", False):
+        messages_module = load_module("e2ee.verification.send_device.handshake.messages")
+
+        class FakePublicKey:
+            @staticmethod
+            def to_base64():
+                return "our-sas-public-key"
+
+        class FakeSas:
+            public_key = FakePublicKey()
+
+        with (
+            mock.patch.object(send_module, "VODOZEMAC_SAS_AVAILABLE", True),
+            mock.patch.object(messages_module, "Sas", FakeSas),
+        ):
             await sender._send_start("@peer:example.org", "PEER", "txn")
 
         self.assertEqual(sender._sessions["txn"]["start_content"], sender.sent[0][3])
