@@ -29,6 +29,7 @@ class MatrixPlatformEventMessagesPayloadSendMixin:
                 M_ROOM_MESSAGE,
                 content,
                 tracker_metadata=tracker_metadata,
+                retry_delay=self.live_message_update_interval_ms / 1000,
             )
         else:
             response = await send_message_plain(
@@ -39,9 +40,9 @@ class MatrixPlatformEventMessagesPayloadSendMixin:
                 tracker_metadata=tracker_metadata,
             )
         event_id = (response or {}).get("event_id")
-        if not event_id:
+        if not isinstance(event_id, str) or not event_id.strip():
             raise RuntimeError("Matrix live message initial response omitted event_id")
-        return str(event_id)
+        return event_id
 
     async def _edit_live_message(
         self,
@@ -54,7 +55,7 @@ class MatrixPlatformEventMessagesPayloadSendMixin:
     ) -> None:
         """Edit an existing live message in place."""
         if is_encrypted_room:
-            await edit_message_encrypted(
+            response = await edit_message_encrypted(
                 self.client,
                 self.e2ee_manager,
                 room_id,
@@ -62,9 +63,10 @@ class MatrixPlatformEventMessagesPayloadSendMixin:
                 content,
                 tracker_metadata=tracker_metadata,
                 thread_root=stream_thread_root,
+                retry_delay=self.live_message_update_interval_ms / 1000,
             )
         else:
-            await edit_message_plain(
+            response = await edit_message_plain(
                 self.client,
                 room_id,
                 current_event_id,
@@ -72,6 +74,9 @@ class MatrixPlatformEventMessagesPayloadSendMixin:
                 tracker_metadata=tracker_metadata,
                 thread_root=stream_thread_root,
             )
+        event_id = (response or {}).get("event_id")
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise RuntimeError("Matrix live edit response omitted event_id")
 
 
 __all__ = ["MatrixPlatformEventMessagesPayloadSendMixin"]

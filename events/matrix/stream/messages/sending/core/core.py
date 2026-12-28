@@ -3,6 +3,7 @@
 from astrbot.api.event import MessageChain
 
 from .......constants import MSGTYPE_NOTICE, MSGTYPE_TEXT
+from .......sender.events.common import require_room_encryption_state
 
 
 class MatrixPlatformEventMessagesSendStreamCoreMixin:
@@ -32,12 +33,9 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
         msg_type = MSGTYPE_NOTICE if self.use_notice else MSGTYPE_TEXT
         flush_interval = self.live_message_update_interval_ms / 1000
         initial_relation = self._build_stream_thread_relation()
-        # MSC4145: 编辑位于消息列内的消息时，编辑事件需同时携带 m.thread 关系，
-        # 保证编辑在客户端聚合在消息列内而非落到房间时间线。
         stream_thread_root = None
         if isinstance(initial_relation, dict):
             stream_thread_root = initial_relation.get("event_id")
-        is_encrypted_room = False
         metric_cls = None
         try:
             from astrbot.core.utils.metrics import Metric
@@ -45,12 +43,6 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
             metric_cls = Metric
         except Exception:
             metric_cls = None
-
-        if self.e2ee_manager:
-            try:
-                is_encrypted_room = await self.client.is_room_encrypted(room_id)
-            except Exception:
-                is_encrypted_room = False
 
         # 流式生成期间持续声明 typing。生成器可能提前 return 或抛错，
         # 因此统一在 finally 中停止保活并清除状态。
@@ -62,6 +54,9 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
                     metric_cls=metric_cls,
                 )
                 return
+            is_encrypted_room = await require_room_encryption_state(
+                self.client, room_id
+            )
             await self._send_streaming_live(
                 generator,
                 room_id=room_id,
@@ -74,6 +69,10 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
             )
         finally:
             await self._stop_typing_keepalive(typing_task, room_id)
+            # Delivery can fail mid-stream; do not leave the producer suspended.
+            aclose = getattr(generator, "aclose", None)
+            if aclose is not None:
+                await aclose()
 
     async def _send_streaming_fallback(self, generator) -> None:
         """回退：缓存整个生成器然后作为一条消息发送."""

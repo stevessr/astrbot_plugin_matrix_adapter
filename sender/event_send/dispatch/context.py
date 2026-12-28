@@ -3,11 +3,11 @@
 from dataclasses import dataclass
 from typing import Any
 
-from astrbot.api import logger
 from astrbot.api.event import MessageChain
 from astrbot.api.message_components import Plain, Reply
 
 from ....constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES
+from ...events.common import SendBlockedError, require_room_encryption_state
 
 
 @dataclass(slots=True)
@@ -44,14 +44,10 @@ async def build_send_context(
 ) -> SendContext:
     """Resolve encryption, reply, thread, and plain-text merge state."""
     upload_size_limit = max_upload_size or DEFAULT_MAX_UPLOAD_SIZE_BYTES
-    is_encrypted_room = False
-    if e2ee_manager:
-        try:
-            is_encrypted_room = await client.is_room_encrypted(room_id)
-            if is_encrypted_room:
-                logger.debug(f"房间 {room_id} 已加密（E2EE）")
-        except Exception as exc:
-            logger.debug(f"检查房间加密状态失败：{exc}")
+    is_encrypted_room = await require_room_encryption_state(client, room_id)
+    if is_encrypted_room and e2ee_manager is None:
+        # Stop a mixed file/text chain before the first upload.
+        raise SendBlockedError("Matrix encryption manager unavailable")
 
     if reply_to is None:
         for segment in message_chain.chain:

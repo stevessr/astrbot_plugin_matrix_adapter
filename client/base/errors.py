@@ -7,6 +7,30 @@ M_USER_LOCKED = "M_USER_LOCKED"
 M_USER_SUSPENDED = "M_USER_SUSPENDED"
 
 
+def describe_matrix_error(error: Exception) -> str:
+    """Safe diagnostic for send logs, runtime status and persisted failures."""
+    details = [type(error).__name__]
+    status = getattr(error, "status", None)
+    if isinstance(status, int) and 100 <= status <= 599:
+        details.append(f"status={status}")
+    # Error JSON is untrusted. Never echo arbitrary server-provided strings.
+    code = getattr(error, "errcode", None)
+    if isinstance(code, str) and code in {
+        "M_BAD_JSON",
+        "M_FORBIDDEN",
+        "M_LIMIT_EXCEEDED",
+        "M_MISSING_TOKEN",
+        "M_NOT_FOUND",
+        "M_RESOURCE_LIMIT_EXCEEDED",
+        "M_TOO_LARGE",
+        "M_UNKNOWN",
+        "M_UNKNOWN_TOKEN",
+        "M_UNRECOGNIZED",
+    }:
+        details.append(f"errcode={code}")
+    return " ".join(details)
+
+
 class MatrixAPIError(Exception):
     """Matrix API Error with stable errcode helpers."""
 
@@ -68,10 +92,11 @@ class MatrixAPIError(Exception):
 
 
 __all__ = [
-    "M_UNRECOGNIZED",
     "M_RESOURCE_LIMIT_EXCEEDED",
+    "M_UNRECOGNIZED",
     "M_USER_LIMIT_EXCEEDED",
     "M_USER_LOCKED",
     "M_USER_SUSPENDED",
     "MatrixAPIError",
+    "describe_matrix_error",
 ]

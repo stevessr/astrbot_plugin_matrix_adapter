@@ -14,6 +14,6 @@ class SASVerificationDisplayApprovalMixin:
                 f"New device verification request from {sender} ({device_id}). "
                 f"Please approve or deny."
             )
-            await self.client.send_room_message(room_id, message)
+            await self._send_manual_verification_notice(room_id, message, "")
         else:
             logger.warning(f"Could not find a room to notify {sender}")

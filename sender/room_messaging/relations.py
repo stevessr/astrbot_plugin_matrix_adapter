@@ -72,10 +72,15 @@ class SenderRelationsMixin:
 
         以 ``m.reference`` 关联指定的 ``m.rtc.notification`` 事件。
         """
-        return await self.client.send_call_decline(
-            room_id=room_id,
-            notification_event_id=notification_event_id,
-            reason=reason,
+        from ...client.message.send.room.relations.decline import (
+            build_call_decline_content,
+        )
+        from ...constants import MSC4310_RTC_DECLINE
+
+        return await self.send_custom_message(
+            room_id,
+            MSC4310_RTC_DECLINE,
+            build_call_decline_content(notification_event_id, reason),
         )
 
 

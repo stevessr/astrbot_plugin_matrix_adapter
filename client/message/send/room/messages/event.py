@@ -1,8 +1,10 @@
 """Custom room event send operations."""
 
+import secrets
 import time
 from typing import Any
 
+from .....base.errors import describe_matrix_error
 from .....path_utils import quote_path_segment
 from ...helpers import _build_live_message_metadata
 
@@ -29,7 +31,7 @@ class RoomEventSendMixin:
         Returns:
             Send response with event_id
         """
-        txn_id = txn_id or f"txn_{int(time.time() * 1000)}"
+        txn_id = txn_id or f"txn_{int(time.time() * 1000)}_{secrets.token_hex(16)}"
         tracker = getattr(self, "outbound_tracker", None)
         runtime_state = getattr(self, "runtime_state", None)
         metadata = _build_live_message_metadata(content)
@@ -51,10 +53,11 @@ class RoomEventSendMixin:
         try:
             response = await self._request("PUT", endpoint, data=content)
         except Exception as e:
+            detail = describe_matrix_error(e)
             if tracker:
-                tracker.mark_failure(txn_id, e)
+                tracker.mark_failure(txn_id, detail)
             if runtime_state:
-                runtime_state.mark_send_failed(str(e))
+                runtime_state.mark_send_failed(detail)
             raise
         if tracker:
             tracker.mark_success(txn_id, response)

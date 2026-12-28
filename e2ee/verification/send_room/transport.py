@@ -4,9 +4,9 @@ from astrbot.api import logger
 
 from ....constants import (
     CONTENT_KEY_RELATES_TO,
-    M_ROOM_ENCRYPTED,
     REL_TYPE_REFERENCE,
 )
+from ....sender.events.common import describe_error, encrypt_for_room
 
 
 class SASVerificationSendRoomTransportMixin:
@@ -53,40 +53,20 @@ class SASVerificationSendRoomTransportMixin:
                 "event_id": transaction_id,
             }
 
-            # Determine if we should encrypt based on session context
-            # Check if we have an existing outbound session for this room
-            should_encrypt = False
-            encrypted_content = None
-
-            if hasattr(self, "e2ee_manager") and self.e2ee_manager:
-                try:
-                    # Check if room has encryption enabled by looking for existing outbound session
-                    if (
-                        self.e2ee_manager._store
-                        and self.e2ee_manager._store.get_megolm_outbound(room_id)
-                    ):
-                        should_encrypt = True
-
-                    if should_encrypt:
-                        encrypted_content = await self.e2ee_manager.encrypt_message(
-                            room_id, event_type, content
-                        )
-
-                except Exception as e:
-                    logger.warning(f"[E2EE-Verify] Failed to encrypt event: {e}")
-                    # Fall back to unencrypted if encryption fails
-
-            if encrypted_content:
-                await self.client.send_room_event(
-                    room_id, M_ROOM_ENCRYPTED, encrypted_content
-                )
-                logger.debug(f"[E2EE-Verify] 已发送加密的房间内事件：{event_type}")
-            else:
-                await self.client.send_room_event(room_id, event_type, content)
-                logger.debug(f"[E2EE-Verify] 已发送房间内事件：{event_type}")
+            sent_type, content = await encrypt_for_room(
+                self.client,
+                getattr(self, "e2ee_manager", None),
+                room_id,
+                event_type,
+                content,
+            )
+            await self.client.send_room_event(room_id, sent_type, content)
+            logger.debug(f"[E2EE-Verify] 已发送房间内事件：{event_type}（{sent_type}）")
 
         except Exception as e:
-            logger.error(f"[E2EE-Verify] 发送房间内事件 {event_type} 失败：{e}")
+            logger.error(
+                f"[E2EE-Verify] 发送房间内事件 {event_type} 失败：{describe_error(e)}"
+            )
 
 
 __all__ = ["SASVerificationSendRoomTransportMixin"]

@@ -13,6 +13,11 @@ class SenderDelayedMixin:
         parent_delay_id: str | None = None,
     ) -> dict:
         """Schedule a delayed Matrix event (MSC4140)."""
+        from ..events.common import encrypt_for_room
+
+        event_type, content = await encrypt_for_room(
+            self.client, self.e2ee_manager, room_id, event_type, content
+        )
         return await self.client.send_delayed_room_event(
             room_id=room_id,
             event_type=event_type,

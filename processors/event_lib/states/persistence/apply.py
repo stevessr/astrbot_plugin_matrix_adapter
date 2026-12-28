@@ -62,7 +62,7 @@ class MatrixEventProcessorApplyMixin:
             aliases = content.get("aliases") or []
             if isinstance(aliases, list):
                 room.room_aliases = aliases
-        elif event_type == M_ROOM_ENCRYPTION:
+        elif event_type == M_ROOM_ENCRYPTION and state_key == "":
             room.encryption = content
         elif event_type == M_ROOM_CREATE:
             room.create = content
@@ -97,13 +97,9 @@ class MatrixEventProcessorApplyMixin:
                 M_ROOM_LIVE_MESSAGING,
                 MSC4357_LIVE_MESSAGING_STATE,
             ):
-                candidate = (
-                    room.state_events.get(candidate_type, {}).get("", {}) or {}
-                )
+                candidate = room.state_events.get(candidate_type, {}).get("", {}) or {}
                 enabled = (
-                    candidate.get("enabled")
-                    if isinstance(candidate, dict)
-                    else None
+                    candidate.get("enabled") if isinstance(candidate, dict) else None
                 )
                 if isinstance(enabled, bool):
                     resolved = enabled

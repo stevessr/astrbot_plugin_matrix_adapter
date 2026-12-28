@@ -2,17 +2,13 @@
 
 from astrbot.api import logger
 
+from ...events.common import _encrypted_payload_without_relation
 
-def _encrypted_payload_without_relation(content: dict) -> dict:
-    """Keep Matrix relations in the cleartext encrypted-event envelope only."""
-
-    payload = dict(content)
-    payload.pop("m.relates_to", None)
-    return payload
+__all__ = ["_encrypted_payload_without_relation", "check_encrypted_room"]
 
 
 def check_encrypted_room(e2ee_manager, room_id: str) -> bool:
-    """检查房间是否启用加密"""
+    """仅检测本地出站会话，不能据此判定房间允许明文。"""
     if not e2ee_manager:
         return False
     try:
@@ -20,5 +16,5 @@ def check_encrypted_room(e2ee_manager, room_id: str) -> bool:
             logger.debug(f"流式发送：检测到加密房间 {room_id}")
             return True
     except Exception:
-        pass
+        logger.debug("流式发送：检测本地出站加密会话失败")
     return False

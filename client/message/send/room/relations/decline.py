@@ -5,6 +5,18 @@ from typing import Any
 from ......constants import MSC4310_RTC_DECLINE, REL_TYPE_REFERENCE
 
 
+def build_call_decline_content(notification_event_id: str, reason: str | None) -> dict:
+    content: dict[str, Any] = {
+        "m.relates_to": {
+            "rel_type": REL_TYPE_REFERENCE,
+            "event_id": notification_event_id,
+        },
+    }
+    if reason:
+        content["reason"] = reason
+    return content
+
+
 class MessageCallDeclineMixin:
     """Send MatrixRTC call decline events."""
 
@@ -32,14 +44,11 @@ class MessageCallDeclineMixin:
         Returns:
             Send response with event_id
         """
-        content: dict[str, Any] = {
-            "m.relates_to": {
-                "rel_type": REL_TYPE_REFERENCE,
-                "event_id": notification_event_id,
-            },
-        }
-        if reason:
-            content["reason"] = reason
+        # This low-level client has no encryption manager. MatrixSender
+        # handles encrypted declines, including the optional reason.
+        if await self.is_room_encrypted(room_id) is not False:
+            raise RuntimeError("Encrypted call declines require MatrixSender")
+        content = build_call_decline_content(notification_event_id, reason)
         return await self.send_room_event(
             room_id,
             MSC4310_RTC_DECLINE,

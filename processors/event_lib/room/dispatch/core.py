@@ -65,6 +65,8 @@ class MatrixEventProcessorRoomDispatchCoreMixin:
         e2ee_manager = getattr(self, "e2ee_manager", None)
         await self._process_room_state_events(room, state_events, e2ee_manager)
 
+        if isinstance(room.encryption, dict):
+            self.client.mark_room_encrypted(room_id)
         if e2ee_manager and isinstance(room.encryption, dict):
             set_encryption_config = getattr(
                 e2ee_manager,

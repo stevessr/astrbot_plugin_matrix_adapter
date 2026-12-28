@@ -3,6 +3,7 @@
 from collections.abc import Awaitable, Callable
 
 from ....constants import CONTENT_KEY_RELATES_TO, REL_TYPE_REFERENCE
+from ..common import require_room_encryption_state
 from ..common import send_content as _default_send_content
 
 SendContent = Callable[..., Awaitable[dict | None]]
@@ -16,6 +17,7 @@ async def _send_poll_response(
     event_type: str = "m.poll.response",
     poll_key: str = "m.poll",
     *,
+    e2ee_manager=None,
     send_content_fn: SendContent | None = None,
 ) -> dict | None:
     """Send a response to an existing poll.
@@ -25,6 +27,7 @@ async def _send_poll_response(
         room_id: Room ID
         poll_start_event_id: The event ID of the poll start event
         answer_ids: List of answer IDs to vote for
+        e2ee_manager: E2EE manager used in encrypted rooms
         event_type: Event type to use (m.poll.response or org.matrix.msc3381.poll.response)
         poll_key: Poll key to use (m.poll or org.matrix.msc3381.poll.response)
 
@@ -66,7 +69,7 @@ async def _send_poll_response(
         reply_to=None,
         thread_root=None,
         use_thread=False,
-        is_encrypted_room=False,  # Poll responses are typically not encrypted separately
-        e2ee_manager=None,
+        is_encrypted_room=await require_room_encryption_state(client, room_id),
+        e2ee_manager=e2ee_manager,
         msg_type=event_type,
     )
