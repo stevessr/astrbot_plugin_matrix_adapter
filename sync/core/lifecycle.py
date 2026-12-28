@@ -16,12 +16,17 @@ class MatrixSyncManagerLifecycleMixin:
     async def stop_and_wait(self, timeout_seconds: float = 5.0) -> None:
         """Signal stop and wait for the sync task to finish."""
         self.stop()
-        if self._sync_request_task and not self._sync_request_task.done():
-            self._sync_request_task.cancel()
-            try:
-                await asyncio.wait_for(self._sync_request_task, timeout=timeout_seconds)
-            except asyncio.TimeoutError:
+        task = self._sync_request_task
+        if task and not task.done():
+            task.cancel()
+            # The cancelled long poll is expected. Cancellation of this
+            # shutdown coroutine itself must still reach its caller.
+            done, _ = await asyncio.wait({task}, timeout=timeout_seconds)
+            if not done:
                 logger.warning("等待 sync 任务停止超时")
+            elif not task.cancelled() and (exc := task.exception()):
+                # A request may fail while being cancelled; keep cleaning up.
+                logger.warning(f"sync 任务停止时出现异常：{type(exc).__name__}: {exc}")
 
     def is_running(self) -> bool:
         """Check if sync loop is running."""
