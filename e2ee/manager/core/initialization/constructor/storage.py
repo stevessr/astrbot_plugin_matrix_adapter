@@ -14,9 +14,13 @@ class E2EEManagerCoreInitializationConstructorStorageMixin:
         self,
         store_path: str | Path,
         homeserver: str,
-        user_id: str,
+        user_id: str | None,
     ) -> None:
         self._store_base_path = Path(store_path)
+        self.store_path = None
+        self._store_namespace = None
+        if not user_id:
+            return
         storage_paths = resolve_manager_symbol(
             "MatrixStoragePaths",
             _DEFAULT_MATRIX_STORAGE_PATHS,
@@ -32,6 +36,14 @@ class E2EEManagerCoreInitializationConstructorStorageMixin:
 
         # Ensure the directory exists
         storage_paths.ensure_directory(self.store_path, treat_as_file=False)
+
+    def bind_identity(self, user_id: str, device_id: str) -> None:
+        """Adopt the identity confirmed by login before any store is opened."""
+        self.device_id = device_id
+        if user_id != self.user_id:
+            self.user_id = user_id
+            # Startup resolves the new location where failures stop sync.
+            self.store_path = None
 
     def _init_storage_config(self) -> None:
         plugin_config = resolve_plugin_config()

@@ -4,6 +4,12 @@ from pathlib import Path
 
 from astrbot.api import logger
 
+from ..mxid import is_local_user, is_same_user
+
+
+class MatrixSessionValidationError(RuntimeError):
+    """Session validation failed without permission to switch credentials."""
+
 
 class MatrixAuthIdentityMixin:
     """Initialize authentication state and expose identity helpers."""
@@ -31,7 +37,11 @@ class MatrixAuthIdentityMixin:
         self._active_auth_webhook_handler = None
         self._device_id_rotated_for_reauth = False
         self._session_lost = True
+        self._loaded_session = False
+        # True when login resumed the same device instead of creating a session.
+        self.session_restored = False
         self._reauth_device_id: str | None = None
+        self._revoked_device_id: str | None = None
 
     def _log(self, level, msg):
         extra = {"plugin_tag": "matrix", "short_levelname": level[:4].upper()}
@@ -51,18 +61,41 @@ class MatrixAuthIdentityMixin:
         except Exception:
             return getattr(self.config, "device_id", None)
 
-    def _adopt_device_id(self, device_id: str | None) -> None:
-        """Use the device the server bound the access token to everywhere."""
-        if not device_id:
-            return
-        self.config.set_device_id(device_id)
-        self.client.device_id = device_id
+    def _adopt_login_identity(self, response: dict) -> None:
+        """Never attach a token for another MXID to the configured user's stores."""
+        user_id = response.get("user_id")
+        if not user_id or (self.user_id and not is_same_user(self.user_id, user_id)):
+            raise MatrixSessionValidationError(
+                f"Matrix login returned user {user_id!r}, but matrix_user_id is "
+                f"{self.user_id!r}"
+            )
+        if (
+            self.user_id
+            and self.user_id != user_id
+            and not is_local_user(user_id, self.config.homeserver)
+        ):
+            raise MatrixSessionValidationError(
+                f"Cannot confirm that {user_id!r} is the configured user "
+                f"{self.user_id!r}; set matrix_user_id to the full user ID"
+            )
+        self.user_id = self.config.user_id = self.client.user_id = user_id
+        device_id = response.get("device_id")
+        if self._revoked_device_id and device_id == self._revoked_device_id:
+            raise MatrixSessionValidationError("Server returned the revoked device_id")
+        if device_id:
+            self.config.set_device_id(device_id)
+            self.client.device_id = device_id
 
     def _record_token_rejection(self, error: Exception) -> None:
-        """Only an M_UNKNOWN_TOKEN without soft_logout destroys the session."""
-        self._session_lost = getattr(
-            error, "errcode", None
-        ) == "M_UNKNOWN_TOKEN" and not getattr(error, "soft_logout", False)
+        """Only a structured token rejection permits login fallback."""
+        if (
+            getattr(error, "status", None) != 401
+            or getattr(error, "errcode", None) != "M_UNKNOWN_TOKEN"
+        ):
+            raise MatrixSessionValidationError(
+                "Cannot validate Matrix access token"
+            ) from error
+        self._session_lost = not getattr(error, "soft_logout", False)
 
     def _record_refresh_rejection(self, error: Exception) -> None:
         """A refused refresh ends the session unless it repeats soft_logout.
@@ -71,7 +104,7 @@ class MatrixAuthIdentityMixin:
         session, so the verdict on the access token stands.
         """
         status = getattr(error, "status", None)
-        if isinstance(status, int) and 400 <= status < 500 and status != 429:
+        if status in (400, 401, 403):
             self._session_lost = not getattr(error, "soft_logout", False)
 
     def _reset_device_id_for_reauth(self, reason: str) -> str | None:
@@ -101,6 +134,7 @@ class MatrixAuthIdentityMixin:
             return current_device_id
 
         previous_device_id = self._current_device_id_for_logging()
+        self._revoked_device_id = previous_device_id
         new_device_id = reset_device_id()
         self._reauth_device_id = new_device_id
         if hasattr(self.client, "device_id"):

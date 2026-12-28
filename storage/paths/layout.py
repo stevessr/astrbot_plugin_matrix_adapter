@@ -6,9 +6,11 @@ from pathlib import Path
 class StoragePathLayoutMixin:
     @classmethod
     def get_user_storage_dir(
-        cls, store_path: str | Path, homeserver: str, user_id: str
-    ) -> Path:
-        """获取用户的存储目录路径。"""
+        cls, store_path: str | Path, homeserver: str, user_id: str | None
+    ) -> Path | None:
+        """获取用户的存储目录路径；OAuth 首次登录前用户未知，返回 None。"""
+        if not user_id:
+            return None
         base_path = Path(store_path)
         server_dir = cls.sanitize_homeserver(homeserver)
         user_dir = cls.sanitize_username(user_id)

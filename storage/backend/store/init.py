@@ -37,6 +37,7 @@ class MatrixFolderDataStoreInitMixin:
 
         self.namespace_key = namespace_key or self.folder_path.name
         self.backend = normalize_storage_backend(backend)
+        self._pgsql_table_prefix = pgsql_table_prefix
 
         self._json_filename_resolver = (
             json_filename_resolver or self._default_json_filename
@@ -52,6 +53,15 @@ class MatrixFolderDataStoreInitMixin:
             self._backend_impl = PgSQLBackend(pgsql_dsn or "", pgsql_schema, table_name)
         else:
             self._backend_impl = self._json_backend
+
+    def namespace_exists(self, folder_path: Path, namespace_key: str) -> bool:
+        """Whether another namespace of this backend exists, without creating it."""
+        if Path(folder_path).is_dir():
+            return True
+        # The database can outlive the local folder.
+        return self.backend == "pgsql" and self._backend_impl.table_exists(
+            build_pg_table_name(namespace_key, self._pgsql_table_prefix)
+        )
 
     @staticmethod
     def _default_json_filename(record_key: str) -> str:

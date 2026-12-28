@@ -20,6 +20,26 @@ async def _noop_token_invalid() -> bool:
     return False
 
 
+def build_user_services(matrix_config: MatrixConfig, client: Any) -> dict[str, Any]:
+    """Build the services stored per user.
+
+    OAuth may start without a configured user ID. Every entry is then None, and
+    startup calls this again once login has revealed the user.
+    """
+    user_storage_dir, outbound_tracker = _init_storage(matrix_config)
+    client.outbound_tracker = outbound_tracker
+    stickers = (None, None, None)
+    if user_storage_dir is not None:
+        stickers = _init_sticker_services(user_storage_dir, client)
+    return {
+        "storage_dir": str(user_storage_dir) if user_storage_dir else None,
+        "outbound_tracker": outbound_tracker,
+        "sticker_available": stickers[0],
+        "sticker_storage": stickers[1],
+        "sticker_syncer": stickers[2],
+    }
+
+
 def build_adapter_services(
     *,
     platform_config: dict[str, Any],
@@ -38,8 +58,7 @@ def build_adapter_services(
 
     client, runtime_state = _build_adapter_client(matrix_config)
 
-    user_storage_dir, outbound_tracker = _init_storage(matrix_config)
-    client.outbound_tracker = outbound_tracker
+    user_services = build_user_services(matrix_config, client)
 
     components = _build_adapter_components(
         matrix_config=matrix_config,
@@ -47,7 +66,6 @@ def build_adapter_services(
         client=client,
         startup_ts=startup_ts,
         on_token_invalid=on_token_invalid,
-        user_storage_dir=user_storage_dir,
     )
 
     e2ee_manager = _init_e2ee_manager(
@@ -65,15 +83,9 @@ def build_adapter_services(
         message_callback,
     )
 
-    sticker_available, sticker_storage, sticker_syncer = _init_sticker_services(
-        user_storage_dir, client
-    )
-
     return MatrixAdapterServices(
         client=client,
         runtime_state=runtime_state,
-        storage_dir=str(user_storage_dir),
-        outbound_tracker=outbound_tracker,
         auth=components["auth"],
         sender=components["sender"],
         receiver=components["receiver"],
@@ -81,8 +93,6 @@ def build_adapter_services(
         sync_manager=components["sync_manager"],
         event_processor=components["event_processor"],
         e2ee_manager=e2ee_manager,
-        sticker_available=sticker_available,
-        sticker_storage=sticker_storage,
-        sticker_syncer=sticker_syncer,
         max_upload_size=DEFAULT_MAX_UPLOAD_SIZE_BYTES,
+        **user_services,
     )

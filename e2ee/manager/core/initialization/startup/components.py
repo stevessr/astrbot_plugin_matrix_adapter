@@ -15,6 +15,10 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
         olm_cls = resolve_manager_symbol("OlmMachine", _DEFAULT_OLM_MACHINE)
         store = None
         try:
+            if self.store_path is None:
+                self._init_storage_paths(
+                    self._store_base_path, self.homeserver, self.user_id
+                )
             # Resolved here because login may still change the device ID after
             # construction. Cross-signing keys, trust records and the backup key
             # belong to the user and stay in self.store_path.

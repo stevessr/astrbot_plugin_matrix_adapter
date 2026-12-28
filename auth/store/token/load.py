@@ -3,6 +3,11 @@
 from pathlib import Path
 
 from ....storage.backend import build_folder_namespace
+from ...mxid import is_same_user
+
+
+class StoredUserMismatch(RuntimeError):
+    """The configured user and the saved session belong to different accounts."""
 
 
 class MatrixAuthStoreTokenLoadMixin:
@@ -14,6 +19,7 @@ class MatrixAuthStoreTokenLoadMixin:
             backend_config = self._get_storage_backend_config()
             backend = backend_config.backend
             data = None
+            migrate_json = False
             source_desc = ""
 
             user_storage_dir = self._get_user_storage_dir()
@@ -35,17 +41,7 @@ class MatrixAuthStoreTokenLoadMixin:
                 if data is None:
                     return False
                 source_desc = path
-                if backend != "json":
-                    target_dir = user_storage_dir or discovered_dir
-                    if target_dir is not None:
-                        try:
-                            store = self._build_auth_store(target_dir, backend_config)
-                            self._save_token_to_backend(store, data)
-                        except Exception as migrate_error:
-                            self._log(
-                                "info",
-                                f"Failed to migrate auth token to {backend}: {migrate_error}",
-                            )
+                migrate_json = backend != "json"
 
             if data.get("home_server") != self.config.homeserver:
                 self._log(
@@ -53,11 +49,34 @@ class MatrixAuthStoreTokenLoadMixin:
                 )
                 return False
 
+            stored_user_id = data.get("user_id")
+            if (
+                stored_user_id
+                and self.user_id
+                and not is_same_user(self.user_id, stored_user_id)
+            ):
+                raise StoredUserMismatch(
+                    "Stored Matrix credentials belong to another user"
+                )
+
+            if migrate_json:
+                target_dir = user_storage_dir or discovered_dir
+                if target_dir is not None:
+                    try:
+                        store = self._build_auth_store(target_dir, backend_config)
+                        self._save_token_to_backend(store, data)
+                    except Exception as migrate_error:
+                        self._log(
+                            "info",
+                            f"Failed to migrate auth token to {backend}: {migrate_error}",
+                        )
+
             self.access_token = data.get("access_token")
             device_id = data.get("device_id")
 
-            stored_user_id = data.get("user_id")
-            if stored_user_id and not self.user_id:
+            # Also replaces a configured localpart, so that validation compares
+            # the complete user ID from here on.
+            if stored_user_id and stored_user_id != self.user_id:
                 self.user_id = stored_user_id
                 self.config.user_id = stored_user_id
                 self._log("info", f"Auto-detected user_id: {self.user_id}")
@@ -73,6 +92,8 @@ class MatrixAuthStoreTokenLoadMixin:
                 self._log("info", f"Loaded auth token from {source_desc}")
                 return True
             return False
+        except StoredUserMismatch:
+            raise
         except Exception as e:
             self._log("error", f"Failed to load auth token: {e}")
             return False

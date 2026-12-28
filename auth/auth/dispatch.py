@@ -1,5 +1,7 @@
 """Authentication method dispatch and reauthentication flow."""
 
+from .identity import MatrixSessionValidationError
+
 
 class MatrixAuthDispatchMixin:
     """Dispatch configured authentication methods."""
@@ -15,8 +17,10 @@ class MatrixAuthDispatchMixin:
         self._device_id_rotated_for_reauth = False
         self._session_lost = True
         self._reauth_device_id = None
+        self._revoked_device_id = None
+        self.session_restored = False
         # Always try to load token first for potential restoration
-        self._load_token()
+        self._loaded_session = self._load_token()
 
         if self.auth_method == "oauth2":
             if await self._restore_oauth2_session():
@@ -29,6 +33,8 @@ class MatrixAuthDispatchMixin:
                 try:
                     await self._login_via_token()
                     return
+                except MatrixSessionValidationError:
+                    raise
                 except RuntimeError:
                     self._log(
                         "info",
@@ -47,6 +53,8 @@ class MatrixAuthDispatchMixin:
                 try:
                     await self._login_via_token()
                     return
+                except MatrixSessionValidationError:
+                    raise
                 except RuntimeError:
                     self._log(
                         "info",
@@ -63,20 +71,6 @@ class MatrixAuthDispatchMixin:
             if self.access_token:
                 await self._login_via_token()
             elif self.password:
-                # Token loaded at start of function
-                if self.access_token:
-                    try:
-                        await self._login_via_token()
-                        return
-                    except RuntimeError:
-                        self._log(
-                            "info",
-                            "Stored token expired or invalid, falling back to password login",
-                        )
-                        self._reset_device_id_for_reauth(
-                            "Stored token invalid before password login"
-                        )
-
                 await self._login_via_password()
                 self._save_token()
             else:

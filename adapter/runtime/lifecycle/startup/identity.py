@@ -2,8 +2,6 @@
 
 from astrbot.api import logger
 
-from .....storage.paths import MatrixStoragePaths
-
 
 async def _startup_sync_identity(self) -> None:
     if self.auth.user_id:
@@ -15,19 +13,20 @@ async def _startup_sync_identity(self) -> None:
         if hasattr(self.receiver, "user_id"):
             self.receiver.user_id = current_user_id
 
-        if hasattr(self.sync_manager, "user_id"):
-            self.sync_manager.user_id = current_user_id
+        # OAuth login can be the first time the user is known.
+        if getattr(self, "storage_dir", "") is None:
+            from ....composition.builder.core import build_user_services
 
-            if self._matrix_config.store_path and self._matrix_config.homeserver:
-                try:
-                    new_sync_path = str(
-                        MatrixStoragePaths.get_sync_file_path(
-                            self._matrix_config.store_path,
-                            self._matrix_config.homeserver,
-                            current_user_id,
-                        )
-                    )
-                    self.sync_manager.sync_store_path = new_sync_path
-                    self.sync_manager._load_sync_token()
-                except Exception as e:
-                    logger.warning(f"Failed to update sync storage path: {e}")
+            services = build_user_services(self._matrix_config, self.client)
+            for name, service in services.items():
+                setattr(self, name, service)
+
+        if hasattr(self.sync_manager, "bind_session"):
+            try:
+                self.sync_manager.bind_session(
+                    current_user_id,
+                    self.client.device_id,
+                    restored=self.auth.session_restored,
+                )
+            except Exception as e:
+                logger.warning(f"Failed to update sync storage path: {e}")

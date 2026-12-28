@@ -1,6 +1,12 @@
+import hashlib
+
 from astrbot.api import logger
 
 from .types import Account
+
+
+def account_pickle_key(user_id: str, device_id: str) -> bytes:
+    return hashlib.sha256(f"{user_id}:{device_id}:astrbot_e2ee".encode()).digest()
 
 
 class OlmMachineAccountMixin:

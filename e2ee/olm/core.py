@@ -9,7 +9,7 @@ from threading import RLock
 
 from ..megolm import OlmMachineMegolmMixin
 from ..store import CryptoStore
-from .account import OlmMachineAccountMixin
+from .account import OlmMachineAccountMixin, account_pickle_key
 from .keys import OlmMachineKeysMixin
 from .olm import OlmMachineOlmMixin
 from .types import (
@@ -54,10 +54,7 @@ class OlmMachine(
 
         # 生成 pickle key (用于加密存储的 Olm 状态)
         # 基于 user_id 和 device_id 生成稳定的密钥
-        import hashlib
-
-        key_material = f"{user_id}:{device_id}:astrbot_e2ee".encode()
-        self._pickle_key = hashlib.sha256(key_material).digest()
+        self._pickle_key = account_pickle_key(user_id, device_id)
 
         # Olm 账户
         self._account: Account | None = None

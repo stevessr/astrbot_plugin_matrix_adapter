@@ -7,10 +7,12 @@ class MatrixConfigDeviceMixin:
     """Manage the Matrix device ID used by the client."""
 
     @property
-    def device_id(self) -> str:
-        """获取设备 ID，如果不存在则自动生成"""
+    def device_id(self) -> str | None:
+        """获取设备 ID，如果不存在则自动生成；用户未知时返回 None"""
         if self._device_id is None:
             self._ensure_device_manager()
+            if self._device_manager is None:
+                return None
             self._device_id = self._device_manager.get_or_create_device_id()
         return self._device_id
 
@@ -27,11 +29,15 @@ class MatrixConfigDeviceMixin:
     def set_device_id(self, device_id: str):
         """设置设备 ID"""
         self._ensure_device_manager()
-        self._device_manager.set_device_id(device_id)
+        if self._device_manager is not None:
+            self._device_manager.set_device_id(device_id)
         self._device_id = device_id
 
-    def reset_device_id(self) -> str:
+    def reset_device_id(self) -> str | None:
         """重置设备 ID（生成新的设备 ID）"""
         self._ensure_device_manager()
+        if self._device_manager is None:
+            self._device_id = None
+            return None
         self._device_id = self._device_manager.reset_device_id()
         return self._device_id

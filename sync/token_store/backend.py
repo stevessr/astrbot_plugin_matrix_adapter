@@ -46,35 +46,29 @@ class SyncTokenBackendMixin:
             except Exception:
                 return None
 
-    def _load_sync_token_from_backend(self) -> str | None:
+    def _read_record(self, record_key: str) -> dict | None:
         if not self._sync_data_store:
             return None
         try:
-            data = self._sync_data_store.get("sync_token")
-            if isinstance(data, dict):
-                token = data.get("next_batch")
-                if token:
-                    self._next_batch = token
-                    logger.info(
-                        f"恢复同步令牌（backend={self._sync_data_store.backend}）"
-                    )
-                    return token
+            return self._sync_data_store.get(record_key)
         except Exception as e:
             logger.warning(f"加载同步令牌失败：{e}")
-        return None
+            return None
 
-    def _migrate_to_backend(self, data: dict) -> None:
+    def _write_record(self, data: dict) -> None:
         if self._sync_data_store:
             try:
-                self._sync_data_store.upsert("sync_token", data)
+                self._sync_data_store.upsert(self._record_key, data)
             except Exception as e:
-                logger.debug(f"迁移 sync token 失败：{e}")
+                logger.warning(f"保存同步令牌失败：{e}")
 
     async def _save_sync_token_to_backend(self, payload: dict, now: float) -> bool:
         if not self._sync_data_store:
             return False
         try:
-            await asyncio.to_thread(self._sync_data_store.upsert, "sync_token", payload)
+            await asyncio.to_thread(
+                self._sync_data_store.upsert, self._record_key, payload
+            )
             self._last_saved_next_batch = self._next_batch
             self._last_save_at = now
             return True

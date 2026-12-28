@@ -1,5 +1,6 @@
 """OAuth2 refresh-token flow."""
 
+import json
 from typing import Any
 from urllib.parse import urlencode
 
@@ -13,6 +14,11 @@ class OAuthTokenRefreshError(Exception):
 
     def __init__(self, status: int, error_text: str):
         self.status = status
+        try:
+            body = json.loads(error_text)
+        except ValueError:
+            body = None
+        self.soft_logout = isinstance(body, dict) and body.get("soft_logout") is True
         super().__init__(f"Token refresh failed: {error_text}")
 
 

@@ -23,7 +23,6 @@ def _build_adapter_components(
     client: MatrixHTTPClient,
     startup_ts: int,
     on_token_invalid: Callable[[], Awaitable[bool]],
-    user_storage_dir,
 ) -> dict:
     """Construct auth, sender, receiver, and processing components."""
     auth = MatrixAuth(client, matrix_config, token_store_path=None)
@@ -64,7 +63,6 @@ def _build_adapter_components(
         "event_handler": event_handler,
         "sync_manager": sync_manager,
         "event_processor": event_processor,
-        "user_storage_dir": user_storage_dir,
     }
 
 
