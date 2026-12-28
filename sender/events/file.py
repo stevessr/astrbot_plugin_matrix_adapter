@@ -5,7 +5,7 @@ from astrbot.api import logger
 from astrbot.api.message_components import File
 
 from ...constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES, M_MEDIA_KEY
-from .common import send_content
+from .common import _check_olm_startup, send_content
 
 
 async def send_file(
@@ -20,6 +20,7 @@ async def send_file(
     upload_size_limit: int | None = None,
     thread_is_falling_back: bool | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     file_path = await segment.get_file()
     if not file_path:
         logger.warning("文件消息没有可用的文件路径或下载失败")

@@ -12,14 +12,38 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
     async def _init_olm_components(self):
         """创建存储和加密机器。"""
         store_cls = resolve_manager_symbol("CryptoStore", _DEFAULT_CRYPTO_STORE)
-        self._store = store_cls(
-            self.store_path,
-            self.user_id,
-            self.device_id,
-            namespace_key=self._store_namespace,
-        )
         olm_cls = resolve_manager_symbol("OlmMachine", _DEFAULT_OLM_MACHINE)
-        self._olm = olm_cls(self._store, self.user_id, self.device_id)
+        store = None
+        try:
+            if self.store_path is None:
+                self._init_storage_paths(
+                    self._store_base_path, self.homeserver, self.user_id
+                )
+            # Resolved here because login may still change the device ID after
+            # construction. Cross-signing keys, trust records and the backup key
+            # belong to the user and stay in self.store_path.
+            store_path, namespace_key = store_cls.locate(
+                self.store_path, self._store_namespace, self.user_id, self.device_id
+            )
+            store = store_cls(
+                store_path,
+                self.user_id,
+                self.device_id,
+                namespace_key=namespace_key,
+            )
+            olm = olm_cls(store, self.user_id, self.device_id)
+        except Exception:
+            # The adapter must not treat an unreadable local identity as
+            # permission to continue sending without encryption.
+            self.olm_startup_failed = True
+            self._initialized = False
+            if store is not None:
+                store.close()
+            raise
+
+        self._store = store
+        self._olm = olm
+        self.olm_startup_failed = False
 
         # 上传设备密钥
         await self._upload_device_keys()
@@ -64,6 +88,7 @@ class E2EEManagerCoreInitializationStartupComponentsMixin:
             request_secret_from_devices=self.request_secret_from_devices,
             repair_current_device_keys=self._upload_device_keys,
             oauth_uia_callback=self.oauth_uia_callback,
+            store_path=self.store_path,
             namespace_key=self._store_namespace,
         )
 

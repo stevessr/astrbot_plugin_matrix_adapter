@@ -3,7 +3,7 @@
 from astrbot.api import logger
 
 from ....constants import M_ROOM_ENCRYPTED, M_ROOM_MESSAGE, REL_TYPE_REPLACE
-from ...events.common import _copy_cleartext_relates_to
+from ...events.common import _check_olm_startup, _copy_cleartext_relates_to
 from .payload import _encrypted_payload_without_relation
 
 
@@ -21,6 +21,7 @@ async def edit_message_encrypted(
     ``thread_root`` 非空时按 MSC4145 在 ``m.relates_to`` 中同时携带
     ``m.thread`` 关系，保持编辑聚合在原消息列内。
     """
+    _check_olm_startup(e2ee_manager)
     try:
         # 构建编辑事件的完整内容
         relates_to: dict = {

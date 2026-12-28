@@ -31,3 +31,11 @@ except ImportError:
     Session = None
     VODOZEMAC_AVAILABLE = False
     logger.warning("vodozemac 未安装，E2EE 功能将不可用。请运行：pip install vodozemac")
+
+
+class OlmSessionWedged(RuntimeError):
+    """A previously unseen Olm message could not be decrypted."""
+
+
+class OlmMessageReplay(RuntimeError):
+    """This exact Olm message was successfully decrypted before."""

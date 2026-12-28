@@ -59,6 +59,7 @@ class MatrixSyncManagerStateMixin:
             user_id=user_id,
             store_path=store_path,
             sync_store_path=sync_store_path,
+            device_id=getattr(client, "device_id", None),
             storage_backend_config=storage_config,
         )
         self._retry_policy = SyncRetryPolicy()

@@ -21,39 +21,30 @@ class MatrixAuthRestoreMixin:
                 redirect_uri=self.config.auth_callback_url,
             )
 
+        # A newly constructed handler has no refresh token, including when
+        # whoami succeeds at startup and the first refresh happens during sync.
+        self.oauth2_handler.refresh_token = self.refresh_token
+        self.client.restore_login(
+            user_id=self.user_id,
+            device_id=self.device_id,
+            access_token=self.access_token,
+        )
         try:
-            self.client.restore_login(
-                user_id=self.user_id,
-                device_id=self.device_id,
-                access_token=self.access_token,
-            )
-
             whoami = await self.client.whoami()
-            user_id = whoami.get("user_id")
-            if user_id:
-                self.user_id = user_id
-                self.config.user_id = user_id
+        except Exception as error:
+            self._record_token_rejection(error)
+            if not self.refresh_token or not await self.refresh_session():
+                return False
+            try:
+                whoami = await self.client.whoami()
+            except Exception as retry_error:
+                self._record_token_rejection(retry_error)
+                return False
 
-            self._log("info", f"Restored OAuth2 session for {self.user_id}")
-            return True
-
-        except Exception as e:
-            self._log("info", f"Stored Access Token invalid: {e}")
-
-            if self.refresh_token:
-                self._log("info", "Attempting to refresh OAuth2 token...")
-                if await self.refresh_session():
-                    try:
-                        whoami = await self.client.whoami()
-                        if whoami.get("user_id"):
-                            self.user_id = whoami.get("user_id")
-                            self.config.user_id = self.user_id
-                    except Exception as e:
-                        self._log(
-                            "warning", f"Could not verify user after refresh: {e}"
-                        )
-
-                    self._log("info", "OAuth2 session restored via refresh")
-                    return True
-
-        return False
+        previous_device = self.device_id
+        self._adopt_login_identity(whoami)
+        self.session_restored = self.device_id == previous_device
+        if self.device_id != previous_device:
+            self._save_token()
+        self._log("info", f"Restored OAuth2 session for {self.user_id}")
+        return True

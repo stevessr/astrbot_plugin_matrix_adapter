@@ -1,47 +1,41 @@
 """Decrypt with existing inbound sessions, keeping the freshest last."""
 
-from astrbot.api import logger
+from __future__ import annotations
 
-from ....types import AnyOlmMessage
+from ....types import AnyOlmMessage, OlmSessionWedged, PreKeyMessage
 
 
 class OlmMachineMessageDecryptionSessionsMixin:
     def _decrypt_with_existing_sessions(
         self,
         sender_key: str,
-        message_type: int,
-        ciphertext_bytes: bytes,
-    ) -> str | None:
-        sessions = self._olm_sessions.get(sender_key, [])
+        message: AnyOlmMessage,
+        prekey: PreKeyMessage | None,
+    ) -> bytes | None:
+        sessions = self._peer_olm_sessions(sender_key)
+        if (
+            prekey is not None
+            and prekey.session_id()
+            in self._conflicting_olm_sessions.get(sender_key, ())
+        ):
+            raise OlmSessionWedged("已有 Olm 会话快照冲突，拒绝重新创建相同会话")
+
         for i in range(len(sessions) - 1, -1, -1):
             session = sessions[i]
-            try:
-                # 使用 AnyOlmMessage.from_parts 创建消息对象
-                message = AnyOlmMessage.from_parts(message_type, ciphertext_bytes)
-                plaintext = session.decrypt(message)
-                logger.debug(f"使用现有会话 {i} 解密成功")
-                # Matrix selects the session which most recently received a
-                # valid message. Keep that session last for outgoing traffic.
-                if i != len(sessions) - 1:
-                    sessions.append(sessions.pop(i))
-                replace_sessions = getattr(
-                    self.store,
-                    "replace_olm_sessions",
-                    None,
-                )
-                if callable(replace_sessions):
-                    replace_sessions(
-                        sender_key,
-                        [item.pickle(self._pickle_key) for item in sessions],
-                    )
-                else:
-                    self.store.update_olm_session(
-                        sender_key,
-                        len(sessions) - 1,
-                        session.pickle(self._pickle_key),
-                    )
-                return plaintext
-            except Exception as e:
-                logger.debug(f"会话 {i} 解密失败：{e}")
+            if prekey is not None and not session.session_matches(prekey):
                 continue
+            try:
+                plaintext = session.decrypt(message)
+            except ValueError as e:
+                if prekey is not None:
+                    # A reusable fallback key must not reset a matching session.
+                    raise OlmSessionWedged("匹配的 Olm 会话无法解密 PreKey 消息") from e
+                continue
+
+            # A successful receive supersedes the creation/last receive time
+            # of every other session. Sending alone never changes this order.
+            updated = [*sessions[:i], *sessions[i + 1 :], session]
+            self._save_olm_sessions(sender_key, updated)
+            self._olm_sessions[sender_key] = updated
+            return plaintext
         return None

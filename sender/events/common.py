@@ -30,6 +30,12 @@ def _copy_cleartext_relates_to(encrypted: dict, content: dict) -> dict:
     return encrypted
 
 
+def _check_olm_startup(e2ee_manager) -> None:
+    """Block delivery after a failed local restore, even outside the sync loop."""
+    if getattr(e2ee_manager, "olm_startup_failed", False) is True:
+        raise RuntimeError("Olm 本地状态初始化失败，已停止发送消息")
+
+
 async def send_content(
     client,
     content: dict,
@@ -42,6 +48,7 @@ async def send_content(
     msg_type: str = M_ROOM_MESSAGE,
     thread_is_falling_back: bool | None = None,
 ) -> dict | None:
+    _check_olm_startup(e2ee_manager)
     _ensure_intentional_mentions(content, msg_type)
 
     if use_thread and thread_root:

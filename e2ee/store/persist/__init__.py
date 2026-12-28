@@ -77,11 +77,8 @@ CryptoStorePersistMixin._delete_record = CryptoStorePersistRecordsMixin._delete_
 CryptoStorePersistMixin._check_device_id_change = (
     CryptoStorePersistLifecycleMixin._check_device_id_change
 )
-CryptoStorePersistMixin._save_device_id = (
-    CryptoStorePersistLifecycleMixin._save_device_id
-)
-CryptoStorePersistMixin._clear_olm_data = (
-    CryptoStorePersistLifecycleMixin._clear_olm_data
+CryptoStorePersistMixin.confirm_device_identity = (
+    CryptoStorePersistLifecycleMixin.confirm_device_identity
 )
 CryptoStorePersistMixin.device_id_changed = CryptoStorePersistLifecycleMixin.__dict__[
     "device_id_changed"

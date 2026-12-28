@@ -37,8 +37,9 @@ class SenderMediaCustomMixin:
         if not isinstance(content, dict):
             raise ValueError("content must be a dict")
 
-        from .....events.common import send_content
+        from .....events.common import _check_olm_startup, send_content
 
+        _check_olm_startup(self.e2ee_manager)
         is_encrypted_room = False
         if self.e2ee_manager:
             try:

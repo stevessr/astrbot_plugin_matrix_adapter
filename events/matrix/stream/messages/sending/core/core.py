@@ -23,6 +23,9 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
         禁用 Live Messages 时才聚合为普通消息。
         """
 
+        from .......sender.events.common import _check_olm_startup
+
+        _check_olm_startup(getattr(self, "e2ee_manager", None))
         if use_fallback:
             await self._send_streaming_fallback(generator)
             return

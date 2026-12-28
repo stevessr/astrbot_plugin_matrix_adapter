@@ -9,13 +9,17 @@ from ....storage.paths import MatrixStoragePaths
 from ....storage.stores.outbound import MatrixOutboundTracker
 
 
-def _init_storage(matrix_config: MatrixConfig) -> tuple[Path, MatrixOutboundTracker]:
+def _init_storage(
+    matrix_config: MatrixConfig,
+) -> tuple[Path | None, MatrixOutboundTracker | None]:
     """Prepare the user storage directory and outbound tracker."""
     user_storage_dir = MatrixStoragePaths.get_user_storage_dir(
         matrix_config.store_path,
         matrix_config.homeserver,
         matrix_config.user_id,
     )
+    if user_storage_dir is None:
+        return None, None
     MatrixStoragePaths.ensure_directory(user_storage_dir, treat_as_file=False)
 
     storage_backend_config = getattr(matrix_config, "storage_backend_config", None)

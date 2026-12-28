@@ -3,7 +3,7 @@ from pathlib import Path
 
 from astrbot.api import logger
 
-from .common import send_content
+from .common import _check_olm_startup, send_content
 
 
 async def send_sticker(
@@ -18,6 +18,7 @@ async def send_sticker(
     upload_size_limit: int,
     thread_is_falling_back: bool | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     filename = "sticker.png"
     content_type = segment.info.mimetype or "image/png"
     mxc_url = getattr(segment, "mxc_url", None)

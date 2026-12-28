@@ -8,7 +8,7 @@ from astrbot.api.message_components import Music
 from astrbot.core.utils.astrbot_path import get_astrbot_data_path
 
 from .....constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES
-from ...common import resolve_text_msgtype
+from ...common import _check_olm_startup, resolve_text_msgtype
 from ...common import send_content as _default_send_content
 from ..download import _download_music_with_limit as _default_download_music
 from .audio import _prepare_audio_file
@@ -40,6 +40,7 @@ async def _send_music(
     logger_obj=None,
     max_upload_size_bytes: int | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     sender = send_content_fn or _default_send_content
     downloader = download_music_fn or _default_download_music
     resolve_type = resolve_text_msgtype_fn or resolve_text_msgtype

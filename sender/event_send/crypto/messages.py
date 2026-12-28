@@ -3,7 +3,7 @@
 from astrbot.api import logger
 
 from ....constants import M_ROOM_ENCRYPTED
-from ...events.common import _copy_cleartext_relates_to
+from ...events.common import _check_olm_startup, _copy_cleartext_relates_to
 from .payload import _encrypted_payload_without_relation
 
 
@@ -16,6 +16,7 @@ async def send_message_encrypted(
     tracker_metadata: dict | None = None,
 ) -> dict:
     """加密并发送消息"""
+    _check_olm_startup(e2ee_manager)
     try:
         encrypted = await e2ee_manager.encrypt_message(
             room_id,

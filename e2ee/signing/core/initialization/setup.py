@@ -24,6 +24,7 @@ class CrossSigningCoreSetupMixin:
         | None = None,
         repair_current_device_keys: Callable[[], Awaitable[None]] | None = None,
         oauth_uia_callback: Callable[[dict], Awaitable[None] | None] | None = None,
+        store_path: str | Path | None = None,
         namespace_key: str | None = None,
     ):
         self.client = client
@@ -56,13 +57,13 @@ class CrossSigningCoreSetupMixin:
         )
         self.storage_backend_config = get_config().storage_backend_config
 
-        # 本地持久化存储（与 E2EE store 同目录）
+        # 本地持久化存储（用户级密钥，更换设备后仍需可用）
         try:
             path_cls = resolve_core_symbol("Path", Path)
             build_store = resolve_core_symbol(
                 "build_e2ee_data_store", _DEFAULT_BUILD_E2EE_DATA_STORE
             )
-            store_path = path_cls(self.olm.store.store_path)
+            store_path = path_cls(store_path or self.olm.store.store_path)
             self._storage_store = build_store(
                 folder_path=store_path,
                 namespace_key=namespace_key or store_path.as_posix(),

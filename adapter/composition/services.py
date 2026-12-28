@@ -25,8 +25,8 @@ class MatrixAdapterServices:
 
     client: MatrixHTTPClient
     runtime_state: MatrixRuntimeState
-    storage_dir: str
-    outbound_tracker: MatrixOutboundTracker
+    storage_dir: str | None
+    outbound_tracker: MatrixOutboundTracker | None
     auth: MatrixAuth
     sender: MatrixSender
     receiver: MatrixReceiver
@@ -34,7 +34,7 @@ class MatrixAdapterServices:
     sync_manager: MatrixSyncManager
     event_processor: MatrixEventProcessor
     e2ee_manager: E2EEManager | None
-    sticker_available: StickerAvailabilityStore
-    sticker_storage: StickerStorage
-    sticker_syncer: StickerPackSyncer
+    sticker_available: StickerAvailabilityStore | None
+    sticker_storage: StickerStorage | None
+    sticker_syncer: StickerPackSyncer | None
     max_upload_size: int

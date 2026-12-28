@@ -5,7 +5,7 @@ from pathlib import Path
 
 from astrbot.api.message_components import Image
 
-from ..common import send_content
+from ..common import _check_olm_startup, send_content
 from .compress import _compress_image
 from .content import _build_image_content
 from .size import (
@@ -28,6 +28,7 @@ async def send_image(
     upload_size_limit: int,
     thread_is_falling_back: bool | None = None,
 ) -> None:
+    _check_olm_startup(e2ee_manager)
     img_path = await segment.convert_to_file_path()
     image_path = Path(img_path)
     filename = image_path.name

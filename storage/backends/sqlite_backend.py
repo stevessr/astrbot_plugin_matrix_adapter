@@ -38,7 +38,7 @@ class SQLiteBackend:
             )
             conn.commit()
 
-    def get(self, record_key: str) -> Any | None:
+    def get(self, record_key: str, *, strict: bool = False) -> Any | None:
         try:
             with self._conn() as conn:
                 row = conn.execute(
@@ -47,8 +47,13 @@ class SQLiteBackend:
                 ).fetchone()
             if not row:
                 return None
-            return json.loads(row["payload"])
+            data = json.loads(row["payload"])
+            if strict and data is None:
+                raise ValueError("Unexpected null record")
+            return data
         except Exception as e:
+            if strict:
+                raise
             logger.debug(f"Failed to read sqlite record {record_key}: {e}")
             return None
 

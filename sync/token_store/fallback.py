@@ -10,7 +10,7 @@ from ...storage.paths import MatrixStoragePaths
 
 
 class SyncTokenFallbackMixin:
-    def _load_sync_token_from_file(self) -> str | None:
+    def _load_sync_token_from_file(self, *, allow_unbound: bool) -> dict | None:
         if not self.sync_store_path:
             return None
 
@@ -19,11 +19,10 @@ class SyncTokenFallbackMixin:
             if path.exists():
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
-                    self._next_batch = data.get("next_batch")
-                    if self._next_batch:
-                        logger.info("恢复同步令牌（JSON 回退）")
-                        self._migrate_to_backend(data)
-                    return self._next_batch
+                if self._is_own_record(data) or (
+                    allow_unbound and self._is_unbound_record(data)
+                ):
+                    return data
         except Exception as e:
             logger.warning(f"加载同步令牌失败（JSON 回退）：{e}")
 

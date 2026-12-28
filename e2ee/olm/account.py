@@ -1,17 +1,17 @@
+import hashlib
+
 from astrbot.api import logger
 
 from .types import Account
 
 
+def account_pickle_key(user_id: str, device_id: str) -> bytes:
+    return hashlib.sha256(f"{user_id}:{device_id}:astrbot_e2ee".encode()).digest()
+
+
 class OlmMachineAccountMixin:
     def _init_account(self):
         """初始化或加载 Olm 账户"""
-        # 如果 device_id 变化了，需要创建新账户
-        if self.store.device_id_changed:
-            logger.info("由于 device_id 变化，创建新的 Olm 账户")
-            self._create_new_account()
-            return
-
         pickle = self.store.get_account_pickle()
 
         if pickle:
@@ -23,17 +23,13 @@ class OlmMachineAccountMixin:
 
                 logger.debug("账户 curve25519 密钥已从存储加载")
             except Exception as e:
-                logger.warning(f"恢复 Olm 账户失败（可能是密钥不匹配或数据损坏）：{e}")
-                logger.info("将创建新的 Olm 账户")
-                # 删除损坏的账户记录
-                try:
-                    self.store.clear_account_pickle()
-                    logger.info("已删除损坏的账户记录")
-                except Exception as cleanup_e:
-                    logger.warning(f"删除损坏文件失败：{cleanup_e}")
-                self._create_new_account()
+                # Never attach a replacement account to the previous sessions.
+                raise RuntimeError("无法恢复 Olm 账户，已保留原始记录") from e
         else:
             self._create_new_account()
+        confirm = getattr(self.store, "confirm_device_identity", None)
+        if callable(confirm):
+            confirm()
 
     def _create_new_account(self):
         """创建新的 Olm 账户"""
@@ -45,8 +41,9 @@ class OlmMachineAccountMixin:
 
     def _save_account(self):
         """保存 Olm 账户到存储"""
-        if self._account:
-            pickle = self._account.pickle(self._pickle_key)
-            self.store.save_account_pickle(pickle)
+        with self._olm_lock:
+            if self._account:
+                pickle = self._account.pickle(self._pickle_key)
+                self.store.save_account_pickle(pickle)
 
     # ========== 设备密钥 ==========

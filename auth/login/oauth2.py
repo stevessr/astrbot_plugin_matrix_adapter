@@ -19,12 +19,26 @@ class MatrixAuthOAuth2Mixin:
                 if getattr(self.config, "webhook_uuid", None)
                 else None
             )
+            if self._reauth_device_id and any(
+                not 0x21 <= ord(ch) <= 0x7E or ch in ('"', "\\")
+                for ch in self._reauth_device_id
+            ):
+                # Such an ID would add scopes. Refusing to log in would fail on
+                # every start, so let the client allocate a new device instead.
+                self._log(
+                    "info",
+                    "Stored device_id is not valid in an OAuth scope, "
+                    "logging in as a new device",
+                )
+                self._reauth_device_id = None
             self.oauth2_handler = MatrixOAuth2(
                 client=self.client,
                 homeserver=self.config.homeserver,
                 client_id=self.client_id,
                 client_secret=self.client_secret,
                 redirect_uri=redirect_uri,
+                # OAuth clients allocate the device ID through the login scope.
+                device_id=self._reauth_device_id,
             )
             self._active_auth_webhook_handler = (
                 self.oauth2_handler if redirect_uri else None
@@ -57,13 +71,7 @@ class MatrixAuthOAuth2Mixin:
                     self._active_auth_webhook_handler = None
 
             self.login_info["status"] = "confirmed"
-            self.user_id = response.get("user_id")
-            if self.user_id:
-                self.config.user_id = self.user_id
-
-            device_id = response.get("device_id")
-            if device_id:
-                self.config.set_device_id(device_id)
+            self._adopt_login_identity(response)
             self.access_token = response.get("access_token")
             self.refresh_token = response.get("refresh_token")
 

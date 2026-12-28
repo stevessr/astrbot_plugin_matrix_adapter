@@ -5,9 +5,11 @@ Olm Machine - Olm/Megolm 加密操作封装
 注意：此模块需要安装 vodozemac 库。
 """
 
+from threading import RLock
+
 from ..megolm import OlmMachineMegolmMixin
 from ..store import CryptoStore
-from .account import OlmMachineAccountMixin
+from .account import OlmMachineAccountMixin, account_pickle_key
 from .keys import OlmMachineKeysMixin
 from .olm import OlmMachineOlmMixin
 from .types import (
@@ -52,15 +54,15 @@ class OlmMachine(
 
         # 生成 pickle key (用于加密存储的 Olm 状态)
         # 基于 user_id 和 device_id 生成稳定的密钥
-        import hashlib
-
-        key_material = f"{user_id}:{device_id}:astrbot_e2ee".encode()
-        self._pickle_key = hashlib.sha256(key_material).digest()
+        self._pickle_key = account_pickle_key(user_id, device_id)
 
         # Olm 账户
         self._account: Account | None = None
 
         # Olm 会话缓存：sender_key -> [Session]
+        self._olm_lock = RLock()
+        self._conflicting_olm_sessions: dict[str, set[str]] = {}
+        self._unreadable_olm_sessions: dict[str, list[str]] = {}
         self._olm_sessions: dict[str, list[Session]] = {}
 
         # Megolm 会话缓存

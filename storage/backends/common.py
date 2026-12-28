@@ -8,6 +8,8 @@ import hashlib
 import re
 from pathlib import Path
 
+PG_IDENTIFIER_MAX_BYTES = 63
+
 _STORAGE_BACKEND_ALIASES = {
     "json": "json",
     "sqlite": "sqlite",
@@ -48,7 +50,7 @@ def build_pg_table_name(namespace_key: str, prefix: str = "matrix_store") -> str
     """
     Build a valid PostgreSQL table name from namespace.
 
-    PostgreSQL identifier length limit is 63 bytes.
+    Names stay within ``PG_IDENTIFIER_MAX_BYTES``.
     """
     namespace_text = str(namespace_key or "")
     safe_prefix = _sanitize_pg_identifier(prefix, "matrix_store")
@@ -56,7 +58,7 @@ def build_pg_table_name(namespace_key: str, prefix: str = "matrix_store") -> str
     digest = hashlib.sha1(namespace_text.encode("utf-8")).hexdigest()[:8]
 
     base = f"{safe_prefix}_{safe_namespace}"
-    max_base_len = 63 - len(digest) - 1
+    max_base_len = PG_IDENTIFIER_MAX_BYTES - len(digest) - 1
     if len(base) > max_base_len:
         base = base[:max_base_len].rstrip("_")
     if not base:

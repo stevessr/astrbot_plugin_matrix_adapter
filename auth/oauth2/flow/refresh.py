@@ -1,11 +1,25 @@
 """OAuth2 refresh-token flow."""
 
+import json
 from typing import Any
 from urllib.parse import urlencode
 
 import aiohttp
 
 from ..core import _log
+
+
+class OAuthTokenRefreshError(Exception):
+    """The token endpoint refused the refresh token."""
+
+    def __init__(self, status: int, error_text: str):
+        self.status = status
+        try:
+            body = json.loads(error_text)
+        except ValueError:
+            body = None
+        self.soft_logout = isinstance(body, dict) and body.get("soft_logout") is True
+        super().__init__(f"Token refresh failed: {error_text}")
 
 
 class MatrixOAuth2FlowRefreshMixin:
@@ -47,7 +61,7 @@ class MatrixOAuth2FlowRefreshMixin:
                 ) as response:
                     if response.status != 200:
                         error_text = await response.text()
-                        raise Exception(f"Token refresh failed: {error_text}")
+                        raise OAuthTokenRefreshError(response.status, error_text)
 
                     token_response = await response.json()
 
