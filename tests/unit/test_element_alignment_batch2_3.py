@@ -483,6 +483,147 @@ class MSC1544CrossUserQRTests(unittest.IsolatedAsyncioTestCase):
             "!dm:example.org", "txn-cross-1"
         )
 
+    async def test_cross_user_methods_ready_sas_done_and_state_guards(self):
+        constants = load_module("constants")
+        flow_module = load_module("e2ee.verification")
+        send_device_mod = load_module("e2ee.verification.send_device")
+        identity_mod = load_module("e2ee.verification.utils.identity")
+
+        # 1. Cross-user method negotiation advertises QR + reciprocate.
+        class Verifier(
+            flow_module.SASVerificationFlowMixin,
+            send_device_mod.SASVerificationSendDeviceMixin,
+        ):
+            def __init__(self):
+                self.user_id = "@bot:example.org"
+                self.device_id = "BOTDEV"
+                self.auto_verify_mode = "auto_accept"
+                self._sessions = {}
+                self.device_store = MagicMock()
+                self.client = MagicMock()
+                self.cancelled = []
+                self.notified = []
+
+            async def _send_cancel(self, *args):
+                self.cancelled.append(args)
+
+            async def _maybe_prepare_self_verification_qr(self, *args):
+                return False
+
+            async def _notify_admin_to_scan_peer_qr(self, session, txn_id):
+                self.notified.append((txn_id, session["state"]))
+
+        v = Verifier()
+        methods = v._get_supported_verification_methods("@alice:example.org")
+        for m in (
+            constants.M_QR_CODE_SCAN_V1_METHOD,
+            constants.M_QR_CODE_SHOW_V1_METHOD,
+            constants.M_RECIPROCATE_V1_METHOD,
+        ):
+            self.assertIn(m, methods)
+
+        # 2. Cross-user ready pauses for QR scan when peer can show QR.
+        v._sessions["txn-ready"] = {
+            "sender": "@alice:example.org",
+            "their_device": "ALICEDEV",
+            "state": "request_sent",
+            "we_started_it": True,
+        }
+        await v._handle_ready(
+            "@alice:example.org",
+            {
+                "from_device": "ALICEDEV",
+                "methods": [
+                    constants.M_QR_CODE_SHOW_V1_METHOD,
+                    constants.M_RECIPROCATE_V1_METHOD,
+                    constants.M_SAS_V1_METHOD,
+                ],
+            },
+            "txn-ready",
+        )
+        self.assertEqual(v._sessions["txn-ready"]["state"], "ready_for_qr_scan")
+        self.assertEqual(v.notified, [("txn-ready", "ready_for_qr_scan")])
+
+        # 3. Cross-user SAS done pins and cross-signs only when master key MAC was verified.
+        mock_store = MagicMock()
+        mock_cross = types.SimpleNamespace(verify_user=AsyncMock())
+        v.e2ee_manager = types.SimpleNamespace(
+            _store=mock_store, _cross_signing=mock_cross
+        )
+        v._sessions["txn-sas-no-mk"] = {
+            "sender": "@alice:example.org",
+            "from_device": "ALICEDEV",
+            "state": "mac_received",
+            "mac_verified": True,
+            "their_mac": {"ed25519:ALICEDEV": "m1"},
+            "master_key_id": "ed25519:ALICEMK",
+            "master_key": "ALICEMK",
+        }
+        await v._handle_done("@alice:example.org", {"from_device": "ALICEDEV"}, "txn-sas-no-mk")
+        mock_store.replace_pinned_master_key.assert_not_called()
+        mock_cross.verify_user.assert_not_awaited()
+
+        v._sessions["txn-sas-mk"] = {
+            "sender": "@alice:example.org",
+            "from_device": "ALICEDEV",
+            "state": "mac_received",
+            "mac_verified": True,
+            "their_mac": {"ed25519:ALICEDEV": "m1", "ed25519:ALICEMK": "m2"},
+            "master_key_id": "ed25519:ALICEMK",
+            "master_key": "ALICEMK",
+        }
+        await v._handle_done("@alice:example.org", {"from_device": "ALICEDEV"}, "txn-sas-mk")
+        mock_store.replace_pinned_master_key.assert_called_once_with(
+            "@alice:example.org", "ALICEMK"
+        )
+        mock_cross.verify_user.assert_awaited_once_with("@alice:example.org")
+
+        # 4. Out-of-order start in key_exchanged cancels; forged signature fails closed.
+        v._sessions["txn-ooo"] = {
+            "sender": "@alice:example.org",
+            "from_device": "ALICEDEV",
+            "state": "key_exchanged",
+        }
+        await v._handle_start(
+            "@alice:example.org",
+            {"from_device": "ALICEDEV", "method": constants.M_SAS_V1_METHOD},
+            "txn-ooo",
+        )
+        self.assertEqual(v._sessions["txn-ooo"]["state"], "cancelled")
+        self.assertEqual(v.cancelled[-1][3], "m.unexpected_message")
+
+        # SAS start must not clobber an existing their_commitment with None.
+        v._sessions["txn-sas-commit"] = {
+            "sender": "@alice:example.org",
+            "from_device": "ALICEDEV",
+            "state": "ready",
+            "their_commitment": "existing",
+        }
+        v.auto_verify_mode = "auto_reject"
+        await v._handle_start(
+            "@alice:example.org",
+            {"from_device": "ALICEDEV", "method": constants.M_SAS_V1_METHOD},
+            "txn-sas-commit",
+        )
+        self.assertEqual(v._sessions["txn-sas-commit"]["their_commitment"], "existing")
+
+        forged = {
+            "device_keys": {
+                "@bot:example.org": {"BOTDEV": {"keys": {"ed25519:BOTDEV": "A" * 43}}}
+            },
+            "master_keys": {
+                "@bot:example.org": {
+                    "keys": {"ed25519:MK": "B" * 43},
+                    "signatures": {"@bot:example.org": {"ed25519:BOTDEV": "forged"}},
+                }
+            },
+        }
+        self.assertFalse(
+            identity_mod.SASVerificationFlowIdentityMixin._device_trusts_master_key(
+                forged, "@bot:example.org", "BOTDEV"
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

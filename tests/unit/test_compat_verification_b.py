@@ -404,7 +404,7 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(manager._cross_signing.persist_calls, 1)
         self.assertEqual(manager.calls, [("@bot:example.org", "BOT123")])
 
-    async def test_send_mac_for_other_user_includes_only_device_key(self):
+    async def test_send_mac_for_other_user_includes_master_key(self):
         send_module = load_module("e2ee.verification.send_device")
 
         class DummyEstablishedSas:
@@ -442,8 +442,9 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((to_user, to_device), ("@alice:example.org", "DEV456"))
 
         device_key_id = "ed25519:BOT123"
+        master_key_id = "ed25519:MASTERKEY"
         base_info = "MATRIX_KEY_VERIFICATION_MAC@bot:example.orgBOT123@alice:example.orgDEV456txn123"
-        key_ids_csv = device_key_id
+        key_ids_csv = ",".join(sorted([device_key_id, master_key_id]))
 
         self.assertEqual(
             content,
@@ -451,6 +452,7 @@ class MatrixVerificationCompatPartBTests(unittest.IsolatedAsyncioTestCase):
                 "transaction_id": "txn123",
                 "mac": {
                     device_key_id: f"mac::device-ed25519::{base_info}{device_key_id}",
+                    master_key_id: f"mac::MASTERKEY::{base_info}{master_key_id}",
                 },
                 "keys": f"mac::{key_ids_csv}::{base_info}KEY_IDS",
             },

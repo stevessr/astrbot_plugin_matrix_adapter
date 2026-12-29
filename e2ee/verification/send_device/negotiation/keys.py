@@ -30,6 +30,9 @@ class SASVerificationSendDeviceNegotiationKeysMixin:
                     session=session,
                 )
             )
+        elif other_user:
+            # MSC1756: cross-user verification MAC must include our master key.
+            include_master_key = True
         if include_master_key and isinstance(master_key, str) and master_key:
             keys_to_mac[f"ed25519:{master_key}"] = master_key
 

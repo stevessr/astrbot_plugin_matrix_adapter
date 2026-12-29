@@ -86,24 +86,38 @@ class SASVerificationFlowDoneMixin:
                 await e2ee_manager.request_missing_secrets_after_verification(sender)
             except Exception as e:
                 logger.warning(f"[E2EE-Verify] 验证后请求缺失秘密失败：{e}")
-        elif (
-            e2ee_manager
-            and sender != self.user_id
-            and qr_verified
-            and session.get("qr_mode") == QR_CODE_MODE_VERIFY_OTHER_USER
-        ):
-            peer_master_key = session.get("peer_master_key")
-            store = getattr(e2ee_manager, "_store", None)
-            replace_pin = getattr(store, "replace_pinned_master_key", None)
-            if callable(replace_pin) and isinstance(peer_master_key, str) and peer_master_key:
-                try:
-                    replace_pin(sender, peer_master_key)
-                except Exception as e:
-                    logger.warning(f"[E2EE-Verify] 更新对端 master key 钉扎失败：{e}")
-            cross_signing = getattr(e2ee_manager, "_cross_signing", None)
-            verify_user = getattr(cross_signing, "verify_user", None)
-            if callable(verify_user):
-                try:
-                    await verify_user(sender)
-                except Exception as e:
-                    logger.warning(f"[E2EE-Verify] 跨用户签名发布失败：{e}")
+        elif e2ee_manager and sender != self.user_id:
+            their_mac = session.get("their_mac")
+            master_key_id = session.get("master_key_id")
+            peer_master_key = session.get("peer_master_key") or session.get(
+                "master_key"
+            )
+            cross_user_qr_verified = (
+                qr_verified
+                and session.get("qr_mode") == QR_CODE_MODE_VERIFY_OTHER_USER
+            )
+            cross_user_sas_verified = bool(
+                session.get("mac_verified")
+                and isinstance(their_mac, dict)
+                and isinstance(master_key_id, str)
+                and master_key_id in their_mac
+            )
+            if cross_user_qr_verified or cross_user_sas_verified:
+                store = getattr(e2ee_manager, "_store", None)
+                replace_pin = getattr(store, "replace_pinned_master_key", None)
+                if (
+                    callable(replace_pin)
+                    and isinstance(peer_master_key, str)
+                    and peer_master_key
+                ):
+                    try:
+                        replace_pin(sender, peer_master_key)
+                    except Exception as e:
+                        logger.warning(f"[E2EE-Verify] 更新对端 master key 钉扎失败：{e}")
+                cross_signing = getattr(e2ee_manager, "_cross_signing", None)
+                verify_user = getattr(cross_signing, "verify_user", None)
+                if callable(verify_user):
+                    try:
+                        await verify_user(sender)
+                    except Exception as e:
+                        logger.warning(f"[E2EE-Verify] 跨用户签名发布失败：{e}")

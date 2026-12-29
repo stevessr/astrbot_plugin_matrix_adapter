@@ -2,8 +2,6 @@
 
 from astrbot.api import logger
 
-from ......constants import M_KEY_VERIFICATION_CANCEL
-
 
 class SASVerificationRoomEventDispatchSessionMixin:
     """Prepare in-room sessions and enforce device-takeover ownership."""

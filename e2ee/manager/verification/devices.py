@@ -1,6 +1,7 @@
 """Own-device verification status checks and initiation."""
 
 import secrets
+import time
 
 from astrbot.api import logger
 
@@ -76,7 +77,7 @@ class E2EEManagerVerificationDevicesMixin:
         request_content = {
             "from_device": self.device_id,
             "methods": request_methods,
-            "timestamp": int(__import__("time").time() * 1000),
+            "timestamp": int(time.time() * 1000),
             "transaction_id": txn_id,
         }
 

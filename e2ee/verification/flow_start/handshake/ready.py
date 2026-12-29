@@ -50,11 +50,9 @@ class SASVerificationFlowReadyMixin:
             logger.info("[E2EE-Verify] 作为发起者，优先展示 QR 自验证码")
             return
 
-        if (
-            sender == self.user_id
-            and self._supports_method(methods, M_QR_CODE_SHOW_V1_METHOD)
-            and self._supports_method(methods, M_RECIPROCATE_V1_METHOD)
-        ):
+        if self._supports_method(
+            methods, M_QR_CODE_SHOW_V1_METHOD
+        ) and self._supports_method(methods, M_RECIPROCATE_V1_METHOD):
             session["state"] = "ready_for_qr_scan"
             logger.info(
                 "[E2EE-Verify] 对端支持展示 QR，等待扫码命令而不自动回退到 SAS"

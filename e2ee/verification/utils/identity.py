@@ -4,6 +4,7 @@ from ....constants import (
     M_RECIPROCATE_V1_METHOD,
     PREFIX_ED25519,
 )
+from ...sessions.share_keys.locked.trust import verify_ed25519_signature
 
 
 class SASVerificationFlowIdentityMixin:
@@ -26,8 +27,16 @@ class SASVerificationFlowIdentityMixin:
     @staticmethod
     def _device_trusts_master_key(response: dict, user_id: str, device_id: str) -> bool:
         master_key = (response.get("master_keys") or {}).get(user_id) or {}
-        signatures = (master_key.get("signatures") or {}).get(user_id) or {}
-        return f"{PREFIX_ED25519}{device_id}" in signatures
+        if not isinstance(master_key, dict):
+            return False
+        device_info = ((response.get("device_keys") or {}).get(user_id) or {}).get(
+            device_id
+        ) or {}
+        key_id = f"{PREFIX_ED25519}{device_id}"
+        device_ed25519 = (device_info.get("keys") or {}).get(key_id)
+        if not isinstance(device_ed25519, str) or not device_ed25519:
+            return False
+        return verify_ed25519_signature(device_ed25519, user_id, key_id, master_key)
 
     def _can_continue_with_qr(self, sender: str, methods: object) -> bool:
         if not sender:

@@ -18,7 +18,7 @@ class SASVerificationSendDeviceNegotiationMethodsMixin:
         # advertise it when vodozemac is unavailable: the old random-key/hash
         # fallback was not interoperable Matrix SAS and could create false trust.
         methods = list(SAS_METHODS) if VODOZEMAC_SAS_AVAILABLE else []
-        if other_user == self.user_id:
+        if other_user:
             for method in (
                 M_QR_CODE_SCAN_V1_METHOD,
                 M_QR_CODE_SHOW_V1_METHOD,

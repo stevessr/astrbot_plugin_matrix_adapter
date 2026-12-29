@@ -244,26 +244,47 @@ class MatrixVerificationCompatPartATests(unittest.IsolatedAsyncioTestCase):
         flow_module = load_module("e2ee.verification")
         constants = load_module("constants")
 
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+        _canonical_json = load_module("e2ee.verification.crypto_utils")._canonical_json
+
         master_key = base64.b64encode(b"M" * 32).decode("ascii").rstrip("=")
         peer_device_key = base64.b64encode(b"P" * 32).decode("ascii").rstrip("=")
+        bot_priv = Ed25519PrivateKey.generate()
+        bot_pub = (
+            base64.b64encode(bot_priv.public_key().public_bytes_raw())
+            .decode("ascii")
+            .rstrip("=")
+        )
+        master_unsigned = {"keys": {"ed25519:MASTER": master_key}}
+        bot_sig = (
+            base64.b64encode(
+                bot_priv.sign(_canonical_json(master_unsigned).encode("utf-8"))
+            )
+            .decode("ascii")
+            .rstrip("=")
+        )
 
         class DummyClient:
             async def query_keys(self, device_keys, timeout=10000):
                 return {
                     "device_keys": {
                         "@bot:example.org": {
+                            "BOT123": {
+                                "keys": {"ed25519:BOT123": bot_pub},
+                            },
                             "DEV456": {
                                 "keys": {
                                     "ed25519:DEV456": peer_device_key,
                                 }
-                            }
+                            },
                         }
                     },
                     "master_keys": {
                         "@bot:example.org": {
-                            "keys": {"ed25519:MASTER": master_key},
+                            **master_unsigned,
                             "signatures": {
-                                "@bot:example.org": {"ed25519:BOT123": "sig"}
+                                "@bot:example.org": {"ed25519:BOT123": bot_sig}
                             },
                         }
                     },
@@ -344,6 +365,7 @@ class MatrixVerificationCompatPartATests(unittest.IsolatedAsyncioTestCase):
                     "txn123": {
                         "sender": "@bot:example.org",
                         "from_device": "DEV456",
+                        "state": "ready",
                         "qr_shared_secret_b64": shared_secret,
                     }
                 }

@@ -3,7 +3,7 @@
 from astrbot.api import logger
 
 from .....constants import M_RECIPROCATE_V1_METHOD, M_SAS_V1_METHOD
-from ...constants import Sas, VODOZEMAC_SAS_AVAILABLE
+from ...constants import VODOZEMAC_SAS_AVAILABLE, Sas
 
 
 class SASVerificationFlowStartEventMixin:
@@ -160,6 +160,26 @@ class SASVerificationFlowStartEventMixin:
             )
             if session is None:
                 return
+            allowed_start_states = frozenset(
+                {
+                    "requested",
+                    "ready_sent",
+                    "request_sent",
+                    "ready",
+                    "ready_for_qr_scan",
+                    "start_sent",
+                    "legacy_start",
+                }
+            )
+            if session.get("state") not in allowed_start_states:
+                await self._reject_unexpected_verification_event(
+                    session,
+                    transaction_id,
+                    "m.key.verification.start",
+                    sender=sender,
+                    from_device=from_device,
+                )
+                return
 
         if method == M_SAS_V1_METHOD and (
             not VODOZEMAC_SAS_AVAILABLE or Sas is None
@@ -193,7 +213,8 @@ class SASVerificationFlowStartEventMixin:
 
         session["state"] = "started"
         session["method"] = method
-        session["their_commitment"] = their_commitment
+        if method != M_SAS_V1_METHOD and their_commitment is not None:
+            session["their_commitment"] = their_commitment
         session["start_content"] = content
         session["we_are_initiator"] = False  # 收到 start，说明对方是 Initiator
 
