@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 - 2026-12-29
+
+- **跨用户设备验证对齐与静态安全清理**：跨用户验证支持通告 QR 方式与 `ready_for_qr_scan`，跨用户 SAS MAC 纳入 `master_key` 并在验证 `their_mac` 后再执行 TOFU 钉扎与 `verify_user`；`_handle_start` 增加前置状态守卫并避免覆盖 `their_commitment`；`_device_trusts_master_key` 改为真实 Ed25519 签名校验；移除 `__import__("time")` 与未使用的 `M_KEY_VERIFICATION_CANCEL`（全仓静态核查通过）。
+- **代码去重与大规模目录精简**：拆分 `e2ee/verification/utils/session.py` 与 `test_compat_threads.py`；提取公共辅助 `handle_media_event`、`resolve_vodozemac_sas_available`、`_build_sas_mac_content`、HKDF 回退、`_extract_text_repr` 与 `copy_mixin_methods`（消除 128 处 `setattr` 重复循环）；删除废弃 `astrbot_path` 重导出；合并微文件子包并将 178 个单文件包目录拍平为同级 `.py`（跟踪文件 `1,421` → `678`，`.py` `1,333` → `655`，生产代码 `67,529` → `63,190` 行，单文件均低于 `1,000` 行，最大生产文件 `670L`、最大测试文件 `964L`）。
+- **代码质量与验证**：清理 `ruff` `PIE790`/`UP041`/`UP017`/`B010`/`B904`/`B905` 与安全 `SIM` 提示；`compileall` 与单元测试 `573 passed (skipped=1)` 通过。
+
 ## 0.5.2 - 2026-12-29
 
 - **数据与临时目录规范化**：持久化存储与媒体缓存异常回退统一收口到 `StarTools.get_data_dir("astrbot_plugin_matrix_adapter")`（统一回退 `./data/plugin_data/astrbot_plugin_matrix_adapter`），移除旧路径 `matrix_sticker` 与残留的 `get_astrbot_data_path()` 调用；贴纸 Base64 解码与音乐下载临时缓存切换到 AstrBot 官方 `get_astrbot_temp_path()`（`sender/events/music` 新增 `get_temp_path_fn` 避免重复拼接 `temp/temp`，保留旧 `get_data_path_fn` 兼容参数）。
