@@ -5,7 +5,6 @@ import time  # noqa: F401
 from pathlib import Path  # noqa: F401
 
 from astrbot.api import logger  # noqa: F401
-from astrbot.core.utils import astrbot_path  # noqa: F401
 
 from ....config.plugin import get_plugin_config  # noqa: F401
 from ....utils.media_cache_index import MediaCacheIndexStore  # noqa: F401
@@ -28,7 +27,6 @@ __all__ = [
     "MatrixReceiverMediaCacheMixin",
     "MediaCacheIndexStore",
     "Path",
-    "astrbot_path",
     "get_plugin_config",
     "logger",
     "mimetypes",

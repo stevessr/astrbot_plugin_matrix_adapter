@@ -1,6 +1,7 @@
 """Matrix audio content extraction helpers."""
 
 from ....constants import M_MEDIA_KEY, MSC1767_AUDIO_KEY, MSC1767_FILE_KEY
+from ..extensible import _extract_media_block
 
 _MEDIA = M_MEDIA_KEY
 
@@ -8,11 +9,6 @@ _MEDIA = M_MEDIA_KEY
 def _extract_unstable_file(content: dict) -> dict:
     unstable_file = content.get(MSC1767_FILE_KEY)
     return unstable_file if isinstance(unstable_file, dict) else {}
-
-
-def _extract_media_block(content: dict) -> dict:
-    media = content.get(_MEDIA)
-    return media if isinstance(media, dict) else {}
 
 
 def _extract_audio_file_info(content: dict) -> dict | None:
@@ -35,7 +31,7 @@ def _extract_audio_url(content: dict) -> str | None:
     if mxc_url:
         return str(mxc_url)
 
-    # MSC3267 fallback to m.media block
+    # Extensible Events fallback to m.media block
     media_block = _extract_media_block(content)
     mxc = media_block.get("mxc")
     return str(mxc) if mxc else None
@@ -57,7 +53,7 @@ def _extract_audio_info(content: dict) -> dict:
         if value is not None and key not in resolved:
             resolved[key] = value
 
-    # MSC3267 fallback to m.media block
+    # Extensible Events fallback to m.media block
     if not resolved:
         media_block = _extract_media_block(content)
         if media_block:

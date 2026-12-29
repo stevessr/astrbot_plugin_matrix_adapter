@@ -73,3 +73,33 @@ def _calculate_sas_mac(
         )
 
     raise ValueError(f"unsupported SAS MAC method: {method}")
+
+
+def _build_sas_mac_content(
+    *,
+    method: str,
+    keys_to_mac: dict[str, str],
+    base_info: str,
+    established_sas=None,
+    shared_secret: bytes | None = None,
+) -> tuple[dict[str, str], str]:
+    """Build per-key MAC map and ``KEY_IDS`` MAC for a negotiated SAS session."""
+    key_ids = sorted(keys_to_mac.keys())
+    mac_content = {
+        key_id: _calculate_sas_mac(
+            method=method,
+            message=keys_to_mac[key_id],
+            info=base_info + key_id,
+            established_sas=established_sas,
+            shared_secret=shared_secret,
+        )
+        for key_id in key_ids
+    }
+    keys_mac = _calculate_sas_mac(
+        method=method,
+        message=",".join(key_ids),
+        info=base_info + "KEY_IDS",
+        established_sas=established_sas,
+        shared_secret=shared_secret,
+    )
+    return mac_content, keys_mac

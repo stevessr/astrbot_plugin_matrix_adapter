@@ -9,7 +9,13 @@ when no legacy ``msgtype`` is present.
 
 from astrbot.api.message_components import Plain
 
-from ...constants import MATRIX_HTML_FORMAT, MSC1767_HTML_KEY, MSC1767_TEXT_KEY
+from ...constants import M_MEDIA_KEY, MATRIX_HTML_FORMAT, MSC1767_HTML_KEY, MSC1767_TEXT_KEY
+
+
+def _extract_media_block(content: dict) -> dict:
+    """Return the MSC1767/Extensible Events ``m.media`` mapping when valid."""
+    media = content.get(M_MEDIA_KEY)
+    return media if isinstance(media, dict) else {}
 
 
 async def handle_extensible_event(receiver, chain, event, _msgtype: str):

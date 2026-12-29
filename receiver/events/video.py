@@ -1,13 +1,8 @@
 from astrbot.api import logger
 from astrbot.api.message_components import Plain, Video
 
-from ...constants import M_MEDIA_KEY
+from .extensible import _extract_media_block
 from .text import append_formatted_text, should_append_caption
-
-
-def _extract_media_block(content: dict) -> dict:
-    media = content.get(M_MEDIA_KEY)
-    return media if isinstance(media, dict) else {}
 
 
 async def handle_video(receiver, chain, event, _: str):

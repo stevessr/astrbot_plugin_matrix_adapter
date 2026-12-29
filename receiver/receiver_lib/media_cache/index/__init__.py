@@ -5,7 +5,6 @@ import time
 from pathlib import Path
 
 from astrbot.api import logger
-from astrbot.core.utils import astrbot_path
 
 from .....config.plugin import get_plugin_config
 from .....utils.media_cache_index import MediaCacheIndexStore
@@ -38,7 +37,6 @@ __all__ = [
     "MatrixReceiverMediaCachePersistenceMixin",
     "MediaCacheIndexStore",
     "Path",
-    "astrbot_path",
     "get_plugin_config",
     "logger",
     "mimetypes",
