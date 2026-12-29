@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-12-29
+
+- **插件市场规范化（2026-11-25 规范）**：`metadata.yaml` 修正必填字段名 `description` → `desc`、为 `version` 加引号，并补齐 `short_desc`、`category: platform_adapter`、`tags`、`support_platforms: [matrix]`、`social_link` 与 `links`（`homepage` / `issues` / `documentation`）。
+- **Logo 格式修正**：将原本为 AVIF 格式重命名的 `logo.png` 转换为标准 256×256 RGBA PNG。
+
 ## 0.5.0 - 2026-12-29
 
 - **Olm 重启恢复与设备隔离（issue #10 / PR #22）**：启动后按需从存储加载 Olm 会话；`device_id` 变更不再删除旧数据而是按设备隔离目录/数据表；OTK / fallback key 先同步落盘再上传并复用未确认批次；修复 Token / OAuth2 刷新、`device_id` 同步与 `soft_logout` 语义；校验 MXID 与 PostgreSQL schema 长度，并按 `(user_id, device_id)` 隔离同步游标。

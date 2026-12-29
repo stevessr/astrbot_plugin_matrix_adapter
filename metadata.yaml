@@ -1,7 +1,22 @@
 name: astrbot_plugin_matrix_adapter
-display_name: Matrix 协议适配器
 author: stevessr
-description: Matrix 协议适配器，支持端到端加密（E2EE）、设备验证（SAS）、密钥备份和恢复、消息线程等功能。支持 OAuth2 登录。SAS 验证的过程可能很有趣。
-version: 0.5.0
+version: "0.5.1"
+desc: Matrix 协议适配器，支持端到端加密（E2EE）、设备验证（SAS/QR）、交叉签名、密钥备份与恢复、消息线程及 OAuth2 登录。SAS 验证的过程可能很有趣。
+display_name: Matrix 协议适配器
+short_desc: 支持 E2EE、SAS/QR 验证、密钥备份、线程与 OAuth2 的 Matrix 协议适配器。
 repo: https://github.com/stevessr/astrbot_plugin_matrix_adapter
+category: platform_adapter
+tags:
+  - matrix
+  - adapter
+  - e2ee
+  - oauth2
+  - sas
+support_platforms:
+  - matrix
 astrbot_version: ">=4.16.0"
+social_link: https://github.com/stevessr
+links:
+  homepage: https://github.com/stevessr/astrbot_plugin_matrix_adapter
+  issues: https://github.com/stevessr/astrbot_plugin_matrix_adapter/issues
+  documentation: https://github.com/stevessr/astrbot_plugin_matrix_adapter#readme
