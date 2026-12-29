@@ -88,7 +88,7 @@ class OlmHashTableBackendTests(unittest.TestCase):
             reloaded.close()
 
     def test_pgsql_hash_table_name_respects_63_byte_limit(self):
-        table_mod = load_module("storage.backends.pgsql_backend.table")
+        table_mod = load_module("storage.backends.pgsql_backend")
         backend = table_mod.PgSQLBackendTableMixin()
         backend.table_name = "matrix_store_" + ("a" * 50)
         self.assertLessEqual(len(backend._hash_table_name()), 63)
@@ -382,7 +382,7 @@ class MSC1544CrossUserQRTests(unittest.IsolatedAsyncioTestCase):
         decoding_mod = load_module("e2ee.verification.sas.qr.decoding")
         scanning_mod = load_module("e2ee.verification.sas.qr.scanning")
         sessions_mod = load_module("e2ee.verification.sas.qr.sessions")
-        done_mod = load_module("e2ee.verification.flow_key.completion.done")
+        done_mod = load_module("e2ee.verification.flow_key.completion")
         crypto = load_module("constants.crypto")
 
         alice_master = _b64(b"A" * 32)

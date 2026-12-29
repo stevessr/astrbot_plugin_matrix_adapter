@@ -27,9 +27,7 @@ class KeyBackupRestorePolicyMixin:
             return False
 
         now = time.monotonic()
-        if now - self._last_restore_attempt_ts < self._restore_cooldown_sec:
-            return False
-        return True
+        return not now - self._last_restore_attempt_ts < self._restore_cooldown_sec
 
     async def restore_room_keys_if_needed(
         self,

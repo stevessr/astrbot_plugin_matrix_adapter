@@ -128,10 +128,7 @@ async def handle_poll_end(receiver, chain, event, _: str):
     # The m.text field contains a summary of the poll results
     text_content = _extract_text_repr(content.get("m.text")) or content.get("body", "")
 
-    if text_content:
-        text = f"[Poll Ended] {text_content}"
-    else:
-        text = "[Poll Ended]"
+    text = f"[Poll Ended] {text_content}" if text_content else "[Poll Ended]"
 
     if poll_start_id:
         text += f" (poll: {(poll_start_id or '')[:16]}...)"

@@ -79,7 +79,7 @@ class MatrixV115RichTopicTests(unittest.IsolatedAsyncioTestCase):
 
     def test_room_state_cache_keeps_plain_and_html_topic(self):
         room_mod = load_module("client.event_types.room")
-        apply_mod = load_module("processors.event_lib.states.persistence.apply")
+        apply_mod = load_module("processors.event_lib.states.persistence")
 
         class Processor(apply_mod.MatrixEventProcessorApplyMixin):
             pass

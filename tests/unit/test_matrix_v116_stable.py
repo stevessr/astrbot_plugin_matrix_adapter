@@ -50,7 +50,7 @@ class MatrixV116ProfileCapabilityTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV116ExtendedProfileTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.profile.extended.basic.extended")
+        self.mod = load_module("client.profile.extended.basic")
 
     async def test_timezone_uses_stable_profile_endpoint_and_key(self):
         calls = []
@@ -198,7 +198,7 @@ class MatrixV116SyncStateAfterTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV116ReplyMentionTests(unittest.TestCase):
     def test_reply_does_not_propagate_mentions_from_previous_message(self):
-        mod = load_module("sender.events.plain.mentions")
+        mod = load_module("sender.events.plain")
 
         class Client:
             user_id = "@bot:example.org"
@@ -249,7 +249,7 @@ class MatrixV116RoomV12Tests(unittest.IsolatedAsyncioTestCase):
         )
 
     def test_create_room_exposes_room_version_and_additional_creators(self):
-        mod = load_module("client.user.rooms.creation.general")
+        mod = load_module("client.user.rooms.creation")
         client = mod.UserRoomCreationGeneralMixin()
         data = client._build_create_room_data(
             "Room",

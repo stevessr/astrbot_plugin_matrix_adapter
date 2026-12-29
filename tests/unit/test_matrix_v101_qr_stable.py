@@ -165,7 +165,7 @@ class MatrixV101QRScanTests(unittest.IsolatedAsyncioTestCase):
 class MatrixV101QRTrustPublicationTests(unittest.IsolatedAsyncioTestCase):
     async def test_first_post_verification_republish_is_not_suppressed(self):
         publication_mod = load_module(
-            "e2ee.manager.verification.cross_signing.publication"
+            "e2ee.manager.verification.cross_signing"
         )
         manager = publication_mod.CrossSigningVerificationPublicationMixin()
         manager.device_id = "CURRENT"

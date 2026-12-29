@@ -72,7 +72,7 @@ class SenderRelationsMixin:
 
         以 ``m.reference`` 关联指定的 ``m.rtc.notification`` 事件。
         """
-        from ...client.message.send.room.relations.decline import (
+        from ...client.message.send.room.relations import (
             build_call_decline_content,
         )
         from ...constants import MSC4310_RTC_DECLINE

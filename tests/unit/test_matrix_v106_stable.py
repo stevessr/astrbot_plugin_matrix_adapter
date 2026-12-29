@@ -54,7 +54,7 @@ class MatrixV106ErrorTests(unittest.TestCase):
 
 class MatrixV106SASMacTests(unittest.TestCase):
     def test_v2_fallback_is_hkdf_then_hmac_with_unpadded_base64(self):
-        kdf = load_module("e2ee.verification.crypto_utils.kdf")
+        kdf = load_module("e2ee.verification.crypto_utils")
         shared = bytes(range(32))
         message = "ed25519-public-key"
         info = "MATRIX_KEY_VERIFICATION_MAC@a:example.orgA@b:example.orgBtxnKEY"
@@ -76,7 +76,7 @@ class MatrixV106SASMacTests(unittest.TestCase):
         self.assertNotIn("=", actual)
 
     def test_legacy_mac_without_compat_backend_fails_closed(self):
-        kdf = load_module("e2ee.verification.crypto_utils.kdf")
+        kdf = load_module("e2ee.verification.crypto_utils")
         with self.assertRaises(RuntimeError):
             kdf._calculate_sas_mac(
                 method="hkdf-hmac-sha256",

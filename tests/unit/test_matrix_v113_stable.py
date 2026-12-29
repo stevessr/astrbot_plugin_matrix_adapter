@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV113ReplyFallbackTests(unittest.IsolatedAsyncioTestCase):
     async def test_plain_reply_does_not_copy_removed_reply_fallback(self):
-        mod = load_module("sender.events.plain.core")
+        mod = load_module("sender.events.plain")
         message_components = __import__(
             "astrbot.api.message_components",
             fromlist=["Plain"],
@@ -66,7 +66,7 @@ class MatrixV113ErrorTests(unittest.TestCase):
 
 class MatrixV113RoomReportTests(unittest.IsolatedAsyncioTestCase):
     async def test_room_report_uses_stable_endpoint(self):
-        mod = load_module("client.message.receipts.events.modify")
+        mod = load_module("client.message.receipts.events")
         calls = []
 
         class Client(mod.MessageEventModifyMixin):

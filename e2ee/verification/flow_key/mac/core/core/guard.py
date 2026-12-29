@@ -17,9 +17,7 @@ class SASVerificationFlowMACGuardMixin:
         """
         if not their_device or not available_keys:
             return True
-        if not self._check_mac_key_ids(their_mac, key_ids, available_keys):
-            return True
-        return False
+        return bool(not self._check_mac_key_ids(their_mac, key_ids, available_keys))
 
 
 __all__ = ["SASVerificationFlowMACGuardMixin"]

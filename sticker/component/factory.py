@@ -17,9 +17,7 @@ class StickerFactoryMixin:
     def fromURL(url: str, body: str = "", **kwargs) -> "Sticker":
         """从 URL 创建 Sticker"""
         if (
-            url.startswith("http://")
-            or url.startswith("https://")
-            or url.startswith("mxc://")
+            url.startswith(("http://", "https://", "mxc://"))
         ):
             from .sticker import Sticker
 

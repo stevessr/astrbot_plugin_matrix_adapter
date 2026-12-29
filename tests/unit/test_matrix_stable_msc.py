@@ -103,7 +103,7 @@ class StableCapabilityMSCTests(unittest.IsolatedAsyncioTestCase):
 
 class StableModerationMSCTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.message.receipts.events.modify")
+        self.mod = load_module("client.message.receipts.events")
 
     def _make_client(self):
         calls = []
@@ -291,7 +291,7 @@ class StableErrorMSCTests(unittest.TestCase):
 
 class StableAnimatedMediaMSCTests(unittest.TestCase):
     def test_image_content_includes_is_animated(self):
-        mod = load_module("sender.events.image.content")
+        mod = load_module("sender.events.image")
         content = mod._build_image_content(
             "mxc://example.org/image",
             "image.gif",

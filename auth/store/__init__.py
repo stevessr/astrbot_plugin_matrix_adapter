@@ -1,9 +1,180 @@
 """Layered authentication token storage helpers."""
 
-from .backend import MatrixAuthStoreBackendMixin
-from .file import MatrixAuthStoreFileMixin
-from .paths import MatrixAuthStorePathsMixin
+
+import json
+import os
+import threading
+import time
+from pathlib import Path
+
+from ...config.plugin import get_plugin_config
+from ...storage.backend import (
+    MatrixFolderDataStore,
+    StorageBackendConfig,
+    build_folder_namespace,
+)
 from .token import MatrixAuthStoreTokenMixin
+
+
+class MatrixAuthStoreBackendMixin:
+    """Build and write authentication data stores."""
+
+    def _get_storage_backend(self) -> str:
+        return self._get_storage_backend_config().backend
+
+    def _get_storage_backend_config(self) -> StorageBackendConfig:
+        return get_plugin_config().storage_backend_config
+
+    def _build_auth_store(
+        self, user_storage_dir: Path, storage_backend_config: StorageBackendConfig
+    ) -> MatrixFolderDataStore:
+        namespace = build_folder_namespace(
+            user_storage_dir, Path(self.config.store_path)
+        )
+        backend = storage_backend_config.backend
+        try:
+            return MatrixFolderDataStore(
+                folder_path=user_storage_dir,
+                namespace_key=namespace,
+                backend=backend,
+                json_filename_resolver=self._auth_json_filename,
+                pgsql_dsn=storage_backend_config.pgsql_dsn,
+                pgsql_schema=storage_backend_config.pgsql_schema,
+                pgsql_table_prefix=storage_backend_config.pgsql_table_prefix,
+            )
+        except Exception as e:
+            self._log(
+                "info", f"Auth store backend {backend} init failed, fallback json: {e}"
+            )
+            return MatrixFolderDataStore(
+                folder_path=user_storage_dir,
+                namespace_key=namespace,
+                backend="json",
+                json_filename_resolver=self._auth_json_filename,
+            )
+
+    def _save_token_to_backend(self, store: MatrixFolderDataStore, data: dict) -> None:
+        with self._token_backend_save_lock:
+            store.upsert("auth", data)
+
+    _token_backend_save_lock = threading.Lock()
+
+
+class MatrixAuthStoreFileMixin:
+    """Read and write token files with secure permissions."""
+
+    def _load_token_from_json_file(self) -> tuple[dict | None, str]:
+        path = self._get_token_store_path()
+
+        if not self.user_id:
+            discovered_dir = self._discover_single_user_storage_dir()
+            if discovered_dir is not None:
+                discovered_path = discovered_dir / "auth.json"
+                if discovered_path.exists():
+                    path = str(discovered_path)
+                    self._log("info", f"Auto-discovered auth file: {path}")
+
+        path_obj = Path(path)
+        if not path_obj.exists():
+            return None, path
+        self._harden_path_mode(path_obj, 0o600)
+
+        with open(path_obj, encoding="utf-8") as f:
+            data = json.load(f)
+        return data, path
+
+    @staticmethod
+    def _harden_path_mode(path: Path, mode: int) -> None:
+        try:
+            path.chmod(mode)
+        except OSError:
+            # Ignore platforms/filesystems that don't support POSIX chmod semantics.
+            pass
+
+    def _write_json_token_atomically(self, path_obj: Path, data: dict) -> None:
+        temp_path = path_obj.with_name(
+            f".{path_obj.name}.{os.getpid()}.{time.time_ns()}.tmp"
+        )
+        try:
+            with open(temp_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
+            self._harden_path_mode(temp_path, 0o600)
+            temp_path.replace(path_obj)
+            self._harden_path_mode(path_obj, 0o600)
+        finally:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def _save_token_to_json_file(self, data: dict) -> str:
+        path = self._get_token_store_path()
+        path_obj = Path(path)
+        path_obj.parent.mkdir(parents=True, exist_ok=True)
+        self._harden_path_mode(path_obj.parent, 0o700)
+        with self._token_file_save_lock:
+            self._write_json_token_atomically(path_obj, data)
+        return str(path_obj)
+
+    _token_file_save_lock = threading.Lock()
+
+
+class MatrixAuthStorePathsMixin:
+    """Resolve token files and user storage directories."""
+
+    def _get_token_store_path(self) -> str:
+        """Get path for storing auth token."""
+        if self.token_store_path:
+            return self.token_store_path
+
+        from ...storage.paths import MatrixStoragePaths
+
+        if self.user_id and self.config.homeserver:
+            auth_path = MatrixStoragePaths.get_auth_file_path(
+                self.config.store_path, self.config.homeserver, self.user_id
+            )
+            MatrixStoragePaths.ensure_directory(auth_path, treat_as_file=True)
+            return str(auth_path)
+
+        sanitized_user = (
+            self.user_id.replace(":", "_").replace("@", "")
+            if self.user_id
+            else "unknown"
+        )
+        return str(Path("data") / f"matrix_auth_{sanitized_user}.json")
+
+    @staticmethod
+    def _auth_json_filename(_: str) -> str:
+        return "auth.json"
+
+    def _get_user_storage_dir(self) -> Path | None:
+        if not self.user_id or not self.config.homeserver:
+            return None
+        from ...storage.paths import MatrixStoragePaths
+
+        return MatrixStoragePaths.get_user_storage_dir(
+            self.config.store_path, self.config.homeserver, self.user_id
+        )
+
+    def _discover_single_user_storage_dir(self) -> Path | None:
+        from ...storage.paths import MatrixStoragePaths
+
+        base = Path(self.config.store_path)
+        hs_dir = MatrixStoragePaths.sanitize_homeserver(self.config.homeserver)
+        hs_path = base / hs_dir
+        if hs_path.exists() and hs_path.is_dir():
+            try:
+                subdirs = sorted((d for d in hs_path.iterdir() if d.is_dir()), key=str)
+            except OSError:
+                return None
+            auth_json_dirs = [d for d in subdirs if (d / "auth.json").exists()]
+            if len(auth_json_dirs) == 1:
+                return auth_json_dirs[0]
+            if len(subdirs) == 1:
+                return subdirs[0]
+        return None
 
 
 class MatrixAuthStore(
@@ -13,7 +184,6 @@ class MatrixAuthStore(
     MatrixAuthStoreTokenMixin,
 ):
     """Compose authentication token storage operations."""
-
 
 
 __all__ = [

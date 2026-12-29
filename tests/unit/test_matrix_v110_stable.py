@@ -26,7 +26,7 @@ class MatrixV110SupportDiscoveryTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV110RelationsTests(unittest.IsolatedAsyncioTestCase):
     async def test_recursive_relations_emit_stable_query_flag(self):
-        mod = load_module("client.message.receipts.events.query")
+        mod = load_module("client.message.receipts.events")
         calls = []
 
         class Client(mod.MessageEventQueryMixin):
@@ -44,7 +44,7 @@ class MatrixV110RelationsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls[0][2]["params"]["recurse"], "true")
 
     async def test_recursive_relations_flag_can_be_omitted(self):
-        mod = load_module("client.message.receipts.events.query")
+        mod = load_module("client.message.receipts.events")
         calls = []
 
         class Client(mod.MessageEventQueryMixin):
@@ -62,7 +62,7 @@ class MatrixV110RelationsTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV110ErasureTests(unittest.IsolatedAsyncioTestCase):
     async def test_deactivate_account_preserves_stable_erase_flag(self):
-        mod = load_module("client.account_mixin.account")
+        mod = load_module("client.account_mixin")
         calls = []
 
         class Client(mod.AccountOperationsMixin):

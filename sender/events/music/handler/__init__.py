@@ -34,7 +34,7 @@ async def _prepare_audio_file(
     size_limit = upload_size_limit or max_size
     if audio.startswith("file:///"):
         file_path = Path(audio[8:])
-    elif audio.startswith("http://") or audio.startswith("https://"):
+    elif audio.startswith(("http://", "https://")):
         ext = Path(audio).suffix or ".mp3"
         temp_dir = Path(temp_path())
         temp_dir.mkdir(parents=True, exist_ok=True)

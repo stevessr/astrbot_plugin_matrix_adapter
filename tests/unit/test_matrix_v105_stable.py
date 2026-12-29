@@ -29,7 +29,7 @@ class MatrixV105RefreshTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV105ReferenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_reference_relation_is_not_rewritten(self):
-        mod = load_module("client.message.receipts.events.query")
+        mod = load_module("client.message.receipts.events")
         calls = []
 
         class Client(mod.MessageEventQueryMixin):

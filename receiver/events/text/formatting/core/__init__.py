@@ -24,9 +24,7 @@ def should_append_caption(content: dict, filename: str | None = None) -> bool:
         return False
     if content.get("formatted_body"):
         return True
-    if filename and body != filename:
-        return True
-    return False
+    return bool(filename and body != filename)
 
 
 def _append_plain(chain, value: str) -> None:

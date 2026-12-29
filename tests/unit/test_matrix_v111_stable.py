@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV111MathTests(unittest.IsolatedAsyncioTestCase):
     async def test_math_message_uses_stable_data_mx_maths_markup(self):
-        mod = load_module("sender.sender_lib.media.operations.messages.custom")
+        mod = load_module("sender.sender_lib.media.operations.messages")
         calls = []
 
         class Sender(mod.SenderMediaCustomMixin):
@@ -33,7 +33,7 @@ class MatrixV111MathTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("x² &lt; y", content["formatted_body"])
 
     async def test_block_math_uses_div_and_notice_setting(self):
-        mod = load_module("sender.sender_lib.media.operations.messages.custom")
+        mod = load_module("sender.sender_lib.media.operations.messages")
         calls = []
 
         class Sender(mod.SenderMediaCustomMixin):

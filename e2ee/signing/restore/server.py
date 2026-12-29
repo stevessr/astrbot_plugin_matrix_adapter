@@ -71,9 +71,7 @@ class CrossSigningRestoreServerMixin:
             return False
         if server_self_signing and not self._self_signing_priv:
             return False
-        if server_user_signing and not self._user_signing_priv:
-            return False
-        return True
+        return not (server_user_signing and not self._user_signing_priv)
 
     def _missing_cross_signing_secret_names(
         self,

@@ -25,10 +25,7 @@ class MediaDownloadPrimaryAttemptMixin:
         last_status = None
 
         for endpoint, use_auth, strategy in all_endpoints:
-            if use_auth:
-                url = f"{self.homeserver}{endpoint}"
-            else:
-                url = endpoint
+            url = f"{self.homeserver}{endpoint}" if use_auth else endpoint
 
             headers = {"User-Agent": "AstrBot Matrix Client/1.0"}
             if use_auth and self.access_token:

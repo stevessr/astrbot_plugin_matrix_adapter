@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV109PushRuleTests(unittest.IsolatedAsyncioTestCase):
     async def test_suppress_edits_rule_uses_stable_default_rule(self):
-        mod = load_module("client.push_mixin.rules.query")
+        mod = load_module("client.push_mixin.rules")
         calls = []
 
         class Client(mod.PushRuleQueryMixin):
@@ -22,7 +22,7 @@ class MatrixV109PushRuleTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_suppress_edits_rule_requires_explicit_true(self):
-        mod = load_module("client.push_mixin.rules.query")
+        mod = load_module("client.push_mixin.rules")
 
         class Client(mod.PushRuleQueryMixin):
             async def _request(self, method, endpoint, **kwargs):
@@ -31,7 +31,7 @@ class MatrixV109PushRuleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await Client().is_suppress_edits_push_rule_enabled())
 
     def test_suppress_edits_rule_constant_is_stable_id(self):
-        mod = load_module("client.push_mixin.rules.query")
+        mod = load_module("client.push_mixin.rules")
         self.assertEqual(mod.SUPPRESS_EDITS_RULE_ID, "m.rule.suppress_edits")
 
 

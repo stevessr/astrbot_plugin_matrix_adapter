@@ -542,8 +542,8 @@ class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
     async def test_voice_waveform_and_msc3245_flag(self):
         import struct
 
-        audio_core = load_module("sender.events.audio.core")
-        audio_build = load_module("sender.events.audio.build")
+        audio_core = load_module("sender.events.audio")
+        audio_build = load_module("sender.events.audio")
 
         pcm = struct.pack("<8h", 0, 1000, 0, -1000, 0, 500, 0, 0)
         waveform = audio_core._compute_waveform_from_pcm(pcm, samples=4)

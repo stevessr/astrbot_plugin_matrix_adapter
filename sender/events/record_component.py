@@ -39,7 +39,7 @@ def coerce_record_component(segment) -> Record | None:
     url_attr = getattr(segment, "url", None)
     if isinstance(url_attr, str) and url_attr.strip():
         url = url_attr.strip()
-        if url.startswith("http://") or url.startswith("https://"):
+        if url.startswith(("http://", "https://")):
             return Record.fromURL(url)
         if url.startswith("file:///"):
             return Record(file=url)
@@ -51,7 +51,7 @@ def coerce_record_component(segment) -> Record | None:
             value = data_attr.get(key)
             if isinstance(value, str) and value.strip():
                 if key == "url" and (
-                    value.startswith("http://") or value.startswith("https://")
+                    value.startswith(("http://", "https://"))
                 ):
                     return Record.fromURL(value)
                 if value.startswith("file:///"):

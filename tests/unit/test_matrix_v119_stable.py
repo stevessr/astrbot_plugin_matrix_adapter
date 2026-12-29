@@ -37,7 +37,7 @@ class MatrixV119MutualRoomsTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV119ContextPaginationTests(unittest.IsolatedAsyncioTestCase):
     async def test_context_start_paginates_backwards_and_end_forwards(self):
-        mod = load_module("sender.core.moderation")
+        mod = load_module("sender.core")
         calls = []
 
         class Client:
@@ -76,7 +76,7 @@ class MatrixV119ContextPaginationTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_context_pagination_rejects_missing_direction_token(self):
-        mod = load_module("sender.core.moderation")
+        mod = load_module("sender.core")
 
         class Sender(mod.SenderModerationMixin):
             client = object()
@@ -162,7 +162,7 @@ class MatrixV119RoomMessageTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV119RoomDirectoryTests(unittest.IsolatedAsyncioTestCase):
     async def test_public_room_order_is_left_server_defined(self):
-        mod = load_module("client.room_directory_mixin.public")
+        mod = load_module("client.room_directory_mixin")
         server_response = {
             "chunk": [
                 {"room_id": "!small:example.org", "num_joined_members": 2},
@@ -241,7 +241,7 @@ class MatrixV119ImagePackTests(unittest.TestCase):
 
 class MatrixV119MXCGrammarTests(unittest.TestCase):
     def test_utils_parser_accepts_only_stable_media_id_characters(self):
-        mod = load_module("utils.utils_lib.media.urls")
+        mod = load_module("utils.utils_lib.media")
         parser = mod.MatrixUtilsMediaUrlMixin._parse_mxc_url
         self.assertEqual(
             parser("mxc://example.org/AbC_123-xyz"),

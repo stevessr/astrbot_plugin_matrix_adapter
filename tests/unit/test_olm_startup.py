@@ -151,7 +151,7 @@ class OlmStartupTests(unittest.IsolatedAsyncioTestCase):
                 missing_stubs[name] = type(name, (comps.BaseMessageComponent,), {})
 
         send_file_mod = load_module("sender.events.file")
-        send_plain_mod = load_module("sender.events.plain.core")
+        send_plain_mod = load_module("sender.events.plain")
         poll_resp_mod = load_module("sender.events.poll.response")
         events_pkg = load_module("sender.events")
         event_exports = {
@@ -283,7 +283,7 @@ class PgSQLRecordReadTests(unittest.TestCase):
         self.cursor = conn.cursor.return_value.__enter__.return_value
 
     def test_default_folder_read_accepts_legacy_backend_signature(self):
-        store = load_module("storage.backend.store.get").MatrixFolderDataStoreGetMixin()
+        store = load_module("storage.backend.store").MatrixFolderDataStoreGetMixin()
         store._backend_impl = SimpleNamespace(get=lambda key: {"record": key})
         self.assertEqual(store.get("olm_sessions"), {"record": "olm_sessions"})
 
@@ -308,7 +308,7 @@ class PgSQLRecordReadTests(unittest.TestCase):
     def test_strict_read_failure_does_not_migrate_stale_json(self):
         self.cursor.execute.side_effect = OSError("unavailable")
         self.assertIsNone(self.backend.get("olm_sessions"))
-        store = load_module("storage.backend.store.get").MatrixFolderDataStoreGetMixin()
+        store = load_module("storage.backend.store").MatrixFolderDataStoreGetMixin()
         store.backend = "pgsql"
         store._backend_impl = self.backend
         store._json_backend = MagicMock()

@@ -88,7 +88,7 @@ class StableOAuthRegistrationMetadataTests(unittest.TestCase):
 
 class StableOAuthFlowSelectionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("auth.oauth2.flow.login.core")
+        self.mod = load_module("auth.oauth2.flow.login")
 
     async def test_headless_login_selects_device_grant(self):
         seen = {}

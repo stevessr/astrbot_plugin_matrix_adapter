@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV104PublicRoomsTests(unittest.IsolatedAsyncioTestCase):
     async def test_filtered_remote_public_rooms_keeps_server_in_query(self):
-        mod = load_module("client.room_directory_mixin.public")
+        mod = load_module("client.room_directory_mixin")
         calls = []
 
         class Client(mod.RoomPublicDirectoryMixin):
@@ -32,7 +32,7 @@ class MatrixV104PublicRoomsTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_room_types_selects_post_and_allows_untyped_rooms(self):
-        mod = load_module("client.room_directory_mixin.public")
+        mod = load_module("client.room_directory_mixin")
         calls = []
 
         class Client(mod.RoomPublicDirectoryMixin):
@@ -45,7 +45,7 @@ class MatrixV104PublicRoomsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls[0][2]["data"]["filter"]["room_types"], [None])
 
     async def test_unfiltered_listing_stays_get(self):
-        mod = load_module("client.room_directory_mixin.public")
+        mod = load_module("client.room_directory_mixin")
         calls = []
 
         class Client(mod.RoomPublicDirectoryMixin):

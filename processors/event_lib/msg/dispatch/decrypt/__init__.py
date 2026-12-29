@@ -103,9 +103,7 @@ class MatrixEventProcessorMessagesDecryptGuardMixin:
     ) -> bool:
         """Return whether the event carries encrypted content."""
         # Check if message is encrypted
-        if not (event_type == M_ROOM_ENCRYPTED or event_content.get("algorithm")):
-            return False
-        return True
+        return event_type == M_ROOM_ENCRYPTED or event_content.get("algorithm")
 
 
 class MatrixEventProcessorMessagesDecryptVerifyMixin:

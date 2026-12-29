@@ -237,9 +237,9 @@ class MatrixThreadCompatBase(unittest.IsolatedAsyncioTestCase):
         return mock.patch.dict(sys.modules, {"astrbot.core.utils.metrics": metric_stub})
 
     def _stream_fixture(self, state=True):
-        room_event = load_module("client.message.send.room.messages.event")
-        message = load_module("client.message.send.room.messages.message")
-        edit = load_module("client.message.send.room.relations.edit")
+        room_event = load_module("client.message.send.room.messages")
+        message = load_module("client.message.send.room.messages")
+        edit = load_module("client.message.send.room.relations")
         room = load_module("client.room_core_mixin.state")
         api_error = load_module("client.base.errors").MatrixAPIError
 

@@ -1,5 +1,6 @@
 """Dispatch individual AstrBot message components to Matrix encoders."""
 
+
 from astrbot.api import logger
 from astrbot.api.message_components import (
     RPS,
@@ -48,7 +49,12 @@ from ....events import (
     send_sticker,
     send_video,
 )
-from ....events.common import require_room_encryption_state, send_content
+from ....events.common import (
+    SendBlockedError,
+    describe_error,
+    require_room_encryption_state,
+    send_content,
+)
 from ....events.record_component import coerce_record_component, is_record_component
 from ...content import (
     _fallback_content_for_segment,
@@ -61,7 +67,38 @@ from ..context import SendContext
 from .interactive import dispatch_interactive
 from .media import dispatch_media
 from .special import dispatch_special
-from .text import dispatch_text
+
+
+async def dispatch_text(context, segment, dispatchers) -> tuple[bool, bool]:
+    """Dispatch reply/plain components and report (handled, succeeded)."""
+    if isinstance(segment, dispatchers["Reply"]):
+        return True, False
+
+    if not isinstance(segment, dispatchers["Plain"]):
+        return False, False
+
+    if not isinstance(context.is_encrypted_room, bool):
+        raise SendBlockedError("Invalid Matrix room encryption state")
+    try:
+        await dispatchers["send_plain"](
+            context.client,
+            segment,
+            context.room_id,
+            context.reply_to,
+            context.thread_root,
+            context.use_thread,
+            context.original_message_info,
+            context.is_encrypted_room,
+            context.e2ee_manager,
+            context.use_notice,
+            context.thread_is_falling_back,
+        )
+        return True, True
+    except Exception as e:
+        logger.error(f"发送文本消息失败：{describe_error(e)}")
+        if context.is_encrypted_room:
+            raise RuntimeError("Matrix encrypted text delivery failed") from None
+        return True, False
 
 
 async def send_segments(context: SendContext) -> int:

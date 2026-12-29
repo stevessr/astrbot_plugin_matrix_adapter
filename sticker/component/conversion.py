@@ -32,7 +32,7 @@ class StickerConversionMixin:
         if url.startswith("file:///"):
             return url[8:]
 
-        if url.startswith("http://") or url.startswith("https://"):
+        if url.startswith(("http://", "https://")):
             # 下载到缓存目录
             image_file_path = await download_image_by_url(url)
             return os.path.abspath(image_file_path)

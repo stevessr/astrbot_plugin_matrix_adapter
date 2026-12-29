@@ -61,7 +61,7 @@ class MatrixV114ViaTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV114UserReportingTests(unittest.IsolatedAsyncioTestCase):
     async def test_user_report_uses_stable_v3_endpoint(self):
-        mod = load_module("client.message.receipts.events.modify")
+        mod = load_module("client.message.receipts.events")
         calls = []
 
         class Client(mod.MessageEventModifyMixin):

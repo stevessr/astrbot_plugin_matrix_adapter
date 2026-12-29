@@ -16,9 +16,7 @@ class SASVerificationFlowQRPrepareGuardMixin:
             return False
         if not self._supports_method(methods, M_QR_CODE_SCAN_V1_METHOD):
             return False
-        if not self._supports_method(methods, M_RECIPROCATE_V1_METHOD):
-            return False
-        return True
+        return self._supports_method(methods, M_RECIPROCATE_V1_METHOD)
 
     def _check_cross_user_qr_ready(
         self,
@@ -30,9 +28,7 @@ class SASVerificationFlowQRPrepareGuardMixin:
             return False
         if not self._supports_method(methods, M_QR_CODE_SCAN_V1_METHOD):
             return False
-        if not self._supports_method(methods, M_RECIPROCATE_V1_METHOD):
-            return False
-        return True
+        return self._supports_method(methods, M_RECIPROCATE_V1_METHOD)
 
 
 __all__ = ["SASVerificationFlowQRPrepareGuardMixin"]

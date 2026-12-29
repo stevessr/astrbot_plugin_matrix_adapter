@@ -232,7 +232,7 @@ class MatrixStreamSecurityPartBTests(MatrixThreadCompatBase):
                 with self.subTest(event_type=event_type, state=state, manager=manager):
                     event = self._stream_fixture(state)
                     client = event.client
-                    delayed = load_module("client.delayed_events_mixin.sending")
+                    delayed = load_module("client.delayed_events_mixin")
                     client.send_delayed_room_event = types.MethodType(
                         delayed.DelayedEventSendingMixin.send_delayed_room_event, client
                     )
@@ -301,7 +301,7 @@ class MatrixStreamSecurityPartBTests(MatrixThreadCompatBase):
     async def test_stream_security_transaction_ids_are_unique(self):
         """The server drops a reused ID as a retransmission."""
         event = self._stream_fixture()
-        module = load_module("client.message.send.room.messages.event")
+        module = load_module("client.message.send.room.messages")
         with mock.patch.object(module.time, "time", return_value=1.0):
             content = self._cipher()
             room_id = "!room:example.org"
@@ -484,7 +484,7 @@ class MatrixStreamSecurityPartBTests(MatrixThreadCompatBase):
         self.assertNotIn("SECRET", repr(event.client.writes))
 
     async def test_stream_security_uninitialized_manager(self):
-        module = load_module("e2ee.sessions.encrypt.message.core")
+        module = load_module("e2ee.sessions.encrypt.message")
         event = self._stream_fixture()
         event.e2ee_manager = module.E2EEManagerSessionEncryptMessageCoreMixin()
         event.e2ee_manager._olm = object()

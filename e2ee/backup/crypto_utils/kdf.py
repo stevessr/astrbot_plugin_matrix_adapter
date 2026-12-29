@@ -1,7 +1,7 @@
 """HKDF helpers used by Matrix backup and secret-storage crypto."""
 
 from ....constants import CRYPTO_KEY_SIZE_32
-from ...verification.crypto_utils.kdf import _compute_hkdf as _hkdf_sha256
+from ...verification.crypto_utils import _compute_hkdf as _hkdf_sha256
 from . import CRYPTO_AVAILABLE as _DEFAULT_CRYPTO_AVAILABLE
 from . import HKDF as _DEFAULT_HKDF
 from . import default_backend as _DEFAULT_DEFAULT_BACKEND

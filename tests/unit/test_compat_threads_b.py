@@ -377,7 +377,7 @@ class MatrixThreadRelationsCompatTests(MatrixThreadCompatBase):
             {"bleach": bleach_stub, "markdown_it": markdown_it_stub},
         ):
             plain_sender = load_module("sender.events.plain")
-            plain_core = load_module("sender.events.plain.core")
+            plain_core = load_module("sender.events.plain")
         plain_cls = sys.modules["astrbot.api.message_components"].Plain
         captured = {}
 
@@ -458,7 +458,7 @@ class MatrixThreadRelationsCompatTests(MatrixThreadCompatBase):
             {"bleach": bleach_stub, "markdown_it": markdown_it_stub},
         ):
             plain_sender = load_module("sender.events.plain")
-            plain_core = load_module("sender.events.plain.core")
+            plain_core = load_module("sender.events.plain")
 
         plain_cls = sys.modules["astrbot.api.message_components"].Plain
         captured = {}
@@ -509,7 +509,7 @@ class MatrixThreadRelationsCompatTests(MatrixThreadCompatBase):
 
     async def test_send_plain_escapes_html_when_markdown_renderer_fails(self):
         plain_sender = load_module("sender.events.plain")
-        plain_core = load_module("sender.events.plain.core")
+        plain_core = load_module("sender.events.plain")
         plain_cls = sys.modules["astrbot.api.message_components"].Plain
         captured = {}
 

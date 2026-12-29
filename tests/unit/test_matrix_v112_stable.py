@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV112AccountLockingTests(unittest.IsolatedAsyncioTestCase):
     async def test_locked_account_preserves_session_and_skips_refresh(self):
-        mod = load_module("sync.core.loop.failure")
+        mod = load_module("sync.core.loop")
         errors = load_module("client.base.errors")
         sleeps = []
         refresh_calls = []
@@ -44,7 +44,7 @@ class MatrixV112AccountLockingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(sleeps, [10])
 
     async def test_only_token_invalid_errcodes_trigger_refresh(self):
-        mod = load_module("sync.core.loop.failure")
+        mod = load_module("sync.core.loop")
         errors = load_module("client.base.errors")
         refresh_calls = []
 

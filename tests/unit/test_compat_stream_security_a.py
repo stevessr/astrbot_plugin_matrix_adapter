@@ -154,8 +154,8 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
     async def test_stream_security_invalid_dispatch_state(self):
         event = self._stream_fixture()
         components = sys.modules["astrbot.api.message_components"]
-        dispatch = self._load_dispatch_module(".segments.text")
-        send = load_module("sender.events.plain.core").send_plain
+        dispatch = self._load_dispatch_module(".segments")
+        send = load_module("sender.events.plain").send_plain
         context = types.SimpleNamespace(
             client=event.client,
             room_id="!room",
@@ -304,7 +304,7 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
                 self.assertEqual(inner["content"]["m.new_content"]["body"], "SECRETB")
 
     async def test_stream_security_low_level_decline_needs_clear_room(self):
-        decline = load_module("client.message.send.room.relations.decline")
+        decline = load_module("client.message.send.room.relations")
         for state in (True, False, None):
             client = decline.MessageCallDeclineMixin()
             client.is_room_encrypted = mock.AsyncMock(return_value=state)

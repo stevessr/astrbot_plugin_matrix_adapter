@@ -64,14 +64,7 @@ class MediaMimeNormalizationMixin:
             return True
         left_major = normalized_left.split("/", 1)[0]
         right_major = normalized_right.split("/", 1)[0]
-        if left_major == right_major and left_major in {
-            "image",
-            "audio",
-            "video",
-            "text",
-        }:
-            return True
-        return False
+        return bool(left_major == right_major and left_major in {"image", "audio", "video", "text"})
 
 
 class MediaMimePolicyMixin:
