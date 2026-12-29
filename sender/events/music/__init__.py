@@ -8,7 +8,7 @@ import aiohttp
 
 from astrbot.api import logger
 from astrbot.api.message_components import Music
-from astrbot.core.utils.astrbot_path import get_astrbot_data_path
+from astrbot.core.utils.astrbot_path import get_astrbot_temp_path
 
 from ....config.plugin import get_plugin_config
 from ....constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES
@@ -51,7 +51,7 @@ async def send_music(
         send_content_fn=send_content,
         download_music_fn=_download_music_with_limit,
         resolve_text_msgtype_fn=resolve_text_msgtype,
-        get_data_path_fn=get_astrbot_data_path,
+        get_temp_path_fn=get_astrbot_temp_path,
         logger_obj=logger,
         max_upload_size_bytes=DEFAULT_MAX_UPLOAD_SIZE_BYTES,
     )
@@ -66,7 +66,7 @@ __all__ = [
     "_download_music_with_limit",
     "_resolve_music_download_total_timeout_seconds",
     "aiohttp",
-    "get_astrbot_data_path",
+    "get_astrbot_temp_path",
     "get_plugin_config",
     "logger",
     "mimetypes",

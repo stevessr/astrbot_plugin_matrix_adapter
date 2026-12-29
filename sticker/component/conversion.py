@@ -5,7 +5,7 @@ import os
 import uuid
 from pathlib import Path
 
-from astrbot.core.utils.astrbot_path import get_astrbot_data_path
+from astrbot.core.utils.astrbot_path import get_astrbot_temp_path
 from astrbot.core.utils.io import download_image_by_url
 
 
@@ -14,7 +14,7 @@ class StickerConversionMixin:
 
     def _get_cache_dir(self) -> Path:
         """获取 sticker 缓存目录"""
-        cache_dir = Path(get_astrbot_data_path()) / "temp" / "matrix_sticker"
+        cache_dir = Path(get_astrbot_temp_path()) / "matrix_sticker"
         cache_dir.mkdir(parents=True, exist_ok=True)
         return cache_dir
 

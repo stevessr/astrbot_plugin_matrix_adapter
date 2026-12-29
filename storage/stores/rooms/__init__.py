@@ -33,7 +33,7 @@ class MatrixRoomMemberStore(
             try:
                 data_dir = StarTools.get_data_dir("astrbot_plugin_matrix_adapter")
             except Exception:
-                data_dir = Path("./data/astrbot_plugin_matrix_adapter")
+                data_dir = Path("./data/plugin_data/astrbot_plugin_matrix_adapter")
         self._rooms_dir = data_dir / "rooms"
         self._rooms_dir.mkdir(parents=True, exist_ok=True)
         self._cache: OrderedDict[str, dict[str, Any]] = OrderedDict()

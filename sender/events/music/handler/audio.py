@@ -9,7 +9,7 @@ async def _prepare_audio_file(
     segment,
     upload_size_limit,
     max_size,
-    data_path,
+    temp_path,
     downloader,
     log,
 ) -> tuple[Path | None, str | None, int | None]:
@@ -20,7 +20,7 @@ async def _prepare_audio_file(
         file_path = Path(audio[8:])
     elif audio.startswith("http://") or audio.startswith("https://"):
         ext = Path(audio).suffix or ".mp3"
-        temp_dir = Path(data_path()) / "temp"
+        temp_dir = Path(temp_path())
         temp_dir.mkdir(parents=True, exist_ok=True)
         file_path = temp_dir / f"music_{uuid.uuid4().hex}{ext}"
         await downloader(audio, file_path, size_limit)

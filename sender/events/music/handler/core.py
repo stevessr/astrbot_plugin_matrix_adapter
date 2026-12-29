@@ -5,7 +5,7 @@ from pathlib import Path
 
 from astrbot.api import logger
 from astrbot.api.message_components import Music
-from astrbot.core.utils.astrbot_path import get_astrbot_data_path
+from astrbot.core.utils.astrbot_path import get_astrbot_temp_path
 
 from .....constants import DEFAULT_MAX_UPLOAD_SIZE_BYTES
 from ...common import _check_olm_startup, resolve_text_msgtype
@@ -37,6 +37,7 @@ async def _send_music(
     download_music_fn: DownloadMusic | None = None,
     resolve_text_msgtype_fn: ResolveTextMsgtype | None = None,
     get_data_path_fn: GetDataPath | None = None,
+    get_temp_path_fn: GetDataPath | None = None,
     logger_obj=None,
     max_upload_size_bytes: int | None = None,
 ) -> None:
@@ -44,7 +45,12 @@ async def _send_music(
     sender = send_content_fn or _default_send_content
     downloader = download_music_fn or _default_download_music
     resolve_type = resolve_text_msgtype_fn or resolve_text_msgtype
-    data_path = get_data_path_fn or get_astrbot_data_path
+    if get_temp_path_fn is not None:
+        temp_path = get_temp_path_fn
+    elif get_data_path_fn is not None:
+        temp_path = lambda: str(Path(get_data_path_fn()) / "temp")  # noqa: E731
+    else:
+        temp_path = get_astrbot_temp_path
     log = logger_obj or logger
     max_size = max_upload_size_bytes or DEFAULT_MAX_UPLOAD_SIZE_BYTES
     title = segment.title or ""
@@ -54,7 +60,7 @@ async def _send_music(
 
     if audio:
         file_path, content_type, audio_size = await _prepare_audio_file(
-            segment, upload_size_limit, max_size, data_path, downloader, log
+            segment, upload_size_limit, max_size, temp_path, downloader, log
         )
         if file_path is not None:
             await _send_audio_message(

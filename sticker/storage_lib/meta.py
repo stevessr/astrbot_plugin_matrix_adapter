@@ -21,10 +21,7 @@ def _get_sticker_storage_path() -> Path:
         data_dir = StarTools.get_data_dir("astrbot_plugin_matrix_adapter")
         return data_dir / "sticker"
     except Exception:
-        # 回退到旧路径（兼容性）
-        from astrbot.core.utils.astrbot_path import get_astrbot_data_path
-
-        return Path(get_astrbot_data_path()) / "matrix_sticker"
+        return Path("./data/plugin_data/astrbot_plugin_matrix_adapter") / "sticker"
 
 
 @dataclass

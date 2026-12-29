@@ -258,12 +258,17 @@ def _install_astrbot_stubs() -> None:
         def get_astrbot_data_path():
             return str(Path(tempfile.gettempdir()) / "astrbot_data")
 
+        @staticmethod
+        def get_astrbot_temp_path():
+            return str(Path(tempfile.gettempdir()) / "astrbot_data" / "temp")
+
     metrics_module.Metric = Metric
     setattr(core_module, "utils", utils_module)
     setattr(core_module, "platform", platform_core_module)
     setattr(utils_module, "metrics", metrics_module)
     setattr(utils_module, "astrbot_path", _AstrbotPath)
     astrbot_path_module.get_astrbot_data_path = _AstrbotPath.get_astrbot_data_path
+    astrbot_path_module.get_astrbot_temp_path = _AstrbotPath.get_astrbot_temp_path
     io_module.download_image_by_url = mock.AsyncMock(
         return_value=str(Path(tempfile.gettempdir()) / "stub-image.png")
     )

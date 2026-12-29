@@ -2,8 +2,7 @@
 
 from pathlib import Path
 
-from astrbot.core.utils import astrbot_path
-
+from ......config.defaults.values import _get_default_data_dir
 from ......config.plugin import get_plugin_config
 
 
@@ -15,9 +14,7 @@ class MatrixReceiverMediaCacheDirsMixin:
         try:
             cache_dir = Path(get_plugin_config().media_cache_dir)
         except Exception:
-            cache_dir = (
-                Path(astrbot_path.get_astrbot_data_path()) / "temp" / "matrix_media"
-            )
+            cache_dir = _get_default_data_dir() / "media"
 
         cache_dir.mkdir(parents=True, exist_ok=True)
         return cache_dir
