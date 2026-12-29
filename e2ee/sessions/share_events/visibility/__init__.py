@@ -151,7 +151,6 @@ class E2EEManagerSessionShareEventsVisibilityMixin(
 ):
     """缓存房间加密配置并解析历史可见性策略。"""
 
-    pass
 
 
 for _mixin in (

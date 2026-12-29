@@ -31,7 +31,6 @@ class MatrixPlatformEventMessagesMixin(
 ):
     """Send live Matrix messages and preserve thread relationships."""
 
-    pass
 
 
 # Preserve direct methods exposed by the former messages mixin.

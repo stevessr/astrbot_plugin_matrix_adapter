@@ -16,7 +16,6 @@ from .download import MediaDownloadFileOperationMixin
 class MediaDownloadFileMixin(MediaDownloadFileOperationMixin):
     """Download full-size media with retry and thumbnail fallback support."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

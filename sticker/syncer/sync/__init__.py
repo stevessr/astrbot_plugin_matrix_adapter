@@ -17,7 +17,6 @@ class StickerPackOperationsMixin(
 ):
     """Aggregate room, user, and single-pack synchronization operations."""
 
-    pass
 
 
 # Preserve direct methods exposed by the former sync mixin.

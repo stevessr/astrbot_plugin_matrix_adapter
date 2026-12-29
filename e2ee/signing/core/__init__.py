@@ -23,7 +23,6 @@ class CrossSigningCoreMixin(
     使用 vodozemac/ed25519 进行真正的签名操作
     """
 
-    pass
 
 
 # Preserve direct properties and methods exposed by the former monolithic module.

@@ -114,7 +114,6 @@ class KeyBackupSSSSStorageCacheMixin(
 ):
     """管理 Secret Storage key 的本地配置、缓存和 account data 查询。"""
 
-    pass
 
 
 for _method_name in (

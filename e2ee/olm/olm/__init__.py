@@ -19,7 +19,6 @@ from .sessions import MAX_OLM_SESSIONS_PER_PEER, OlmMachineSessionMixin
 class OlmMachineOlmMixin(OlmMachineSessionMixin, OlmMachineMessageMixin):
     """Olm 会话管理与消息加解密 Mixin。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

@@ -16,7 +16,6 @@ class MatrixUtilsReactionMixin(
 ):
     """Aggregates platform, key, event, and sending reaction helpers."""
 
-    pass
 
 
 # Preserve direct staticmethod attributes exposed by the former monolithic mixin.

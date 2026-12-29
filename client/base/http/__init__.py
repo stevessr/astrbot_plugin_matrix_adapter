@@ -28,7 +28,6 @@ class MatrixClientBase(
     Provides core HTTP request functionality
     """
 
-    pass
 
 
 # Preserve direct class attributes and method descriptors exposed by the former base.

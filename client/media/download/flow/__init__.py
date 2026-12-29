@@ -21,7 +21,6 @@ class MediaDownloadFlowControlMixin(
 ):
     """Shared flow-control primitives for media download operations."""
 
-    pass
 
 
 # Preserve direct class attributes and method descriptors exposed by the former mixin.

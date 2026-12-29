@@ -20,7 +20,6 @@ class MatrixOAuth2FlowMixin(
 ):
     """Run browser/device authorization, webhook callbacks, and token refresh."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

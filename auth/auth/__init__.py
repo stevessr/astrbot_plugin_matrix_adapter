@@ -14,7 +14,6 @@ class MatrixAuth(
 ):
     """Compose authentication storage, flows, identity, and dispatch."""
 
-    pass
 
 
 __all__ = [

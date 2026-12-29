@@ -14,7 +14,6 @@ class MediaMiscMixin(
 ):
     """Combined media helpers consumed by the HTTP client."""
 
-    pass
 
 
 __all__ = ["MediaMiscMixin"]

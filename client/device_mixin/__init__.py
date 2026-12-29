@@ -107,7 +107,6 @@ class DeviceMixin(
 ):
     """Device management methods for Matrix client"""
 
-    pass
 
 
 DeviceMixin.get_devices = DeviceListingMixin.__dict__["get_devices"]

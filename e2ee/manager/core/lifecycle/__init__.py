@@ -103,7 +103,6 @@ class E2EEManagerCoreLifecycleMixin(
 ):
     """Manager lifecycle split by availability, periodic tasks, and shutdown."""
 
-    pass
 
 
 E2EEManagerCoreLifecycleMixin.is_available = (

@@ -19,7 +19,6 @@ class E2EEManagerDecryptEventsMixin(
 ):
     """Encrypted event and room-key handlers split by flow."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

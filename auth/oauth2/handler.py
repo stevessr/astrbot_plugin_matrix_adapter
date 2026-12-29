@@ -13,5 +13,3 @@ class MatrixOAuth2(
     MatrixOAuth2FlowMixin,
 ):
     """Matrix OAuth2 authorization-code handler."""
-
-    pass

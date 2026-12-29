@@ -22,7 +22,6 @@ class E2EEManagerSecretsCryptoMixin(
 ):
     """秘密共享相关的加密与设备密钥管理 Mixin"""
 
-    pass
 
 
 # Keep the former monolithic mixin's methods in the combined class namespace.

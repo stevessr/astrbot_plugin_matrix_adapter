@@ -28,7 +28,6 @@ class MatrixPlatformEvent(
 ):
     """Matrix platform event handler without a matrix-nio dependency."""
 
-    pass
 
 
 __all__ = [

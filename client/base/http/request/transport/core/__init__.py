@@ -130,8 +130,6 @@ class MatrixHTTPTransportRequestMixin(
         Raises:
             Exception: On HTTP errors
         """
-        import asyncio
-
         MAX_RETRIES = 3
         await self._ensure_session()
 
@@ -164,7 +162,7 @@ class MatrixHTTPTransportRequestMixin(
                     MAX_RETRIES,
                 )
 
-        except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+        except (TimeoutError, aiohttp.ClientError) as e:
             logger.error(f"Matrix HTTP request failed: {type(e).__name__}")
             if _retry_count < MAX_RETRIES:
                 retry_after_s = 5 * (_retry_count + 1)
@@ -183,7 +181,6 @@ class MatrixHTTPTransportRequestMixin(
 class MatrixHTTPTransportCoreMixin(MatrixHTTPTransportRequestMixin):
     """Issue Matrix API requests and normalize failures."""
 
-    pass
 
 
 for _mixin in (

@@ -16,7 +16,6 @@ from .dispatch import MatrixEventProcessorToDeviceOperationsMixin
 class MatrixEventProcessorToDeviceMixin(MatrixEventProcessorToDeviceOperationsMixin):
     """Handle encrypted room-key, verification, and secret events."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

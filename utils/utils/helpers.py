@@ -44,14 +44,25 @@ def mask_device_id(device_id: str | None) -> str:
     return f"{normalized[:2]}***{normalized[-2:]}"
 
 
-def _extract_text_repr(value) -> str:
+def _extract_text_repr(value, *, plain_mimetype_only: bool = False) -> str:
     """Extract a text representation from a Matrix event content value."""
     if isinstance(value, str):
         return value
     if isinstance(value, dict):
+        if plain_mimetype_only:
+            body = value.get("body")
+            return str(body) if body else ""
         return str(value.get("body") or value.get("text") or "")
     if isinstance(value, list):
         for item in value:
+            if plain_mimetype_only:
+                if isinstance(item, dict):
+                    body = item.get("body")
+                    if body and item.get("mimetype") in (None, "", "text/plain"):
+                        return str(body)
+                elif item:
+                    return str(item)
+                continue
             text = _extract_text_repr(item)
             if text:
                 return text

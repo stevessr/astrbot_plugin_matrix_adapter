@@ -16,7 +16,6 @@ class AuthSyncMixin(
 ):
     """Synchronize client state and manage sync filters."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

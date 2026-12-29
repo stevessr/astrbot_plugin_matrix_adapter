@@ -37,7 +37,6 @@ class MatrixAdapterMessageMixin(
 ):
     """Matrix message callback and event conversion integration."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

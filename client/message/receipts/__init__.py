@@ -22,7 +22,6 @@ class MessageReceiptsMixin(
 ):
     """Message receipt, redaction, and context methods for Matrix client"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

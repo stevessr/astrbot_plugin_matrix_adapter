@@ -15,7 +15,6 @@ class E2EEManagerVerificationCrossSigningMixin(
 ):
     """检查同账号设备签名状态并发布设备信任。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

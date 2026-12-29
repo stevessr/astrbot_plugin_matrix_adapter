@@ -37,7 +37,6 @@ class SASVerificationSendRoomHandshakeMixin(
 ):
     """发送房间内 ready、start、accept 和 key 握手消息。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

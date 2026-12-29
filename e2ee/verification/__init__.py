@@ -8,7 +8,6 @@ class SASVerificationFlowMixin(
 ):
     """Combined mixin."""
 
-    pass
 
 
 __all__ = ["SASVerification", "SASVerificationFlowMixin"]

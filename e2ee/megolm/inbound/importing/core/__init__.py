@@ -9,7 +9,6 @@ from .persist import OlmMachineMegolmInboundImportPersistMixin
 class OlmMachineMegolmInboundImportCoreMixin(OlmMachineMegolmInboundImportFlowMixin):
     """Import Megolm inbound sessions and persist them."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former flat mixin:

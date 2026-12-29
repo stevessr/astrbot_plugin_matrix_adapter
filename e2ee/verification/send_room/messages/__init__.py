@@ -13,7 +13,7 @@ from .....constants import (
     M_KEY_VERIFICATION_DONE,
     M_KEY_VERIFICATION_MAC,
 )
-from ...constants import VODOZEMAC_SAS_AVAILABLE
+from ...constants import resolve_vodozemac_sas_available
 from ...crypto_utils import SAS_MAC_V2, _build_sas_mac_content, _compute_hkdf
 
 
@@ -36,13 +36,7 @@ class SASVerificationSendRoomCancelMixin:
 
 def _vodozemac_sas_available() -> bool:
     """Resolve the availability flag from the public send-room package."""
-    parent_name = __package__.rsplit(".", 1)[0]
-    package = sys.modules.get(parent_name)
-    if package is not None:
-        return bool(
-            getattr(package, "VODOZEMAC_SAS_AVAILABLE", VODOZEMAC_SAS_AVAILABLE)
-        )
-    return VODOZEMAC_SAS_AVAILABLE
+    return resolve_vodozemac_sas_available(__package__.rsplit(".", 1)[0])
 
 
 class SASVerificationSendRoomDoneMixin:
@@ -116,7 +110,6 @@ class SASVerificationSendRoomMessagesMixin(
 ):
     """发送房间内 MAC、done 和 cancel 消息。"""
 
-    pass
 
 
 SASVerificationSendRoomMessagesMixin._send_in_room_mac = (

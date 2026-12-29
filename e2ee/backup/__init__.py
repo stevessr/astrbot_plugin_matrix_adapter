@@ -9,5 +9,3 @@ class KeyBackupBackupMixin(
     KeyBackupBackupUploadMixin,
 ):
     """Combined mixin."""
-
-    pass

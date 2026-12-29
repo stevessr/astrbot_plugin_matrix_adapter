@@ -170,7 +170,6 @@ class MatrixOAuth2ConfigMixin(
 ):
     """Initialize OAuth2 state and normalize device/scopes configuration."""
 
-    pass
 
 
 for _constant_name in (

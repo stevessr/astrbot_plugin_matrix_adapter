@@ -13,7 +13,6 @@ class SASVerificationEventMixin(
 ):
     """处理 to-device 与房间内 Matrix 验证事件。"""
 
-    pass
 
 
 for _method_name in (

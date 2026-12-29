@@ -36,7 +36,6 @@ class E2EEManagerSessionShareEventsMixin(
 ):
     """分层处理历史可见性、成员和设备列表事件。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

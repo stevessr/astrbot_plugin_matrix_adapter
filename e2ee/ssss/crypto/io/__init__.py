@@ -155,7 +155,6 @@ class KeyBackupSSSSStorageIOMixin(
 ):
     """Secret Storage 秘密读写与恢复流程。"""
 
-    pass
 
 
 KeyBackupSSSSStorageIOMixin.read_secret_from_secret_storage = (

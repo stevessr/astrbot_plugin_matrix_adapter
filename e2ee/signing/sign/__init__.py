@@ -17,7 +17,6 @@ class CrossSigningSignMixin(
 ):
     """设备/用户签名：设备签名、master key 设备签名、用户验证"""
 
-    pass
 
 
 # Keep the legacy methods directly visible on the combined mixin.  Some

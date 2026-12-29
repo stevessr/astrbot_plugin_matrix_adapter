@@ -14,7 +14,6 @@ class MatrixConfig(
 ):
     """Combined Matrix configuration API."""
 
-    pass
 
 
 __all__ = ["MatrixConfig"]

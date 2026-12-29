@@ -14,7 +14,6 @@ class StickerStorageCoreMixin(
 ):
     """Combined sticker index, item, query, and maintenance behavior."""
 
-    pass
 
 
 __all__ = ["StickerStorageCoreMixin"]

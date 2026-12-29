@@ -20,7 +20,6 @@ class DelayedEventsMixin(
 ):
     """MSC4140 delayed/future events."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

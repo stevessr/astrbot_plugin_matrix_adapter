@@ -17,7 +17,6 @@ class SenderMediaOperationsMixin(
 ):
     """Aggregate message, poll, and moderation operations."""
 
-    pass
 
 
 # Preserve direct methods exposed by the former monolithic mixin.

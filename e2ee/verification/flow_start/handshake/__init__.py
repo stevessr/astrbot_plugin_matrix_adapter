@@ -19,7 +19,6 @@ class SASVerificationFlowHandshakeMixin(
 ):
     """处理 ready、start 和 accept 事件。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

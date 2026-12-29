@@ -85,7 +85,6 @@ class MediaUploadEndpointMixin(
 ):
     """Select upload endpoints and poll asynchronous upload status."""
 
-    pass
 
 
 MediaUploadEndpointMixin._get_media_upload_endpoints = (

@@ -31,7 +31,6 @@ class MatrixEventProcessorRoomDispatchMixin(
 ):
     """Mixin for room event dispatch."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

@@ -156,7 +156,6 @@ class E2EEMixin(
 ):
     """End-to-end encryption methods for Matrix client"""
 
-    pass
 
 
 E2EEMixin.upload_keys = E2EEKeyMixin.__dict__["upload_keys"]

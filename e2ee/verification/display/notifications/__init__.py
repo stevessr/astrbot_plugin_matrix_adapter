@@ -138,7 +138,6 @@ class SASVerificationDisplayNotificationsMixin(
 ):
     """Verification notifications split by manual and QR responsibilities."""
 
-    pass
 
 
 SASVerificationDisplayNotificationsMixin._notify_admin_for_verification = (

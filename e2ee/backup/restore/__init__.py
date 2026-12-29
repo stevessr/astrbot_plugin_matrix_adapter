@@ -25,7 +25,6 @@ class KeyBackupBackupRestoreMixin(
 ):
     """分层处理密钥备份初始化、恢复策略和房间会话恢复。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

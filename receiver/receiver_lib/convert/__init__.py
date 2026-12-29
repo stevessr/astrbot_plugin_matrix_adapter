@@ -44,7 +44,6 @@ from .operations import (
 class MatrixReceiverConvertMixin(MatrixReceiverConvertOperationsMixin):
     """MatrixReceiver 消息转换 mixin"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

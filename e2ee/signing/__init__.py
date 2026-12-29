@@ -14,7 +14,6 @@ class CrossSigning(
 ):
     """Combined cross-signing manager."""
 
-    pass
 
 
 __all__ = [

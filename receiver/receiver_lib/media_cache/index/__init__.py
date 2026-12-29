@@ -18,7 +18,6 @@ class MatrixReceiverMediaCacheOperationsMixin(
 ):
     """Aggregate persistent index and cache path operations."""
 
-    pass
 
 
 # Preserve direct methods exposed by the former index mixin.

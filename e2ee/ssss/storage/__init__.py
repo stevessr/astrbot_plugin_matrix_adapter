@@ -29,7 +29,6 @@ class KeyBackupSSSSStorageMixin(
     _SSSS_ALGORITHM = "m.secret_storage.v1.aes-hmac-sha2"
     _SSSS_BOOTSTRAP_KEY_NAME = "AstrBot Secret Storage"
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

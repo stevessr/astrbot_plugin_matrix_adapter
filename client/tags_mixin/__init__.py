@@ -72,7 +72,6 @@ class TagsMixin(
 ):
     """Room tag management methods for Matrix client."""
 
-    pass
 
 
 TagsMixin.get_room_tags = TagsReadMixin.__dict__["get_room_tags"]

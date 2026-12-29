@@ -17,7 +17,6 @@ class MatrixOAuth2Discovery(
 ):
     """Mixin for OAuth2 discovery and registration."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

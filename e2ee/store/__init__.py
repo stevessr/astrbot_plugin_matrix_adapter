@@ -10,7 +10,6 @@ class CryptoStore(
 ):
     """Combined crypto store."""
 
-    pass
 
 
 __all__ = [

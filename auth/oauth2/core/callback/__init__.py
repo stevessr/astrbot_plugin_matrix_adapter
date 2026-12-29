@@ -112,7 +112,7 @@ class _OAuth2CallbackWaitMixin:
         try:
             code = await asyncio.wait_for(self.callback_future, timeout=timeout)
             return code
-        except asyncio.TimeoutError:
+        except TimeoutError:
             _log("error", "OAuth2 callback timeout")
             raise
         finally:

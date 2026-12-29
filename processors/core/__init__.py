@@ -20,7 +20,6 @@ class MatrixEventProcessor(
 ):
     """Process Matrix events through specialized domain mixins."""
 
-    pass
 
 
 __all__ = ["MatrixEventProcessor"]

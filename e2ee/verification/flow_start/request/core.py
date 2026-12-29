@@ -1,11 +1,10 @@
 """Incoming SAS verification request handling."""
 
-import sys
 import time
 
 from astrbot.api import logger
 
-from ...constants import VODOZEMAC_SAS_AVAILABLE, Sas
+from ...constants import Sas, resolve_vodozemac_sas_available
 
 
 class SASVerificationFlowRequestCoreMixin:
@@ -101,9 +100,4 @@ class SASVerificationFlowRequestCoreMixin:
 
 
 def _vodozemac_sas_available() -> bool:
-    package = sys.modules.get(__package__.rsplit(".", 1)[0])
-    if package is not None:
-        return bool(
-            getattr(package, "VODOZEMAC_SAS_AVAILABLE", VODOZEMAC_SAS_AVAILABLE)
-        )
-    return VODOZEMAC_SAS_AVAILABLE
+    return resolve_vodozemac_sas_available(__package__.rsplit(".", 1)[0])

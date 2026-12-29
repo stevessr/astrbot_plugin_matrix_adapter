@@ -14,7 +14,6 @@ class RoomCoreMixin(
 ):
     """Core room-related methods for Matrix client."""
 
-    pass
 
 
 # Keep the composed class's method surface compatible with the former

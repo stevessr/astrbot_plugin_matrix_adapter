@@ -23,7 +23,6 @@ from .apply import PluginConfigInitializationOperationsMixin
 class PluginConfigInitializationMixin(PluginConfigInitializationOperationsMixin):
     """Apply external configuration values to a PluginConfig instance."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

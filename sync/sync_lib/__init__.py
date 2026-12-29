@@ -8,7 +8,6 @@ class MatrixSyncManagerMixin(
 ):
     """Combined sync-manager mixin."""
 
-    pass
 
 
 __all__ = [

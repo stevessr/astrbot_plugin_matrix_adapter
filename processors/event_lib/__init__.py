@@ -14,7 +14,6 @@ class MatrixEventProcessorMixin(
 ):
     """Combined event-processing mixin."""
 
-    pass
 
 
 __all__ = [

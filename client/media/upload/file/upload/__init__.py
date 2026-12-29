@@ -16,7 +16,6 @@ from .transfer import MediaUploadTransferMixin
 class MediaUploadFileOperationMixin(MediaUploadPrimaryMixin, MediaUploadTransferMixin):
     """Upload local files without buffering the complete file in memory."""
 
-    pass
 
 
 for _mixin in (MediaUploadPrimaryMixin, MediaUploadTransferMixin):

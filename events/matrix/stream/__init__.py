@@ -10,7 +10,6 @@ class MatrixPlatformEventStreamMixin(
 ):
     """Compose Matrix live-message and typing stream behavior."""
 
-    pass
 
 
 __all__ = [

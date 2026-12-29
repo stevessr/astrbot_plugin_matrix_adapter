@@ -30,7 +30,6 @@ class KeyBackupBackupCryptoMixin(
 ):
     """分层处理备份编码、会话加密与恢复密钥验证。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

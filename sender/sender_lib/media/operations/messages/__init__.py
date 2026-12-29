@@ -17,7 +17,6 @@ class SenderMediaMessagesMixin(
 ):
     """Delegate messages, media, reactions, receipts, and typing."""
 
-    pass
 
 
 for _mixin in (

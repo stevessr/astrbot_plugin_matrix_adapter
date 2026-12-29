@@ -14,7 +14,6 @@ from .index import MatrixReceiverMediaCacheOperationsMixin
 class MatrixReceiverMediaCacheMixin(MatrixReceiverMediaCacheOperationsMixin):
     """MatrixReceiver 媒体缓存索引与路径 mixin"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

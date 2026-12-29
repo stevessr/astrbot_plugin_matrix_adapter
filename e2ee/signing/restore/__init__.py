@@ -29,7 +29,6 @@ class CrossSigningRestoreMixin(
 ):
     """本地密钥加载/保存/恢复"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

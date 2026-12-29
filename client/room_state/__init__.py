@@ -13,7 +13,6 @@ class RoomStateMixin(
 ):
     """Combined room inspection, configuration, and pinned-event behavior."""
 
-    pass
 
 
 __all__ = [

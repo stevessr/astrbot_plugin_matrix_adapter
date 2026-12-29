@@ -17,7 +17,6 @@ class MessageSendMixin(
 ):
     """Message sending methods for Matrix client."""
 
-    pass
 
 
 # Keep methods visible on the historical combined class for callers that

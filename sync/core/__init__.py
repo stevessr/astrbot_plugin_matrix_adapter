@@ -20,7 +20,6 @@ class MatrixSyncManager(
 ):
     """Compose Matrix sync state, loop, token, and callback behavior."""
 
-    pass
 
 
 __all__ = [

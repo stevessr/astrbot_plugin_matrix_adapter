@@ -138,7 +138,7 @@ class MatrixEventProcessorMessagesEditMixin:
         if target is not None:
             # Reuse the validated target in the adapter callback to avoid a
             # second GET /event request solely for quote context.
-            setattr(event, "_validated_replace_target", target)
+            event._validated_replace_target = target
 
         if not self._record_latest_replacement(event, original_event_id):
             return True

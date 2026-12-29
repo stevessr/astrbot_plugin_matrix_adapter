@@ -16,7 +16,6 @@ class SenderRoomMessagingMixin(
 ):
     """Compose account, relation, profile, location, and delay helpers."""
 
-    pass
 
 
 __all__ = [

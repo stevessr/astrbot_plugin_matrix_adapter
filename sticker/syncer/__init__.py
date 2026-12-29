@@ -17,7 +17,6 @@ class StickerPackSyncer(
     负责同步房间和用户级 sticker 包，并提供不下载的包查询能力。
     """
 
-    pass
 
 
 __all__ = [

@@ -15,7 +15,6 @@ from .upload import MediaUploadFileOperationMixin
 class MediaUploadFileMixin(MediaUploadFileOperationMixin):
     """Upload local files without buffering the complete file in memory."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

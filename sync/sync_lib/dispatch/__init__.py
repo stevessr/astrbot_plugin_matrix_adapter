@@ -15,7 +15,6 @@ class MatrixSyncManagerDispatchMixin(
 ):
     """Event dispatch logic for MatrixSyncManager."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

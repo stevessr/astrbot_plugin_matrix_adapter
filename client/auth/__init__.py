@@ -14,7 +14,6 @@ class AuthMixin(
 ):
     """Combined Matrix authentication, session, and sync behavior."""
 
-    pass
 
 
 __all__ = [

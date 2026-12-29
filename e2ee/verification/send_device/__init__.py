@@ -13,7 +13,6 @@ class SASVerificationSendDeviceMixin(
 ):
     """发送 Matrix 设备验证握手、身份 MAC 和控制消息。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

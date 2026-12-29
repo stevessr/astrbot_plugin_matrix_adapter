@@ -25,7 +25,6 @@ class MatrixEventProcessorMembers(
 ):
     """Mixin for membership updates and profile persistence."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

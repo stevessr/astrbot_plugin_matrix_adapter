@@ -11,5 +11,3 @@ class MediaMixin(
     MediaMiscMixin,
 ):
     """Combined mixin."""
-
-    pass

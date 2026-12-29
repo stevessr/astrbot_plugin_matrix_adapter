@@ -14,7 +14,6 @@ from .upload import MediaUploadBytesOperationMixin
 class MediaUploadBytesMixin(MediaUploadBytesOperationMixin):
     """Upload in-memory media with retry and async-upload support."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

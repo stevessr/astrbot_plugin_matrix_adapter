@@ -14,7 +14,6 @@ class RoomMixin(
 ):
     """Room-related methods for Matrix client"""
 
-    pass
 
 
 __all__ = ["RoomMixin"]

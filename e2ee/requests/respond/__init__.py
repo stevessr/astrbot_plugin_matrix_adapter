@@ -22,7 +22,6 @@ from .operations import E2EEManagerRequestsRespondOperationsMixin
 class E2EEManagerRequestsRespondMixin(E2EEManagerRequestsRespondOperationsMixin):
     """Handles forwarding room keys to verified devices."""
 
-    pass
 
 
 __all__ = [

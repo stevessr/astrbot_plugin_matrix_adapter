@@ -18,7 +18,6 @@ class MediaUploadMixin(
 ):
     """Combined upload implementation consumed by the media client."""
 
-    pass
 
 
 __all__ = ["MediaUploadMixin"]

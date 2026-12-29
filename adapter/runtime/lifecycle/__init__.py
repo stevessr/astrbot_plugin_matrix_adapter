@@ -15,7 +15,6 @@ class MatrixAdapterRuntimeLifecycleMixin(
 ):
     """Start and terminate the Matrix adapter runtime."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former lifecycle mixin.

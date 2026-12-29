@@ -148,7 +148,6 @@ class SASVerificationSendRoomAcceptMixin(
 ):
     """协商房间内 SAS 算法并构造 accept 消息。"""
 
-    pass
 
 
 for _mixin in (

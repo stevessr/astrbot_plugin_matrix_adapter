@@ -22,7 +22,6 @@ class StickerStorageItemsMixin(
 ):
     """Save, materialize, and update individual stickers."""
 
-    pass
 
 
 for _mixin in (

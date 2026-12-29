@@ -42,7 +42,7 @@ async def _probe_audio_duration(audio_path: str, info: dict[str, Any]) -> None:
                 info["duration"] = int(duration_sec * 1000)
     except FileNotFoundError:
         logger.debug("ffprobe 不可用，跳过音频元数据获取")
-    except asyncio.TimeoutError:
+    except TimeoutError:
         logger.debug("ffprobe 超时，跳过音频元数据获取")
     except Exception as e:
         logger.debug(f"获取音频元数据失败：{e}")

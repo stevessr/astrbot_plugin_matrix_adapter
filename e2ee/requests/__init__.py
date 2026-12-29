@@ -9,5 +9,3 @@ class E2EEManagerRequestsMixin(
     E2EEManagerRequestsRespondMixin,
 ):
     """Handles room-key requests, Olm recovery, and m.no_olm."""
-
-    pass

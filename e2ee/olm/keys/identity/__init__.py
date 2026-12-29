@@ -88,7 +88,6 @@ class OlmMachineKeyIdentityMixin(
 ):
     """设备身份密钥与 Matrix device-keys 对象构造能力。"""
 
-    pass
 
 
 OlmMachineKeyIdentityMixin.get_identity_keys = OlmMachineKeyIdentityKeysMixin.__dict__[

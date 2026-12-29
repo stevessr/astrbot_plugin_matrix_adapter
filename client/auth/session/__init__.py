@@ -12,7 +12,6 @@ class AuthSessionMixin(
 ):
     """Manage the currently authenticated Matrix session."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

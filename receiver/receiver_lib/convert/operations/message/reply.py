@@ -50,7 +50,7 @@ class MatrixReceiverMessageReplyMixin:
                             logger.debug(
                                 f"Added quoted media to chain: msgtype={original_msgtype}"
                             )
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 logger.debug(
                     f"Reply event fetch timed out: room={room.room_id} event={reply_event_id}"
                 )

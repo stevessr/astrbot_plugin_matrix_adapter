@@ -52,7 +52,6 @@ class MatrixReceiverConvertOperationsMixin(
 ):
     """MatrixReceiver 消息转换 mixin"""
 
-    pass
 
 
 for _mixin in (

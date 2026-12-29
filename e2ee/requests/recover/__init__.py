@@ -14,7 +14,6 @@ class E2EEManagerRequestsRecoverMixin(
 ):
     """Handles Olm recovery, room-key requests, and withheld events."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

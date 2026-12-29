@@ -17,7 +17,6 @@ class E2EEManagerDecryptValidateMixin(
 ):
     """Decrypt validation helpers split by plaintext and device concerns."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

@@ -54,7 +54,7 @@ class MatrixSyncManagerLoopOrchestratorMixin(
             raise
         except MatrixAPIError as e:
             await self._handle_sync_api_error(e)
-        except (OSError, ConnectionError, asyncio.TimeoutError) as e:
+        except (TimeoutError, OSError, ConnectionError) as e:
             await self._handle_sync_network_error(e)
 
 

@@ -22,7 +22,6 @@ class MessageRoomSendMixin(
 ):
     """Send room messages, custom events, call declines, and edits."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

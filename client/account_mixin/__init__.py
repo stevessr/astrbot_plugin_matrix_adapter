@@ -10,7 +10,6 @@ from .tokens import AccountTokenMixin
 class AccountMixin(AccountOperationsMixin, AccountThreepidMixin, AccountTokenMixin):
     """Account management methods for Matrix client"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

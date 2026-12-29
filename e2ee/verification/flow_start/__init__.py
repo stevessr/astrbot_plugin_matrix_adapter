@@ -13,7 +13,6 @@ class SASVerificationFlowStartMixin(
 ):
     """处理验证请求、SAS 握手和 QR reciprocate 事件。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

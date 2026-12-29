@@ -11,7 +11,6 @@ from .operations import SenderMediaOperationsMixin
 class SenderMediaMixin(SenderMediaOperationsMixin):
     """Media, message, poll, and moderation operations for the sender."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

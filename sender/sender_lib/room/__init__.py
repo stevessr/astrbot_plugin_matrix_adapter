@@ -8,7 +8,6 @@ from .operations import SenderRoomOperationsMixin
 class SenderRoomMixin(SenderRoomOperationsMixin):
     """Room management and moderation operations for the sender."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

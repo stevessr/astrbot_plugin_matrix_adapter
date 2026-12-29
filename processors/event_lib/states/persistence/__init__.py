@@ -15,7 +15,6 @@ class MatrixEventProcessorPersistenceMixin(
 ):
     """Persist room state and apply state events to room objects."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

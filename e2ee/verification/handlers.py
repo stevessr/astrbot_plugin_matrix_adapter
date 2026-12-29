@@ -6,5 +6,3 @@ class SASVerificationFlowHandlersMixin(
     SASVerificationFlowStartMixin, SASVerificationFlowKeyMixin
 ):
     """Combined verification flow handlers mixin"""
-
-    pass

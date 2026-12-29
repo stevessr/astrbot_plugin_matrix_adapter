@@ -211,7 +211,6 @@ class MatrixRoomMemberRecordsUpsertMixin(
 class MatrixRoomMemberRecordsCoreMixin(MatrixRoomMemberRecordsUpsertMixin):
     """Persist room member records through a guarded upsert flow."""
 
-    pass
 
 
 for _mixin in (

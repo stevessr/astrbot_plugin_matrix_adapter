@@ -183,7 +183,6 @@ class MediaCacheIndexStore(
 ):
     """SQLite-backed media cache index."""
 
-    pass
 
 
 MediaCacheIndexStore.__init__ = MediaCacheIndexDatabaseMixin.__dict__["__init__"]

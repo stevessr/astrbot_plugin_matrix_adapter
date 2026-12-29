@@ -12,7 +12,6 @@ class MatrixAdapterRuntimeMixin(
 ):
     """Compose adapter status, media-cache, and lifecycle behavior."""
 
-    pass
 
 
 __all__ = [

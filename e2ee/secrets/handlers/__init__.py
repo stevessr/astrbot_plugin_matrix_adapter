@@ -14,7 +14,6 @@ class E2EEManagerSecretsHandlersMixin(
 ):
     """处理设备间秘密共享请求/响应流程的 Mixin。"""
 
-    pass
 
 
 # Keep the former monolithic mixin's methods in the combined class namespace.

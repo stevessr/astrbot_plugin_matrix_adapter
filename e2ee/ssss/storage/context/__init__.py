@@ -138,7 +138,6 @@ class KeyBackupSSSSStorageContextMixin(
 ):
     """验证 Secret Storage key 并构建可用的加密上下文。"""
 
-    pass
 
 
 KeyBackupSSSSStorageContextMixin._secret_storage_key_matches = (

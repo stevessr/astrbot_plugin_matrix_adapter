@@ -10,7 +10,6 @@ class MatrixReceiverMixin(
 ):
     """Combined receiver mixin."""
 
-    pass
 
 
 __all__ = [

@@ -10,7 +10,6 @@ class CrossSigningMasterSignMixin(
 ):
     """为当前账号 master key 上传当前设备签名。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

@@ -197,7 +197,6 @@ class PluginConfigDefaultsMixin(
 ):
     """插件配置默认值 mixin：提供默认配置常量辅助函数与全部配置属性的 getter"""
 
-    pass
 
 
 for _mixin in (

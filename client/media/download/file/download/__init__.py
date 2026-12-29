@@ -20,7 +20,6 @@ class MediaDownloadFileOperationMixin(
 ):
     """Download full-size media with retry and thumbnail fallback support."""
 
-    pass
 
 
 for _mixin in (MediaDownloadPrimaryMixin, MediaDownloadThumbnailFallbackMixin):

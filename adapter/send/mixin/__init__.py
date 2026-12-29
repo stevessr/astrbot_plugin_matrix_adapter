@@ -10,7 +10,6 @@ from .typing import MatrixAdapterSendTypingMixin
 class MatrixAdapterSendMixin(MatrixAdapterSendCoreMixin):
     """Session-oriented send operations."""
 
-    pass
 
 
 # Preserve direct method attributes expected by parent mixins.

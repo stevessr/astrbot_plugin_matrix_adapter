@@ -54,7 +54,6 @@ class E2EEManager(
     - 交叉签名
     """
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

@@ -20,7 +20,6 @@ class E2EEManagerSessionEncryptMixin(
 ):
     """Combined outbound-session encryption mixin."""
 
-    pass
 
 
 E2EEManagerSessionEncryptMixin._discard_outbound_session = (

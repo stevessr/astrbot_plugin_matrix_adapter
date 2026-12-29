@@ -23,7 +23,6 @@ class CryptoStoreSessionsMixin(
 ):
     """Session access split by account, Olm, Megolm, and device domains."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

@@ -67,7 +67,6 @@ class MediaUploadRetryMixin(
 ):
     """Calculate retry delays and classify retryable responses."""
 
-    pass
 
 
 MediaUploadRetryMixin._coerce_retry_after_seconds = MediaUploadRetryDelayMixin.__dict__[

@@ -13,7 +13,6 @@ class SASVerificationFlowKeyMixin(
 ):
     """处理 SAS key、MAC、done 和 cancel 事件。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

@@ -20,7 +20,6 @@ class E2EEManagerKeysMixin(
 ):
     """上传设备密钥并维护一次性密钥。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

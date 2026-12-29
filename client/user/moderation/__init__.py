@@ -19,7 +19,6 @@ class UserModerationMixin(
 ):
     """Invitation, moderation, power-level, account, and member helpers."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

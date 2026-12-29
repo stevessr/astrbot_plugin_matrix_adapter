@@ -9,5 +9,3 @@ class E2EEManagerSessionsMixin(
     E2EEManagerKeyBundleMixin,
 ):
     """Combined mixin."""
-
-    pass

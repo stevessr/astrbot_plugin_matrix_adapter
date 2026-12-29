@@ -27,7 +27,6 @@ class KeyBackupBackupUploadMixin(
 ):
     """生成备份并上传房间会话密钥。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

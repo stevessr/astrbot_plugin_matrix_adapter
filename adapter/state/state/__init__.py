@@ -143,7 +143,6 @@ class MatrixRuntimeState(
 ):
     """Tracks runtime health for one Matrix adapter instance."""
 
-    pass
 
 
 for _mixin in (

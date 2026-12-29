@@ -3,30 +3,15 @@
 
 from astrbot.api.message_components import Plain
 
+from ....utils.utils.helpers import _extract_text_repr as _base_extract_text_repr
+
 
 def _get_poll_content(content: dict) -> dict:
     return content.get("m.poll", {}) or content.get("org.matrix.msc3381.poll.start", {})
 
 
 def _extract_text_repr(value) -> str:
-    if isinstance(value, str):
-        return value
-
-    if isinstance(value, dict):
-        body = value.get("body")
-        return str(body) if body else ""
-
-    if isinstance(value, list):
-        for item in value:
-            if isinstance(item, dict):
-                body = item.get("body")
-                mimetype = item.get("mimetype")
-                if body and mimetype in (None, "", "text/plain"):
-                    return str(body)
-            elif item:
-                return str(item)
-
-    return ""
+    return _base_extract_text_repr(value, plain_mimetype_only=True)
 
 
 def _extract_poll_answers(answers: list) -> list[str]:

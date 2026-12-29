@@ -9,5 +9,3 @@ class ProfileMixin(
     ProfileExtendedMixin,
 ):
     """Combined mixin."""
-
-    pass

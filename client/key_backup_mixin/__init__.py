@@ -16,7 +16,6 @@ class KeyBackupMixin(
 ):
     """Room key backup methods for Matrix client"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

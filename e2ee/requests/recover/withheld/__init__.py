@@ -148,7 +148,6 @@ class E2EEManagerRequestsWithheldMixin(
 ):
     """发送和处理 Matrix room-key withheld 事件。"""
 
-    pass
 
 
 for _mixin in (

@@ -48,7 +48,6 @@ class MatrixEventProcessorStatesMixin(
 ):
     """Mixin for room state event processing."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

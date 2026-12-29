@@ -23,7 +23,6 @@ class OlmMachineMessageMixin(
 ):
     """Olm 消息封装、加密与解密能力。"""
 
-    pass
 
 
 OlmMachineMessageMixin.encrypt_olm = OlmMachineMessageEncryptionMixin.__dict__[

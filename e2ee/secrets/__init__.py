@@ -7,5 +7,3 @@ class E2EEManagerSecretsMixin(
     E2EEManagerSecretsCryptoMixin,
 ):
     """Combined mixin."""
-
-    pass

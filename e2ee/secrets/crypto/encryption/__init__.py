@@ -150,7 +150,6 @@ class E2EEManagerSecretsEncryptionMixin(
 ):
     """to-device Olm 加密相关能力。"""
 
-    pass
 
 
 for _mixin in (

@@ -18,7 +18,6 @@ class SASVerificationManualNotifyMixin(
 ):
     """Manual verification notification helpers split by responsibility."""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former mixin.

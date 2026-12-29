@@ -15,7 +15,6 @@ from .transport import MatrixHTTPTransportMixin
 class MatrixHTTPRequestMixin(MatrixHTTPHeadersMixin, MatrixHTTPTransportMixin):
     """Issue Matrix API requests and normalize failures."""
 
-    pass
 
 
 for _mixin in (MatrixHTTPHeadersMixin, MatrixHTTPTransportMixin):

@@ -28,7 +28,6 @@ class SASVerificationQRMixin(
 ):
     """二维码载荷解析、会话匹配和 reciprocate 发送。"""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former mixin.

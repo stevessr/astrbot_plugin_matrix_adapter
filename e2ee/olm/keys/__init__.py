@@ -23,7 +23,6 @@ class OlmMachineKeysMixin(
 ):
     """Olm 设备密钥生成、发布与验证 Mixin。"""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former

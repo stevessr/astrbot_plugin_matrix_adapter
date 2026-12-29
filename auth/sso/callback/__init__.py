@@ -113,7 +113,6 @@ class SSOCallbackLifecycleMixin:
 class SSOCallbackServer(SSOCallbackLifecycleMixin, SSOCallbackHandlingMixin):
     """Unified webhook callback controller for Matrix SSO callbacks."""
 
-    pass
 
 
 SSOCallbackServer.__init__ = SSOCallbackLifecycleMixin.__dict__["__init__"]

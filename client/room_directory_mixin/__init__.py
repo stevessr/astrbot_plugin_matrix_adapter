@@ -13,7 +13,6 @@ class RoomDirectoryMixin(
 ):
     """Room directory and aliases methods for Matrix client"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

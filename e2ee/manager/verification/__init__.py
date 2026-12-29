@@ -14,7 +14,6 @@ class E2EEManagerVerificationMixin(
 ):
     """管理设备验证、cross-signing 信任和验证后秘密恢复。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

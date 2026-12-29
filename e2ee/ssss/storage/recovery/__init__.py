@@ -22,7 +22,6 @@ class KeyBackupSSSSStorageRecoveryMixin(
 ):
     """从 dehydrated device account data 恢复房间备份密钥。"""
 
-    pass
 
 
 KeyBackupSSSSStorageRecoveryMixin._get_valid_local_recovery_key_bytes = (

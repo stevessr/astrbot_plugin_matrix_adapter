@@ -9,7 +9,6 @@ from .verify import SASVerificationFlowMACVerifyMixin
 class SASVerificationFlowMACCoreMixin(SASVerificationFlowMACHandleMixin):
     """校验对端 MAC 并在失败时发送取消。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former flat mixin:

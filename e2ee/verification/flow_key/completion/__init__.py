@@ -12,7 +12,6 @@ class SASVerificationFlowCompletionMixin(
 ):
     """处理 done 后的设备持久化、信任发布和取消状态。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

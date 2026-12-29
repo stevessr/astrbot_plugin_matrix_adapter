@@ -14,7 +14,6 @@ class UserMixin(
 ):
     """Combined user directory, moderation, ignore, and room behavior."""
 
-    pass
 
 
 __all__ = [

@@ -139,7 +139,6 @@ class OlmMachineKeyVerificationMixin(
 ):
     """Matrix 设备密钥与一次性密钥签名校验能力。"""
 
-    pass
 
 
 OlmMachineKeyVerificationMixin.verify_json_signature = classmethod(

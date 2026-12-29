@@ -164,7 +164,6 @@ class CrossSigningCoreFlowMixin(
 ):
     """Drive the cross-signing initialization state machine."""
 
-    pass
 
 
 for _mixin in (

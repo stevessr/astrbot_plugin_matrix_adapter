@@ -15,7 +15,6 @@ class AuthLoginMixin(
 ):
     """Perform Matrix login, registration, and login-token flows."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

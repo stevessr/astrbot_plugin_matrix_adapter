@@ -77,7 +77,6 @@ class ThirdPartyMixin(
 ):
     """Third-party protocol lookup methods for Matrix client."""
 
-    pass
 
 
 ThirdPartyMixin.get_thirdparty_protocols = ThirdPartyProtocolMixin.__dict__[

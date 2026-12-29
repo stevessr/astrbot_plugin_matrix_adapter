@@ -16,7 +16,6 @@ class ProfileExtendedMixin(
 ):
     """Extended profile and presence methods for Matrix client."""
 
-    pass
 
 
 # Preserve the historical direct method surface for introspection and callers

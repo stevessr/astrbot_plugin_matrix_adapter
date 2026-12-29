@@ -141,7 +141,6 @@ class OlmMachineOneTimeKeysMixin(
 ):
     """一次性密钥、fallback key 生成与发布状态管理能力。"""
 
-    pass
 
 
 OlmMachineOneTimeKeysMixin.generate_one_time_keys = (

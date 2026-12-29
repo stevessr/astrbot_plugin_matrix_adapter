@@ -22,7 +22,6 @@ class RoomStateConfigurationMixin(
 ):
     """Third-party invitations and common room state settings."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

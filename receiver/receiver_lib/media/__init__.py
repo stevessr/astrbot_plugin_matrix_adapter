@@ -14,7 +14,6 @@ class MatrixReceiverMediaMixin(
 ):
     """Combined media policy, download, quoted-media, and lifecycle behavior."""
 
-    pass
 
 
 __all__ = [

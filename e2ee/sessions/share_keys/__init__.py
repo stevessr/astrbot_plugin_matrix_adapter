@@ -12,7 +12,6 @@ class E2EEManagerSessionShareKeysMixin(
 ):
     """分层实现房间密钥缓存、锁和设备分发。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

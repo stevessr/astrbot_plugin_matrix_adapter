@@ -34,7 +34,6 @@ class SASVerificationFlowUtilsMixin(
 ):
     """Verification helpers split by masking, identity, session, QR, and SAS concerns."""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former mixin.

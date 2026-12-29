@@ -1,19 +1,13 @@
 """In-room verification request and trust-on-first-use handling."""
 
-import sys
 
 from astrbot.api import logger
 
-from ...constants import VODOZEMAC_SAS_AVAILABLE, Sas
+from ...constants import Sas, resolve_vodozemac_sas_available
 
 
 def _vodozemac_sas_available() -> bool:
-    package = sys.modules.get(__package__.rsplit(".", 1)[0])
-    if package is not None:
-        return bool(
-            getattr(package, "VODOZEMAC_SAS_AVAILABLE", VODOZEMAC_SAS_AVAILABLE)
-        )
-    return VODOZEMAC_SAS_AVAILABLE
+    return resolve_vodozemac_sas_available(__package__.rsplit(".", 1)[0])
 
 
 class SASVerificationRoomRequestCoreMixin:

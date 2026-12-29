@@ -24,7 +24,6 @@ class OlmMachineMegolmInboundMixin(
 ):
     """Megolm inbound helpers split by conversion, import, and session flow."""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former mixin.

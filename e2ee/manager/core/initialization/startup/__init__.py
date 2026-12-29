@@ -12,7 +12,6 @@ class E2EEManagerCoreInitializationStartupMixin(
 ):
     """初始化 E2EE 组件。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

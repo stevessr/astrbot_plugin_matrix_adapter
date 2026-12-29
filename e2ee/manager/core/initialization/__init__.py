@@ -36,7 +36,6 @@ class E2EEManagerCoreInitializationMixin(
 ):
     """初始化 E2EE 组件并完成本机信任配置。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

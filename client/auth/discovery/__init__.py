@@ -12,7 +12,6 @@ class AuthDiscoveryMixin(
 ):
     """Discover supported client, login, and registration capabilities."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin. Keep this

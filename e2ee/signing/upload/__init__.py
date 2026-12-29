@@ -22,7 +22,6 @@ class CrossSigningUploadMixin(
 ):
     """生成与上传密钥"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

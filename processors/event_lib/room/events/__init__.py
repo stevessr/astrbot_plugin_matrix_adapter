@@ -20,7 +20,6 @@ class MatrixEventProcessorRoomEventsMixin(
 ):
     """Handle individual Matrix room events."""
 
-    pass
 
 
 # Preserve direct method attributes expected by parent mixins.

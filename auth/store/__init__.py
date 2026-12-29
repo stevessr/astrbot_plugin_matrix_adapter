@@ -14,7 +14,6 @@ class MatrixAuthStore(
 ):
     """Compose authentication token storage operations."""
 
-    pass
 
 
 __all__ = [

@@ -23,7 +23,6 @@ class SASVerificationDisplayMixin(
 ):
     """Verification display helpers split by output responsibility."""
 
-    pass
 
 
 # Preserve direct method and descriptor attributes exposed by the former mixin.

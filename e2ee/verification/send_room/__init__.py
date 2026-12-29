@@ -13,7 +13,6 @@ class SASVerificationSendRoomMixin(
 ):
     """发送房间内验证事件、握手和完成消息。"""
 
-    pass
 
 
 for _method_name in (

@@ -26,7 +26,7 @@ class MatrixSyncManagerCallbackGuardMixin:
                 await asyncio.wait_for(callback(*args), timeout=timeout)
             else:
                 await callback(*args)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning(f"Sync callback timed out: {callback_name} ({timeout:.1f}s)")
         except Exception as e:
             logger.error(f"Sync callback failed: {callback_name} ({e})")

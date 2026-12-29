@@ -10,7 +10,6 @@ class CrossSigningDeviceSignMixin(
 ):
     """为设备上传 self-signing 签名。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

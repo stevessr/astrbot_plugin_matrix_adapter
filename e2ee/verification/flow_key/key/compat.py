@@ -1,17 +1,10 @@
 """Resolve the vodozemac availability flag from the public flow-key package."""
 
-import sys
-
-from ...constants import VODOZEMAC_SAS_AVAILABLE
+from ...constants import resolve_vodozemac_sas_available
 
 
 def _vodozemac_sas_available() -> bool:
-    package = sys.modules.get(__package__.rsplit(".", 1)[0])
-    if package is not None:
-        return bool(
-            getattr(package, "VODOZEMAC_SAS_AVAILABLE", VODOZEMAC_SAS_AVAILABLE)
-        )
-    return VODOZEMAC_SAS_AVAILABLE
+    return resolve_vodozemac_sas_available(__package__.rsplit(".", 1)[0])
 
 
 __all__ = ["_vodozemac_sas_available"]

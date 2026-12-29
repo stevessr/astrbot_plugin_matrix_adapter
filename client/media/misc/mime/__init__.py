@@ -18,7 +18,6 @@ class MediaMimeMixin(
 ):
     """Validate media uploads using extension, signature, and MIME policy."""
 
-    pass
 
 
 # Preserve direct class attributes and method descriptors exposed by the former mixin.

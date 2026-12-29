@@ -11,7 +11,6 @@ from .initialization import MatrixConfigCoreOperationsMixin
 class MatrixConfigCoreMixin(MatrixConfigCoreOperationsMixin):
     """Initialize the main Matrix configuration state."""
 
-    pass
 
 
 # Preserve direct attributes exposed by the former mixin.

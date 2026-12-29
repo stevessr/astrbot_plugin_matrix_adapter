@@ -23,7 +23,6 @@ class MessageOverrideMixin(
     之前，``super()`` 才能沿 MRO 落到真正发起 HTTP 的实现上。
     """
 
-    pass
 
 
 # Preserve direct attributes exposed by the former mixin.

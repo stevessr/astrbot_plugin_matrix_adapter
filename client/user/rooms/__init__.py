@@ -12,7 +12,6 @@ from .mutual import UserMutualRoomsMixin
 class UserRoomMixin(UserMutualRoomsMixin, UserRoomCreationMixin):
     """Shared-room lookup and room-creation helpers."""
 
-    pass
 
 
 # Preserve direct methods exposed by the former rooms mixin.

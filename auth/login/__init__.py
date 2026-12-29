@@ -20,7 +20,6 @@ class MatrixAuthLogin(
 ):
     """Compose the supported Matrix authentication login flows."""
 
-    pass
 
 
 __all__ = [

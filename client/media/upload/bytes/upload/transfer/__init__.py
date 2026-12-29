@@ -10,7 +10,6 @@ class MediaUploadBytesTransferMixin(
 ):
     """Perform the HTTP media upload, with endpoint fallback and retries."""
 
-    pass
 
 
 # Preserve direct method attributes expected by parent mixins.

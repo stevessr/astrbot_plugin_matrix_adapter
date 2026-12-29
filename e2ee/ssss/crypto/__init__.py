@@ -23,7 +23,6 @@ class KeyBackupSSSSMixinCrypto(
 ):
     """Secret Storage 秘密读写、恢复与加解密 Mixin。"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

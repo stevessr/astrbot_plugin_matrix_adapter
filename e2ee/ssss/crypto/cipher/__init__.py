@@ -142,7 +142,6 @@ class KeyBackupSSSSCipherMixin(
 ):
     """Matrix Secret Storage AES-CTR 与 HMAC-SHA-256 加解密。"""
 
-    pass
 
 
 KeyBackupSSSSCipherMixin._encrypt_ssss_data = (

@@ -16,7 +16,6 @@ class SenderRoomOperationsMixin(
 ):
     """Aggregates room lifecycle, query, moderation, and metadata operations."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.

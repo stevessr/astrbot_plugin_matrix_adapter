@@ -8,7 +8,6 @@ from .result import MediaUploadTransferResultMixin
 class MediaUploadTransferMixin(MediaUploadTransferCoreMixin):
     """Upload a prepared file to Matrix endpoints."""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former flat mixin:

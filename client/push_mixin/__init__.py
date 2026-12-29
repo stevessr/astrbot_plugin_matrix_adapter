@@ -13,7 +13,6 @@ class PushMixin(
 ):
     """Push rules and notifications methods for Matrix client"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former mixin.

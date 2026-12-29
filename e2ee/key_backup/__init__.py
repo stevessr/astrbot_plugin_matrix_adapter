@@ -175,7 +175,6 @@ class KeyBackup(KeyBackupSSSSMixin, KeyBackupBackupMixin):
     - 从备份恢复密钥
     """
 
-    pass
 
 
 KeyBackup.__init__ = KeyBackupInitializationMixin.__dict__["__init__"]

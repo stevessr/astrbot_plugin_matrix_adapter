@@ -89,7 +89,6 @@ class MediaUploadCacheMixin(
 ):
     """Deduplicate and cache recent media upload results."""
 
-    pass
 
 
 MediaUploadCacheMixin._ensure_media_upload_cache = MediaUploadCacheStateMixin.__dict__[

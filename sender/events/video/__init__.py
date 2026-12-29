@@ -81,7 +81,7 @@ async def _probe_video_metadata(video_path: str, info: dict[str, Any]) -> None:
                     break
     except FileNotFoundError:
         logger.debug("ffprobe 不可用，跳过视频元数据获取")
-    except asyncio.TimeoutError:
+    except TimeoutError:
         logger.debug("ffprobe 超时，跳过视频元数据获取")
     except Exception as e:
         logger.debug(f"获取视频元数据失败：{e}")

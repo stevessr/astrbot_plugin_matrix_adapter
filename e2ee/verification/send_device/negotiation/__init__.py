@@ -157,7 +157,6 @@ class SASVerificationSendDeviceNegotiationMixin(
 ):
     """协商验证算法并选择需要加入 MAC 的本地身份密钥。"""
 
-    pass
 
 
 for _mixin in (

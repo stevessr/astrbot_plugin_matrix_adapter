@@ -7,5 +7,3 @@ class KeyBackupSSSSMixin(
     KeyBackupSSSSMixinCrypto,
 ):
     """Combined mixin."""
-
-    pass

@@ -22,7 +22,6 @@ class CrossSigningCryptoMixin(
 ):
     """纯密码学/编码辅助：base64、canonical JSON、ed25519 签名与密钥推导"""
 
-    pass
 
 
 # Preserve direct method attributes exposed by the former monolithic module.

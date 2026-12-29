@@ -56,7 +56,6 @@ class MatrixHTTPClient(
         await client.close()
     """
 
-    pass
 
 
 __all__ = ["MatrixHTTPClient"]

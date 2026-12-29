@@ -110,7 +110,7 @@ class MatrixReceiverQuotedCoreMixin:
                     self._download_media_file(mxc_url, filename, mimetype),
                     timeout=self._QUOTED_MEDIA_DOWNLOAD_TIMEOUT_SECONDS,
                 )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             if self.mxc_converter and not isinstance(file_info, dict):
                 http_url = self.mxc_converter(mxc_url)
                 rendered = append_http_component(chain, msgtype, filename, http_url)
