@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 - 2026-12-29
+
+- **数据与临时目录规范化**：持久化存储与媒体缓存异常回退统一收口到 `StarTools.get_data_dir("astrbot_plugin_matrix_adapter")`（统一回退 `./data/plugin_data/astrbot_plugin_matrix_adapter`），移除旧路径 `matrix_sticker` 与残留的 `get_astrbot_data_path()` 调用；贴纸 Base64 解码与音乐下载临时缓存切换到 AstrBot 官方 `get_astrbot_temp_path()`（`sender/events/music` 新增 `get_temp_path_fn` 避免重复拼接 `temp/temp`，保留旧 `get_data_path_fn` 兼容参数）。
+
 ## 0.5.1 - 2026-12-29
 
 - **插件市场规范化（2026-11-25 规范）**：`metadata.yaml` 修正必填字段名 `description` → `desc`、为 `version` 加引号，并补齐 `short_desc`、`category: platform_adapter`、`tags`、`support_platforms: [matrix]`、`social_link` 与 `links`（`homepage` / `issues` / `documentation`）。
