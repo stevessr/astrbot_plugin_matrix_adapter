@@ -19,7 +19,10 @@ def _aes_encrypt(key: bytes, plaintext: bytes) -> tuple[bytes, bytes]:
     else:
         # 简化实现 (不安全，仅用于测试)
         ciphertext = bytes(
-            a ^ b for a, b in zip(plaintext, key * (len(plaintext) // len(key) + 1))
+            a ^ b
+            for a, b in zip(
+                plaintext, key * (len(plaintext) // len(key) + 1), strict=False
+            )
         )
     return nonce, ciphertext
 
@@ -33,7 +36,10 @@ def _aes_decrypt(key: bytes, nonce: bytes, ciphertext: bytes) -> bytes:
     else:
         # 简化实现 (不安全，仅用于测试)
         return bytes(
-            a ^ b for a, b in zip(ciphertext, key * (len(ciphertext) // len(key) + 1))
+            a ^ b
+            for a, b in zip(
+                ciphertext, key * (len(ciphertext) // len(key) + 1), strict=False
+            )
         )
 
 

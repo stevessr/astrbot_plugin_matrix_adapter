@@ -6,7 +6,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV101VerificationRequestWindowTests(unittest.IsolatedAsyncioTestCase):
     def test_timestamp_window_accepts_exact_boundaries(self):
-        request_mod = load_module("e2ee.verification.flow_start.request.core")
+        request_mod = load_module("e2ee.verification.flow_start.request")
         cls = request_mod.SASVerificationFlowRequestCoreMixin
 
         with mock.patch.object(request_mod.time, "time", return_value=1000.0):
@@ -30,7 +30,7 @@ class MatrixV101VerificationRequestWindowTests(unittest.IsolatedAsyncioTestCase)
             self.assertFalse(cls._is_fresh_to_device_verification_request(True))
 
     async def test_stale_request_does_not_create_verification_session(self):
-        request_mod = load_module("e2ee.verification.flow_start.request.core")
+        request_mod = load_module("e2ee.verification.flow_start.request")
         handler = request_mod.SASVerificationFlowRequestCoreMixin()
         handler._sessions = {}
         handler._mask_identifier = lambda value: value

@@ -74,7 +74,7 @@ async def _startup_sync_identity(self) -> None:
 
         # OAuth login can be the first time the user is known.
         if getattr(self, "storage_dir", "") is None:
-            from ....composition.builder.core import build_user_services
+            from ....composition.builder import build_user_services
 
             services = build_user_services(self._matrix_config, self.client)
             for name, service in services.items():

@@ -89,7 +89,7 @@ class MatrixV112AccountLockingTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV112LoginTokenTests(unittest.IsolatedAsyncioTestCase):
     async def test_get_login_token_capability_requires_explicit_enabled(self):
-        mod = load_module("client.auth.discovery.capabilities")
+        mod = load_module("client.auth.discovery")
 
         class Client(mod.AuthDiscoveryCapabilitiesMixin):
             def __init__(self, capability):

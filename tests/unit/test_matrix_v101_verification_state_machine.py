@@ -6,7 +6,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV101TransactionReplayTests(unittest.IsolatedAsyncioTestCase):
     async def test_duplicate_request_does_not_replace_existing_session(self):
-        request_mod = load_module("e2ee.verification.flow_start.request.core")
+        request_mod = load_module("e2ee.verification.flow_start.request")
         handler = request_mod.SASVerificationFlowRequestCoreMixin()
         original = {
             "sender": "@alice:example.org",
@@ -138,7 +138,7 @@ class MatrixV101ToDeviceDispatchGuardTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV101HandlerDefenseTests(unittest.IsolatedAsyncioTestCase):
     def _make_start_handler(self):
-        start_mod = load_module("e2ee.verification.flow_start.handshake.start")
+        start_mod = load_module("e2ee.verification.flow_start.handshake")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -254,7 +254,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
         return handler
 
     async def test_ready_out_of_order_cancels_transaction(self):
-        ready_mod = load_module("e2ee.verification.flow_start.handshake.ready")
+        ready_mod = load_module("e2ee.verification.flow_start.handshake")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -289,7 +289,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
         handler._send_start.assert_not_awaited()
 
     async def test_accept_rejects_algorithm_not_offered_by_start(self):
-        accept_mod = load_module("e2ee.verification.flow_start.handshake.accept")
+        accept_mod = load_module("e2ee.verification.flow_start.handshake")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -338,7 +338,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
         handler._send_key.assert_not_awaited()
 
     async def test_key_before_accept_is_unexpected(self):
-        key_mod = load_module("e2ee.verification.flow_key.key.core.core")
+        key_mod = load_module("e2ee.verification.flow_key.key.core")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -372,7 +372,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_mac_before_key_exchange_is_unexpected(self):
-        mac_mod = load_module("e2ee.verification.flow_key.mac.core.core.core")
+        mac_mod = load_module("e2ee.verification.flow_key.mac.core.core")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -408,7 +408,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_in_room_ready_continues_with_in_room_start(self):
-        ready_mod = load_module("e2ee.verification.flow_start.handshake.ready")
+        ready_mod = load_module("e2ee.verification.flow_start.handshake")
         guard_mod = load_module("e2ee.verification.utils.session")
 
         class Harness(
@@ -483,7 +483,7 @@ class MatrixV101PredecessorOrderingTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV101InRoomSessionCreationTests(unittest.TestCase):
     def test_orphan_room_event_does_not_create_session(self):
-        session_mod = load_module("e2ee.verification.event.room_dispatch.core.session")
+        session_mod = load_module("e2ee.verification.event.room_dispatch.core")
         handler = session_mod.SASVerificationRoomEventDispatchSessionMixin()
         handler._sessions = {}
         handler._mask_txn_id = lambda value: str(value)
@@ -499,7 +499,7 @@ class MatrixV101InRoomSessionCreationTests(unittest.TestCase):
         self.assertEqual(handler._sessions, {})
 
     def test_room_request_creates_only_context_placeholder(self):
-        session_mod = load_module("e2ee.verification.event.room_dispatch.core.session")
+        session_mod = load_module("e2ee.verification.event.room_dispatch.core")
         handler = session_mod.SASVerificationRoomEventDispatchSessionMixin()
         handler._sessions = {}
         handler._mask_txn_id = lambda value: str(value)

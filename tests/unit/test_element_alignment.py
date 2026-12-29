@@ -204,7 +204,7 @@ class EncryptionStatePersistenceAndSyncCacheTests(unittest.IsolatedAsyncioTestCa
         with tempfile.TemporaryDirectory() as tmp:
             _init_temp_config(tmp)
             store_cls = load_module("storage.stores.rooms").MatrixRoomMemberStore
-            state_cls = load_module("client.room_core_mixin.state").RoomCoreStateMixin
+            state_cls = load_module("client.room_core_mixin").RoomCoreStateMixin
 
             store1 = store_cls(Path(tmp))
             client1 = state_cls()
@@ -221,9 +221,9 @@ class EncryptionStatePersistenceAndSyncCacheTests(unittest.IsolatedAsyncioTestCa
 
     async def test_live_edits_reuse_sync_verified_unencrypted_state_until_invalidated(self):
         errors = load_module("client.base.errors")
-        state_cls = load_module("client.room_core_mixin.state").RoomCoreStateMixin
+        state_cls = load_module("client.room_core_mixin").RoomCoreStateMixin
         payload_cls = load_module(
-            "events.matrix.stream.messages.sending.payload.core"
+            "events.matrix.stream.messages.sending.payload"
         ).MatrixPlatformEventMessagesPayloadOrchestratorMixin
 
         class FakeClient(state_cls):
@@ -517,7 +517,7 @@ class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
 
     async def test_require_room_encryption_reuses_sync_cache_and_limited_sync_invalidates(self):
         errors = load_module("client.base.errors")
-        state_cls = load_module("client.room_core_mixin.state").RoomCoreStateMixin
+        state_cls = load_module("client.room_core_mixin").RoomCoreStateMixin
         common = load_module("sender.events.common")
 
         class FakeClient(state_cls):
@@ -578,7 +578,7 @@ class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("org.matrix.msc1767.audio", plain_audio)
 
     async def test_encrypted_audio_failure_and_sticker_thumbnail_file(self):
-        audio_handler = load_module("receiver.events.audio.handler")
+        audio_handler = load_module("receiver.events.audio")
         sticker_handler = load_module("receiver.events.sticker")
 
         chain = types.SimpleNamespace(chain=[])
@@ -636,7 +636,7 @@ class MegolmSyncPersistAndBatch1Tests(unittest.IsolatedAsyncioTestCase):
             ("receiver.events.image", "handle_image", "pic.png", "加密图片下载或解密失败"),
             ("receiver.events.video", "handle_video", "clip.mp4", "加密视频下载或解密失败"),
             ("receiver.events.file", "handle_file", "doc.pdf", "加密文件下载或解密失败"),
-            ("receiver.events.audio.handler", "handle_audio", "voice.ogg", "加密语音下载或解密失败"),
+            ("receiver.events.audio", "handle_audio", "voice.ogg", "加密语音下载或解密失败"),
             ("receiver.events.sticker", "handle_sticker", "cat.png", "加密贴纸下载或解密失败"),
         )
         for mod_name, fn_name, body, expected_msg in cases:

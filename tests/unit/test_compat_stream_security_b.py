@@ -153,7 +153,7 @@ class MatrixStreamSecurityPartBTests(MatrixThreadCompatBase):
 
     async def test_stream_security_sync_marks_encrypted_rooms(self):
         dispatch = load_module("processors.event_lib.room.dispatch.core")
-        update = load_module("processors.event_lib.room.events.state")
+        update = load_module("processors.event_lib.room.events")
         content = {"algorithm": "m.megolm.v1.aes-sha2"}
 
         class Processor(

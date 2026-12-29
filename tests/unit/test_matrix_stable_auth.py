@@ -6,7 +6,7 @@ from test_matrix_new_spec_compat import load_module
 
 class StableOAuthAwareCapabilityTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.auth.discovery.capabilities")
+        self.mod = load_module("client.auth.discovery")
 
     async def test_preferred_sso_flow_is_detected(self):
         class Client(self.mod.AuthDiscoveryCapabilitiesMixin):

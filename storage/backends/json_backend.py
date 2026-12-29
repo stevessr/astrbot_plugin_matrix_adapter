@@ -4,6 +4,7 @@ JSON storage backend.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import time
@@ -54,10 +55,8 @@ class JsonBackend:
                 os.fsync(f.fileno())
             temp_path.replace(path)
         finally:
-            try:
+            with contextlib.suppress(OSError):
                 temp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
 
     def delete(self, record_key: str) -> None:
         path = self._path_for_key(record_key)

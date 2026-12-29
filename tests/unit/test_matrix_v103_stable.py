@@ -21,7 +21,7 @@ class MatrixV103RefreshLoginTests(unittest.TestCase):
 
 class MatrixV103MessagesTests(unittest.IsolatedAsyncioTestCase):
     async def test_messages_can_omit_from_token(self):
-        mod = load_module("client.room_core_mixin.messages")
+        mod = load_module("client.room_core_mixin")
         calls = []
 
         class Client(mod.RoomMessageHistoryMixin):
@@ -39,7 +39,7 @@ class MatrixV103MegolmMetadataTests(unittest.TestCase):
         # Matrix v1.3 deprecated sender_key/device_id on Megolm events.
         # Default matches Element / matrix-rust-sdk by omitting them; callers
         # can still opt into legacy compatibility explicitly.
-        mod = load_module("e2ee.megolm.outbound.encryption")
+        mod = load_module("e2ee.megolm.outbound")
 
         class Ciphertext:
             def to_base64(self):

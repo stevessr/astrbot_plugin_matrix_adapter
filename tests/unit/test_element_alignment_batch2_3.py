@@ -102,7 +102,7 @@ class MSC4153CrossSigningTrustTests(unittest.IsolatedAsyncioTestCase):
             PublicFormat,
         )
 
-        trust = load_module("e2ee.sessions.share_keys.locked.trust")
+        trust = load_module("e2ee.sessions.share_keys.locked")
         user_id = "@alice:example.org"
         master_priv = Ed25519PrivateKey.generate()
         master_pub = _b64(master_priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
@@ -172,8 +172,8 @@ class MSC4153CrossSigningTrustTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             _init_temp_config(tmp)
             store = load_module("e2ee.store").CryptoStore(Path(tmp), "@bot:example.org", "BOT")
-            devices_mod = load_module("e2ee.sessions.share_keys.locked.devices")
-            core_mod = load_module("e2ee.sessions.share_keys.locked.core")
+            devices_mod = load_module("e2ee.sessions.share_keys.locked")
+            core_mod = load_module("e2ee.sessions.share_keys.locked")
 
             class Manager(
                 devices_mod.E2EEManagerSessionShareKeysDeviceMixin,
@@ -379,11 +379,11 @@ class MSC1544CrossUserQRTests(unittest.IsolatedAsyncioTestCase):
     async def test_mode_0x00_prepare_scan_in_room_and_verify_user_on_done(self):
         payload_mod = load_module("e2ee.verification.utils.qr.payload")
         prepare_mod = load_module("e2ee.verification.utils.qr.prepare")
-        decoding_mod = load_module("e2ee.verification.sas.qr.decoding")
-        scanning_mod = load_module("e2ee.verification.sas.qr.scanning")
-        sessions_mod = load_module("e2ee.verification.sas.qr.sessions")
+        decoding_mod = load_module("e2ee.verification.sas.qr")
+        scanning_mod = load_module("e2ee.verification.sas.qr")
+        sessions_mod = load_module("e2ee.verification.sas.qr")
         done_mod = load_module("e2ee.verification.flow_key.completion")
-        crypto = load_module("constants.crypto")
+        crypto = load_module("constants")
 
         alice_master = _b64(b"A" * 32)
         bob_master = _b64(b"B" * 32)

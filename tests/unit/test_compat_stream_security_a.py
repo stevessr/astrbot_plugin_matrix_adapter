@@ -269,7 +269,7 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
 
         import vodozemac
 
-        encrypt = load_module("e2ee.megolm.outbound.encryption")
+        encrypt = load_module("e2ee.megolm.outbound")
         machine = encrypt.OlmMachineMegolmOutboundEncryptionMixin()
         room_id = "!room:example.org"
         session = vodozemac.GroupSession()

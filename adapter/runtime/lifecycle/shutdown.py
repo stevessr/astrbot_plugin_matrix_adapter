@@ -1,6 +1,7 @@
 """Matrix adapter shutdown and resource cleanup operations."""
 
 import asyncio
+import contextlib
 
 from astrbot.api import logger
 
@@ -29,10 +30,8 @@ class MatrixAdapterRuntimeShutdownMixin:
                 if hasattr(self.e2ee_manager, "stop_key_share_check_task"):
                     key_share_check_task = self.e2ee_manager.stop_key_share_check_task()
             if key_share_check_task and not key_share_check_task.done():
-                try:
+                with contextlib.suppress(asyncio.CancelledError):
                     await key_share_check_task
-                except asyncio.CancelledError:
-                    pass
 
             if hasattr(self, "sync_manager"):
                 stop_and_wait = getattr(self.sync_manager, "stop_and_wait", None)
@@ -53,10 +52,8 @@ class MatrixAdapterRuntimeShutdownMixin:
 
             if hasattr(self, "_media_cache_gc_task") and self._media_cache_gc_task:
                 self._media_cache_gc_task.cancel()
-                try:
+                with contextlib.suppress(asyncio.CancelledError):
                     await self._media_cache_gc_task
-                except asyncio.CancelledError:
-                    pass
                 self._media_cache_gc_task = None
 
             if self.client:

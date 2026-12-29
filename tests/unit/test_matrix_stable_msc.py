@@ -6,7 +6,7 @@ from test_matrix_new_spec_compat import load_module
 
 class StableAccountDataMSCTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.profile.account.account_data")
+        self.mod = load_module("client.profile.account")
 
     def _make_client(self, initial=None):
         calls = []
@@ -54,7 +54,7 @@ class StableAccountDataMSCTests(unittest.IsolatedAsyncioTestCase):
 
 class StableCapabilityMSCTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.auth.discovery.capabilities")
+        self.mod = load_module("client.auth.discovery")
 
     async def test_forced_forget_capability_defaults_false_and_reads_enabled(self):
         class Client(self.mod.AuthDiscoveryCapabilitiesMixin):
@@ -304,8 +304,8 @@ class StableAnimatedMediaMSCTests(unittest.TestCase):
         self.assertTrue(content["info"]["is_animated"])
 
     def test_sticker_round_trip_preserves_is_animated(self):
-        models = load_module("sticker.component.models")
-        sticker_mod = load_module("sticker.component.sticker")
+        models = load_module("sticker.component")
+        sticker_mod = load_module("sticker.component")
         sticker = sticker_mod.Sticker(
             body="animated",
             url="mxc://example.org/sticker",

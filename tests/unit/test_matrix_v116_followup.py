@@ -8,7 +8,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV116ReplacementAggregationTests(unittest.TestCase):
     def setUp(self):
-        self.mod = load_module("client.event_types.parser.core")
+        self.mod = load_module("client.event_types.parser")
 
     def test_bundled_latest_replacement_is_applied(self):
         original_relation = {

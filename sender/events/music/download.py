@@ -1,5 +1,6 @@
 """Bounded remote music download helpers."""
 
+import contextlib
 import uuid
 from pathlib import Path
 
@@ -74,8 +75,6 @@ async def _download_music_with_limit(
 
         temp_path.replace(file_path)
     except Exception:
-        try:
+        with contextlib.suppress(Exception):
             temp_path.unlink(missing_ok=True)
-        except Exception:
-            pass
         raise

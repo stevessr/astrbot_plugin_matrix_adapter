@@ -7,8 +7,8 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixMSC4357ServerProbeTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.state_mod = load_module("client.room_core_mixin.state")
-        self.dispatch_mod = load_module("adapter.message.handler.callback.dispatch")
+        self.state_mod = load_module("client.room_core_mixin")
+        self.dispatch_mod = load_module("adapter.message.handler.callback")
 
     def _missing(self):
         return self.state_mod.MatrixAPIError(
@@ -139,7 +139,7 @@ class MatrixMSC4357ServerProbeTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixMSC4357VersionsAdvertisementTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.cap_mod = load_module("client.auth.discovery.capabilities")
+        self.cap_mod = load_module("client.auth.discovery")
 
     def _make_probe(self, payload):
         cap_mod = self.cap_mod

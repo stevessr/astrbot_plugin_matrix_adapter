@@ -86,19 +86,19 @@ class MatrixV101SsoTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV101VerificationTests(unittest.TestCase):
     def test_only_modern_sas_key_agreement_is_advertised(self):
-        crypto = load_module("constants.crypto")
+        crypto = load_module("constants")
         self.assertEqual(
             crypto.KEY_AGREEMENT_PROTOCOLS,
             ["curve25519-hkdf-sha256"],
         )
 
     def test_ready_and_done_verification_events_are_defined(self):
-        crypto = load_module("constants.crypto")
+        crypto = load_module("constants")
         self.assertEqual(crypto.M_KEY_VERIFICATION_READY, "m.key.verification.ready")
         self.assertEqual(crypto.M_KEY_VERIFICATION_DONE, "m.key.verification.done")
 
     def test_qr_self_verification_methods_and_wire_constants_are_stable(self):
-        crypto = load_module("constants.crypto")
+        crypto = load_module("constants")
         self.assertEqual(crypto.M_QR_CODE_SHOW_V1_METHOD, "m.qr_code.show.v1")
         self.assertEqual(crypto.M_QR_CODE_SCAN_V1_METHOD, "m.qr_code.scan.v1")
         self.assertEqual(crypto.M_RECIPROCATE_V1_METHOD, "m.reciprocate.v1")

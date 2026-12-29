@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV110SupportDiscoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_server_support_uses_well_known_endpoint_without_auth(self):
-        mod = load_module("client.auth.discovery.capabilities")
+        mod = load_module("client.auth.discovery")
         calls = []
 
         class Client(mod.AuthDiscoveryCapabilitiesMixin):

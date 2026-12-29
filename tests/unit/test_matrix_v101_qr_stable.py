@@ -8,7 +8,7 @@ from test_matrix_new_spec_compat import load_module
 class MatrixV101QRPayloadTests(unittest.TestCase):
     def test_qr_request_id_uses_utf8_byte_length(self):
         payload_mod = load_module("e2ee.verification.utils.qr.payload")
-        decoding_mod = load_module("e2ee.verification.sas.qr.decoding")
+        decoding_mod = load_module("e2ee.verification.sas.qr")
 
         builder = payload_mod.SASVerificationFlowQRPayloadMixin()
         builder._decode_unpadded_base64 = lambda value: (
@@ -34,7 +34,7 @@ class MatrixV101QRPayloadTests(unittest.TestCase):
         self.assertEqual(parsed["secret"], b"12345678")
 
     def test_qr_parser_rejects_unknown_mode(self):
-        decoding_mod = load_module("e2ee.verification.sas.qr.decoding")
+        decoding_mod = load_module("e2ee.verification.sas.qr")
         payload = (
             b"MATRIX"
             + bytes([0x02, 0x7F])
@@ -50,7 +50,7 @@ class MatrixV101QRPayloadTests(unittest.TestCase):
             )
 
     def test_qr_parser_rejects_invalid_utf8_request_id(self):
-        decoding_mod = load_module("e2ee.verification.sas.qr.decoding")
+        decoding_mod = load_module("e2ee.verification.sas.qr")
         payload = (
             b"MATRIX"
             + bytes([0x02, 0x01])
@@ -69,8 +69,8 @@ class MatrixV101QRPayloadTests(unittest.TestCase):
 class MatrixV101QRNegotiationTests(unittest.TestCase):
     def test_qr_requires_reciprocate_in_peer_methods(self):
         identity_mod = load_module("e2ee.verification.utils.identity")
-        guard_mod = load_module("e2ee.verification.utils.qr.prepare.guard")
-        crypto = load_module("constants.crypto")
+        guard_mod = load_module("e2ee.verification.utils.qr.prepare")
+        crypto = load_module("constants")
 
         identity = identity_mod.SASVerificationFlowIdentityMixin()
         identity.user_id = "@alice:example.org"
@@ -109,8 +109,8 @@ class MatrixV101QRNegotiationTests(unittest.TestCase):
 
 class MatrixV101QRScanTests(unittest.IsolatedAsyncioTestCase):
     async def test_key_mismatch_sends_cancel_and_does_not_reciprocate(self):
-        scanning_mod = load_module("e2ee.verification.sas.qr.scanning")
-        crypto = load_module("constants.crypto")
+        scanning_mod = load_module("e2ee.verification.sas.qr")
+        crypto = load_module("constants")
 
         scanner = scanning_mod.SASVerificationQRScanningMixin()
         scanner.user_id = "@alice:example.org"

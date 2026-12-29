@@ -1,6 +1,7 @@
 """Layered authentication token storage helpers."""
 
 
+import contextlib
 import json
 import os
 import threading
@@ -104,10 +105,8 @@ class MatrixAuthStoreFileMixin:
             temp_path.replace(path_obj)
             self._harden_path_mode(path_obj, 0o600)
         finally:
-            try:
+            with contextlib.suppress(OSError):
                 temp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
 
     def _save_token_to_json_file(self, data: dict) -> str:
         path = self._get_token_store_path()

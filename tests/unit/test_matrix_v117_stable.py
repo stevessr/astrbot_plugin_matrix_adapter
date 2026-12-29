@@ -7,7 +7,7 @@ from test_matrix_new_spec_compat import load_module
 class MatrixV117OAuthUIATests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.uia = load_module("e2ee.signing.upload.uia")
-        self.auth = load_module("e2ee.signing.crypto.auth")
+        self.auth = load_module("e2ee.signing.crypto")
 
     @staticmethod
     def _oauth_challenge(error_cls, *, url="https://auth.example/account/reset"):

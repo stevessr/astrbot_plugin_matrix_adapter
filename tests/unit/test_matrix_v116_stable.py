@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV116ProfileCapabilityTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.auth.discovery.capabilities")
+        self.mod = load_module("client.auth.discovery")
 
     async def test_profile_allowed_list_is_enforced(self):
         class Client(self.mod.AuthDiscoveryCapabilitiesMixin):
@@ -98,7 +98,7 @@ class MatrixV116ExtendedProfileTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV116StateEventFormatTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("client.room_core_mixin.state")
+        self.mod = load_module("client.room_core_mixin")
 
     async def test_state_event_format_event_is_sent_as_query(self):
         calls = []

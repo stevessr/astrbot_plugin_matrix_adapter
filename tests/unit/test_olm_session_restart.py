@@ -471,7 +471,7 @@ class OlmSessionRestartTests(unittest.TestCase):
         self._stores.remove(store)
         store._data_store.upsert(store._RECORD_SESSIONS, ["invalid"])
         created = []
-        real_executor = load_module("e2ee.store.core.persist").ThreadPoolExecutor
+        real_executor = load_module("e2ee.store.core").ThreadPoolExecutor
 
         def capture_executor(*args, **kwargs):
             ex = real_executor(*args, **kwargs)
@@ -480,7 +480,7 @@ class OlmSessionRestartTests(unittest.TestCase):
 
         with (
             patch.object(
-                load_module("e2ee.store.core.persist"),
+                load_module("e2ee.store.core"),
                 "ThreadPoolExecutor",
                 side_effect=capture_executor,
             ),
@@ -547,8 +547,8 @@ class OlmSessionRestartTests(unittest.TestCase):
             storage_backend_config=storage_cfg,
             e2ee_store_max_pending_writes=256,
         )
-        backend_mod = load_module("e2ee.store.core.backend")
-        persist_mod = load_module("e2ee.store.core.persist")
+        backend_mod = load_module("e2ee.store.core")
+        persist_mod = load_module("e2ee.store.core")
         sqlite_dir = self.root / "SQLITE_BOT"
 
         with (

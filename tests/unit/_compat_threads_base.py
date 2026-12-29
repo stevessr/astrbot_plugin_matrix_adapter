@@ -240,7 +240,7 @@ class MatrixThreadCompatBase(unittest.IsolatedAsyncioTestCase):
         room_event = load_module("client.message.send.room.messages")
         message = load_module("client.message.send.room.messages")
         edit = load_module("client.message.send.room.relations")
-        room = load_module("client.room_core_mixin.state")
+        room = load_module("client.room_core_mixin")
         api_error = load_module("client.base.errors").MatrixAPIError
 
         matrix_event = self._load_matrix_event_for_test()

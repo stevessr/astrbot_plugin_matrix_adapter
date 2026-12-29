@@ -28,33 +28,35 @@ class MatrixHTTPTransportResponseMixin:
             raise MatrixAPIError(response.status, response_data, error_detail)
         except MatrixAPIError:
             raise
-        except Exception:
+        except Exception as err:
             # 如果不是 JSON 响应，获取文本内容
             content_type = response.headers.get("content-type", "").lower()
             if "text/html" in content_type:
                 error_detail = f"Matrix API error: HTML error page returned (status: {response.status})"
-                raise MatrixAPIError(response.status, "HTML error page", error_detail)
+                raise MatrixAPIError(
+                    response.status, "HTML error page", error_detail
+                ) from err
             else:
                 text = await response.text()
                 error_detail = f"Matrix API error: Non-JSON response (status: {response.status}): {text[:ERROR_TRUNCATE_LENGTH_200]}"
-                raise MatrixAPIError(response.status, text, error_detail)
+                raise MatrixAPIError(response.status, text, error_detail) from err
 
     async def _parse_response_json(self, response) -> dict[str, Any]:
         """Parse a successful response body as JSON."""
         try:
             response_data = await response.json()
-        except Exception:
+        except Exception as err:
             # 如果不是 JSON 响应，获取文本内容
             content_type = response.headers.get("content-type", "").lower()
             if "text/html" in content_type:
                 raise Exception(
                     f"Matrix API error: HTML response instead of JSON (status: {response.status})"
-                )
+                ) from err
             else:
                 text = await response.text()
                 raise Exception(
                     f"Matrix API error: Non-JSON response (status: {response.status}): {text[:ERROR_TRUNCATE_LENGTH_200]}"
-                )
+                ) from err
 
         return response_data
 

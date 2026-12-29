@@ -137,7 +137,7 @@ class MatrixV119UpgradeViaTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV119RoomMessageTests(unittest.IsolatedAsyncioTestCase):
     async def test_room_messages_preserve_encrypted_events(self):
-        mod = load_module("client.room_core_mixin.messages")
+        mod = load_module("client.room_core_mixin")
         encrypted_event = {
             "event_id": "$encrypted:example.org",
             "type": "m.room.encrypted",

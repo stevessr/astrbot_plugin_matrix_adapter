@@ -89,7 +89,9 @@ class CrossSigningUploadUIAMixin:
                     raise
                 refreshed = self._extract_oauth_uia_approval(error)
                 if refreshed is None:
-                    raise RuntimeError("Homeserver returned an invalid m.oauth challenge")
+                    raise RuntimeError(
+                        "Homeserver returned an invalid m.oauth challenge"
+                    ) from error
                 if refreshed != approval:
                     approval = refreshed
                     self.pending_oauth_uia = dict(approval)

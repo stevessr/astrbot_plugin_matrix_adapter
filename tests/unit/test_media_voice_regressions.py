@@ -103,7 +103,7 @@ class MediaUploadEndpointOrderTests(unittest.TestCase):
 
     def test_404_warning_names_the_failed_and_next_endpoint(self):
         retry_mod = load_module(
-            "client.media.upload.file.upload.transfer.core.retry"
+            "client.media.upload.file.upload.transfer.core"
         )
         mixin = retry_mod.MediaUploadTransferRetryMixin
         captured = []
@@ -317,7 +317,7 @@ class MatrixAudioMessageStrTests(unittest.IsolatedAsyncioTestCase):
 
 class AudioCaptionPolicyTests(unittest.TestCase):
     def setUp(self):
-        self.caption = load_module("receiver.events.audio.caption").audio_caption_content
+        self.caption = load_module("receiver.events.audio").audio_caption_content
 
     def test_placeholder_not_appended_to_chain(self):
         for body in ("voice-message-123.ogg", "语音消息", "Voice message"):

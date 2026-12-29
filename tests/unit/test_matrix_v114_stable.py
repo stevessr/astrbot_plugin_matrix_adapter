@@ -6,7 +6,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV114ViaTests(unittest.IsolatedAsyncioTestCase):
     async def test_join_uses_via_query_not_removed_server_name(self):
-        mod = load_module("client.room_core_mixin.membership")
+        mod = load_module("client.room_core_mixin")
         calls = []
 
         class Client(mod.RoomMembershipMixin):
@@ -25,7 +25,7 @@ class MatrixV114ViaTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("server_name", kwargs["params"])
 
     async def test_explicit_via_takes_precedence_over_compat_alias(self):
-        mod = load_module("client.room_core_mixin.membership")
+        mod = load_module("client.room_core_mixin")
         calls = []
 
         class Client(mod.RoomMembershipMixin):
@@ -78,7 +78,7 @@ class MatrixV114UserReportingTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV114RedactionTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("processors.event_lib.room.events.redaction")
+        self.mod = load_module("processors.event_lib.room.events")
 
     def test_redacts_is_read_from_both_room_version_shapes(self):
         mixin = self.mod.MatrixEventProcessorRoomRedactionMixin

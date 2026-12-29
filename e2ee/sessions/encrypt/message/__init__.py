@@ -150,11 +150,10 @@ class E2EEManagerSessionEncryptMessageRotationMixin:
             )
             # Legacy sessions have no MSC4268 metadata. Rotate them rather
             # than incorrectly claiming that their history is shareable.
-            if session_shared_history is None or (
+            if (session_shared_history is None or (
                 session_shared_history != shared_history
-            ):
-                if self._discard_outbound_session(room_id):
-                    session_info = None
+            )) and self._discard_outbound_session(room_id):
+                session_info = None
 
         return session_info
 

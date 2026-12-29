@@ -1,6 +1,7 @@
 """Persistent media-cache index lifecycle operations."""
 
 
+import contextlib
 from pathlib import Path
 
 from astrbot.api import logger
@@ -131,10 +132,8 @@ def _upsert_media_cache_index_entry(
 
 
 def _touch_cached_media_path(self, cache_key: str | None, cache_path: Path) -> None:
-    try:
+    with contextlib.suppress(Exception):
         cache_path.touch()
-    except Exception:
-        pass
 
     if cache_key is None:
         cache_key = self._extract_cache_key_from_path(cache_path)

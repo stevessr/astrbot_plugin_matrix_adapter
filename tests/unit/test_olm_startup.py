@@ -252,8 +252,8 @@ class OlmStartupTests(unittest.IsolatedAsyncioTestCase):
             storage_backend_config=storage_cfg,
             e2ee_store_max_pending_writes=256,
         )
-        backend_mod = load_module("e2ee.store.core.backend")
-        persist_mod = load_module("e2ee.store.core.persist")
+        backend_mod = load_module("e2ee.store.core")
+        persist_mod = load_module("e2ee.store.core")
         db_path = (
             Path(fresh_manager.store_path) / f"{Path(fresh_manager.store_path).name}.db"
         )

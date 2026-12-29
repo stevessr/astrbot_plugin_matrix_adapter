@@ -4,7 +4,7 @@ from ....constants import (
     M_RECIPROCATE_V1_METHOD,
     PREFIX_ED25519,
 )
-from ...sessions.share_keys.locked.trust import verify_ed25519_signature
+from ...sessions.share_keys.locked import verify_ed25519_signature
 
 
 class SASVerificationFlowIdentityMixin:

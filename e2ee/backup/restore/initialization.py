@@ -14,10 +14,9 @@ class KeyBackupRestoreInitializationMixin:
                 self._backup_version = version
                 # 1) Prefer already-verified local backup key material.
                 local_key = self._get_valid_local_recovery_key_bytes()
-                if local_key:
-                    if self.use_recovery_key_bytes(local_key):
-                        logger.info("✅ 使用本地保存的提取密钥成功验证！")
-                        return
+                if local_key and self.use_recovery_key_bytes(local_key):
+                    logger.info("✅ 使用本地保存的提取密钥成功验证！")
+                    return
 
                 # 2) Treat configured key as dehydrated/backup recovery material first,
                 # then fall back to Secret Storage compatibility.
@@ -32,12 +31,11 @@ class KeyBackupRestoreInitializationMixin:
                     )
                     if real_key and self._verify_recovery_key(
                         real_key, log_mismatch=False
-                    ):
-                        if self.use_recovery_key_bytes(real_key, persist=True):
-                            logger.info(
-                                "✅ 已通过配置密钥解出 dehydrated device 中的备份密钥"
-                            )
-                            return
+                    ) and self.use_recovery_key_bytes(real_key, persist=True):
+                        logger.info(
+                            "✅ 已通过配置密钥解出 dehydrated device 中的备份密钥"
+                        )
+                        return
 
                     # 3) Fallback: configured key is direct backup key.
                     if self._verify_recovery_key(provided_key, log_mismatch=False):
@@ -53,12 +51,11 @@ class KeyBackupRestoreInitializationMixin:
                     )
                     if real_key and self._verify_recovery_key(
                         real_key, log_mismatch=False
-                    ):
-                        if self.use_recovery_key_bytes(real_key, persist=True):
-                            logger.info(
-                                "✅ 已通过配置密钥兼容解出 Secret Storage 中的备份密钥"
-                            )
-                            return
+                    ) and self.use_recovery_key_bytes(real_key, persist=True):
+                        logger.info(
+                            "✅ 已通过配置密钥兼容解出 Secret Storage 中的备份密钥"
+                        )
+                        return
                     logger.warning(
                         "配置密钥未能匹配当前备份，等待后续 secret.send/手动更新"
                     )
