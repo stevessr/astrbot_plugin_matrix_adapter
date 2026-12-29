@@ -147,7 +147,7 @@ class MatrixAudioMessageStrTests(unittest.IsolatedAsyncioTestCase):
         # call, so bind the Record class that core.py actually imported.
         core_module = sys.modules[
             "astrbot_plugin_matrix_adapter.receiver.receiver_lib.convert"
-            ".operations.message.core.core"
+            ".operations.message.core"
         ]
         self.record_cls = core_module.Record
         self.message_components = sys.modules["astrbot.api.message_components"]
@@ -302,7 +302,7 @@ class MatrixAudioMessageStrTests(unittest.IsolatedAsyncioTestCase):
     async def test_quoted_record_does_not_count_as_current_audio(self):
         core_module = sys.modules[
             "astrbot_plugin_matrix_adapter.receiver.receiver_lib.convert"
-            ".operations.message.core.core"
+            ".operations.message.core"
         ]
         message = types.SimpleNamespace(message_str="语音消息")
         chain = types.SimpleNamespace(chain=[self.record_cls(file="/tmp/quoted.ogg")])
