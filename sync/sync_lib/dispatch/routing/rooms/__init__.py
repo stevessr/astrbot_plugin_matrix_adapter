@@ -1,5 +1,6 @@
 """Room-section dispatch for sync responses."""
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .core import MatrixSyncManagerEventRoutingRoomsOrchestratorMixin
 from .invite import MatrixSyncManagerEventRoutingRoomsInviteMixin
 from .join import MatrixSyncManagerEventRoutingRoomsJoinMixin
@@ -19,16 +20,7 @@ class MatrixSyncManagerEventRoutingRoomsMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    MatrixSyncManagerEventRoutingRoomsOrchestratorMixin,
-    MatrixSyncManagerEventRoutingRoomsJoinMixin,
-    MatrixSyncManagerEventRoutingRoomsInviteMixin,
-    MatrixSyncManagerEventRoutingRoomsLeaveMixin,
-    MatrixSyncManagerEventRoutingRoomsKnockMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixSyncManagerEventRoutingRoomsMixin, _method_name, _method)
+copy_mixin_methods(MatrixSyncManagerEventRoutingRoomsMixin, MatrixSyncManagerEventRoutingRoomsOrchestratorMixin, MatrixSyncManagerEventRoutingRoomsJoinMixin, MatrixSyncManagerEventRoutingRoomsInviteMixin, MatrixSyncManagerEventRoutingRoomsLeaveMixin, MatrixSyncManagerEventRoutingRoomsKnockMixin)
 
 
 __all__ = [

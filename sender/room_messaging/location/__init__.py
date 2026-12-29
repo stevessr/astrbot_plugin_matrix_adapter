@@ -12,6 +12,7 @@ from ....constants import (
     MSC3488_TS_KEY,
     REL_TYPE_REFERENCE,
 )
+from ....utils.utils.helpers import copy_mixin_methods
 
 
 class SenderLocationBeaconMixin:
@@ -110,13 +111,7 @@ class SenderLocationMixin(
     """Live-location beacon sender extensions."""
 
 
-for _mixin in (
-    SenderLocationBeaconInfoMixin,
-    SenderLocationBeaconMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(SenderLocationMixin, _method_name, _method)
+copy_mixin_methods(SenderLocationMixin, SenderLocationBeaconInfoMixin, SenderLocationBeaconMixin)
 
 
 __all__ = ["SenderLocationMixin"]

@@ -11,6 +11,7 @@ from astrbot.api.event import MessageChain
 from astrbot.api.message_components import File, Image, Record, Video
 
 from .....constants import MSGTYPE_AUDIO, MSGTYPE_FILE, MSGTYPE_IMAGE, MSGTYPE_VIDEO
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixReceiverQuotedBackgroundMixin:
@@ -154,13 +155,7 @@ class MatrixReceiverQuotedMediaMixin(
     """Append downloaded or remote quoted media components."""
 
 
-for _mixin in (
-    MatrixReceiverQuotedCoreMixin,
-    MatrixReceiverQuotedBackgroundMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixReceiverQuotedMediaMixin, _method_name, _method)
+copy_mixin_methods(MatrixReceiverQuotedMediaMixin, MatrixReceiverQuotedCoreMixin, MatrixReceiverQuotedBackgroundMixin)
 
 
 __all__ = [

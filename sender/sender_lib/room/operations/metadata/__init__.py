@@ -6,6 +6,8 @@ Public symbols re-exported for backward compatibility.
 
 from typing import Any
 
+from ......utils.utils.helpers import copy_mixin_methods
+
 
 class SenderRoomAliasesMixin:
     """Delegate room alias operations to the client."""
@@ -170,16 +172,7 @@ class SenderRoomMetadataMixin(
     """Delegates room configuration and metadata operations."""
 
 
-for _mixin in (
-    SenderRoomConfigMixin,
-    SenderRoomAliasesMixin,
-    SenderRoomDirectoryMixin,
-    SenderRoomPinsMixin,
-    SenderRoomUnreadMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(SenderRoomMetadataMixin, _method_name, _method)
+copy_mixin_methods(SenderRoomMetadataMixin, SenderRoomConfigMixin, SenderRoomAliasesMixin, SenderRoomDirectoryMixin, SenderRoomPinsMixin, SenderRoomUnreadMixin)
 
 
 __all__ = [

@@ -9,6 +9,7 @@ from typing import Any
 
 from astrbot.api import logger
 
+from ....utils.utils.helpers import copy_mixin_methods
 from ...backend import MatrixFolderDataStore, build_folder_namespace
 from .lifecycle import MatrixOutboundLifecycleMixin
 from .records import MatrixOutboundRecordsMixin
@@ -51,14 +52,7 @@ class MatrixOutboundTracker(
 
 
 # Preserve direct method attributes exposed by the former monolithic tracker.
-for _mixin in (
-    MatrixOutboundLifecycleMixin,
-    MatrixOutboundRecordsMixin,
-    MatrixOutboundResendMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixOutboundTracker, _method_name, _method)
+copy_mixin_methods(MatrixOutboundTracker, MatrixOutboundLifecycleMixin, MatrixOutboundRecordsMixin, MatrixOutboundResendMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

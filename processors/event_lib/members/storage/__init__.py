@@ -11,6 +11,7 @@ from .....constants import (
 )
 from .....storage.stores.rooms import MatrixRoomMemberStore
 from .....storage.stores.users import MatrixUserStore
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixEventProcessorMemberStorageLoadMixin:
@@ -140,17 +141,7 @@ class MatrixEventProcessorMemberStorageMixin(
     """Load room members and persist interacted user profiles."""
 
 
-for _mixin in (
-    MatrixEventProcessorMemberStorageLoadMixin,
-    MatrixEventProcessorMemberStoragePersistMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(
-                MatrixEventProcessorMemberStorageMixin,
-                _method_name,
-                _method,
-            )
+copy_mixin_methods(MatrixEventProcessorMemberStorageMixin, MatrixEventProcessorMemberStorageLoadMixin, MatrixEventProcessorMemberStoragePersistMixin)
 
 
 __all__ = ["MatrixEventProcessorMemberStorageMixin"]

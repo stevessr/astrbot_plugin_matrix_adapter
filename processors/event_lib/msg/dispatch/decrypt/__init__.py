@@ -5,6 +5,7 @@ from astrbot.api import logger
 
 from ......client.event_types import parse_event
 from ......constants import M_ROOM_ENCRYPTED, M_ROOM_MESSAGE
+from ......utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixEventProcessorMessagesDecryptOrchestratorMixin:
@@ -158,14 +159,7 @@ class MatrixEventProcessorMessagesDecryptMixin(
     """Decrypt encrypted message events and route verification events."""
 
 
-for _mixin in (
-    MatrixEventProcessorMessagesDecryptOrchestratorMixin,
-    MatrixEventProcessorMessagesDecryptVerifyMixin,
-    MatrixEventProcessorMessagesDecryptGuardMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixEventProcessorMessagesDecryptMixin, _method_name, _method)
+copy_mixin_methods(MatrixEventProcessorMessagesDecryptMixin, MatrixEventProcessorMessagesDecryptOrchestratorMixin, MatrixEventProcessorMessagesDecryptVerifyMixin, MatrixEventProcessorMessagesDecryptGuardMixin)
 
 
 __all__ = [

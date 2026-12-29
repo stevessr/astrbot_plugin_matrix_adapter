@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from ....constants import M_ROOM_PINNED_EVENTS
+from ....utils.utils.helpers import copy_mixin_methods
 from ...base import MatrixAPIError
 
 
@@ -144,13 +145,7 @@ class RoomPinnedEventsMixin(
     """Normalize, read, and update a room's pinned event list."""
 
 
-for _mixin in (
-    RoomPinnedStateMixin,
-    RoomPinnedMutateMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(RoomPinnedEventsMixin, _method_name, _method)
+copy_mixin_methods(RoomPinnedEventsMixin, RoomPinnedStateMixin, RoomPinnedMutateMixin)
 
 
 RoomPinnedEventsMixin._normalize_pinned_event_ids = staticmethod(

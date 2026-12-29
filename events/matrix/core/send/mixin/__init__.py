@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from ......utils.utils.helpers import copy_mixin_methods
 from ..transport import MatrixPlatformEventTransportMixin
 from .core import MatrixPlatformEventSendCoreMixin
 from .fc import MatrixPlatformEventSendFcMixin
@@ -22,15 +23,7 @@ class MatrixPlatformEventSendMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    MatrixPlatformEventSendCoreMixin,
-    MatrixPlatformEventSendFcMixin,
-    MatrixPlatformEventSendReplyMixin,
-    MatrixPlatformEventSendThreadMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixPlatformEventSendMixin, _method_name, _method)
+copy_mixin_methods(MatrixPlatformEventSendMixin, MatrixPlatformEventSendCoreMixin, MatrixPlatformEventSendFcMixin, MatrixPlatformEventSendReplyMixin, MatrixPlatformEventSendThreadMixin)
 
 
 __all__ = [

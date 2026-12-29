@@ -9,6 +9,7 @@ from astrbot.api import logger
 from astrbot.api.star import StarTools
 
 from ....config.plugin import get_plugin_config
+from ....utils.utils.helpers import copy_mixin_methods
 from ...backend import MatrixFolderDataStore
 from ...paths import MatrixStoragePaths
 from .cache import MatrixRoomCacheMixin
@@ -48,14 +49,7 @@ class MatrixRoomMemberStore(
 
 
 # Preserve direct method attributes exposed by the former monolithic store.
-for _mixin in (
-    MatrixRoomStorageMixin,
-    MatrixRoomCacheMixin,
-    MatrixRoomMemberRecordsMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixRoomMemberStore, _method_name, _method)
+copy_mixin_methods(MatrixRoomMemberStore, MatrixRoomStorageMixin, MatrixRoomCacheMixin, MatrixRoomMemberRecordsMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

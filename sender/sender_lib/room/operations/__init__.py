@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .lifecycle import SenderRoomLifecycleMixin
 from .metadata import SenderRoomMetadataMixin
 from .moderation import SenderRoomModerationMixin
@@ -19,15 +20,7 @@ class SenderRoomOperationsMixin(
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.
-for _mixin in (
-    SenderRoomLifecycleMixin,
-    SenderRoomQueriesMixin,
-    SenderRoomModerationMixin,
-    SenderRoomMetadataMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(SenderRoomOperationsMixin, _method_name, _method)
+copy_mixin_methods(SenderRoomOperationsMixin, SenderRoomLifecycleMixin, SenderRoomQueriesMixin, SenderRoomModerationMixin, SenderRoomMetadataMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

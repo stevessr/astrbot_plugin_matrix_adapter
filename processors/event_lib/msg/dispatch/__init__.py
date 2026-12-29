@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .core import MatrixEventProcessorMessagesCoreMixin
 from .decrypt import MatrixEventProcessorMessagesDecryptMixin
 from .delivery import MatrixEventProcessorMessagesDeliveryMixin
@@ -20,15 +21,7 @@ class MatrixEventProcessorMessagesOperationsMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    MatrixEventProcessorMessagesCoreMixin,
-    MatrixEventProcessorMessagesDecryptMixin,
-    MatrixEventProcessorMessagesEditMixin,
-    MatrixEventProcessorMessagesDeliveryMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixEventProcessorMessagesOperationsMixin, _method_name, _method)
+copy_mixin_methods(MatrixEventProcessorMessagesOperationsMixin, MatrixEventProcessorMessagesCoreMixin, MatrixEventProcessorMessagesDecryptMixin, MatrixEventProcessorMessagesEditMixin, MatrixEventProcessorMessagesDeliveryMixin)
 
 
 __all__ = [

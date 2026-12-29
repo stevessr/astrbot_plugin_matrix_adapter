@@ -6,6 +6,8 @@ import secrets
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
+
 
 class MatrixDeviceIdentityAcquireMixin:
     """Acquire, reset, and set device IDs."""
@@ -126,13 +128,7 @@ class MatrixDeviceIdentityMixin(
     """Generate, load, and rotate Matrix device IDs."""
 
 
-for _mixin in (
-    MatrixDeviceIdentityAcquireMixin,
-    MatrixDeviceIdentityGenerateMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixDeviceIdentityMixin, _method_name, _method)
+copy_mixin_methods(MatrixDeviceIdentityMixin, MatrixDeviceIdentityAcquireMixin, MatrixDeviceIdentityGenerateMixin)
 
 
 __all__ = [

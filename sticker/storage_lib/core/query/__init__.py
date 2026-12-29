@@ -1,6 +1,7 @@
 """Sticker search and listing operations."""
 
 
+from .....utils.utils.helpers import copy_mixin_methods
 from ....component import Sticker
 from ...meta import StickerMeta
 
@@ -122,13 +123,7 @@ class StickerStorageQueryMixin(
     """Filter stickers, packs, and available metadata."""
 
 
-for _mixin in (
-    StickerStorageSearchMixin,
-    StickerStorageListMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(StickerStorageQueryMixin, _method_name, _method)
+copy_mixin_methods(StickerStorageQueryMixin, StickerStorageSearchMixin, StickerStorageListMixin)
 
 
 __all__ = [

@@ -4,6 +4,7 @@
 from astrbot.api import logger
 
 from ......constants import MEGOLM_ALGO
+from ......utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixEventProcessorToDeviceKeysRequestMixin:
@@ -113,13 +114,7 @@ class MatrixEventProcessorToDeviceKeysMixin(
     """Handle room-key requests and withheld notices."""
 
 
-for _mixin in (
-    MatrixEventProcessorToDeviceKeysRequestMixin,
-    MatrixEventProcessorToDeviceKeysWithheldMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixEventProcessorToDeviceKeysMixin, _method_name, _method)
+copy_mixin_methods(MatrixEventProcessorToDeviceKeysMixin, MatrixEventProcessorToDeviceKeysRequestMixin, MatrixEventProcessorToDeviceKeysWithheldMixin)
 
 
 __all__ = ["MatrixEventProcessorToDeviceKeysMixin"]

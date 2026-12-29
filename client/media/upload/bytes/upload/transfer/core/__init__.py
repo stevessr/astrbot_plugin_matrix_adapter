@@ -9,6 +9,7 @@ import aiohttp
 from astrbot.api import logger
 
 from ........constants import HTTP_ERROR_STATUS_400
+from ........utils.utils.helpers import copy_mixin_methods
 from ..request import MediaUploadBytesRequestMixin
 from ..result import MediaUploadBytesResultMixin
 
@@ -156,17 +157,7 @@ class MediaUploadBytesTransferCoreMixin(
     """Perform the HTTP media upload, with endpoint fallback and retries."""
 
 
-for _mixin in (
-    MediaUploadBytesTransferOrchestratorMixin,
-    MediaUploadBytesRequestMixin,
-    MediaUploadBytesResultMixin,
-    MediaUploadBytesTransferRetryMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaUploadBytesTransferCoreMixin, _method_name, _method)
+copy_mixin_methods(MediaUploadBytesTransferCoreMixin, MediaUploadBytesTransferOrchestratorMixin, MediaUploadBytesRequestMixin, MediaUploadBytesResultMixin, MediaUploadBytesTransferRetryMixin, skip_dunder=True)
 
 
 __all__ = [

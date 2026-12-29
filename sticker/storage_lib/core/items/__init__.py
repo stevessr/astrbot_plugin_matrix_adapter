@@ -8,6 +8,7 @@ import anyio
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
 from ....component import Sticker, StickerInfo
 from ...meta import StickerMeta, _sanitize_segment
 from .paths import StickerStoragePathsMixin
@@ -24,14 +25,7 @@ class StickerStorageItemsMixin(
 
 
 
-for _mixin in (
-    StickerStoragePathsMixin,
-    StickerStoragePersistenceMixin,
-    StickerStorageRetrievalMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(StickerStorageItemsMixin, _method_name, _method)
+copy_mixin_methods(StickerStorageItemsMixin, StickerStoragePathsMixin, StickerStoragePersistenceMixin, StickerStorageRetrievalMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

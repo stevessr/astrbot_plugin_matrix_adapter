@@ -17,6 +17,7 @@ from ....constants import (
     MSGTYPE_VIDEO,
     REL_TYPE_REPLACE,
 )
+from ....utils.utils.helpers import copy_mixin_methods
 from .. import get_plugin_config
 from ..archive import (
     _append_stalk_archive,
@@ -40,14 +41,7 @@ class MatrixAdapterMessageMixin(
 
 
 # Preserve direct method attributes exposed by the former monolithic mixin.
-for _mixin in (
-    MatrixAdapterMessageReactionMixin,
-    MatrixAdapterMessageCallbackMixin,
-    MatrixAdapterMessageDispatchMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixAdapterMessageMixin, _method_name, _method)
+copy_mixin_methods(MatrixAdapterMessageMixin, MatrixAdapterMessageReactionMixin, MatrixAdapterMessageCallbackMixin, MatrixAdapterMessageDispatchMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

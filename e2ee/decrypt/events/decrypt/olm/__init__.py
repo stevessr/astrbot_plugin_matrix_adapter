@@ -5,6 +5,7 @@ import json
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .....olm.types import OlmMessageReplay, OlmSessionWedged
 
 
@@ -147,14 +148,7 @@ class E2EEManagerDecryptOlmMixin(
     """Decrypt m.room.encrypted Olm payloads addressed to this device."""
 
 
-for _mixin in (
-    E2EEManagerDecryptOlmOrchestratorMixin,
-    E2EEManagerDecryptOlmCiphertextMixin,
-    E2EEManagerDecryptOlmParseMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerDecryptOlmMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerDecryptOlmMixin, E2EEManagerDecryptOlmOrchestratorMixin, E2EEManagerDecryptOlmCiphertextMixin, E2EEManagerDecryptOlmParseMixin)
 
 
 __all__ = [

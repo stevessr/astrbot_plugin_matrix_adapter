@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .auto_download import PluginConfigInitializationAutoDownloadMixin
 from .core import PluginConfigInitializationCoreMixin
 from .media import PluginConfigInitializationMediaMixin
@@ -24,17 +25,7 @@ class PluginConfigInitializationOperationsMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    PluginConfigInitializationCoreMixin,
-    PluginConfigInitializationMediaMixin,
-    PluginConfigInitializationAutoDownloadMixin,
-    PluginConfigInitializationMediaRulesMixin,
-    PluginConfigInitializationMessageMixin,
-    PluginConfigInitializationStorageMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(PluginConfigInitializationOperationsMixin, _method_name, _method)
+copy_mixin_methods(PluginConfigInitializationOperationsMixin, PluginConfigInitializationCoreMixin, PluginConfigInitializationMediaMixin, PluginConfigInitializationAutoDownloadMixin, PluginConfigInitializationMediaRulesMixin, PluginConfigInitializationMessageMixin, PluginConfigInitializationStorageMixin)
 
 
 __all__ = [

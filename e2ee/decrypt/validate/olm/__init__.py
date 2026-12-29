@@ -3,6 +3,8 @@
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
+
 
 class E2EEManagerDecryptOlmClaimMixin:
     """Validate the mandatory MSC4147 plaintext claims."""
@@ -174,15 +176,7 @@ class E2EEManagerDecryptOlmValidateMixin(
     """Validate incoming Olm plaintext against the sender's device keys."""
 
 
-for _mixin in (
-    E2EEManagerDecryptOlmValidateOrchestratorMixin,
-    E2EEManagerDecryptOlmClaimMixin,
-    E2EEManagerDecryptOlmDeviceMixin,
-    E2EEManagerDecryptOlmLegacyMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerDecryptOlmValidateMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerDecryptOlmValidateMixin, E2EEManagerDecryptOlmValidateOrchestratorMixin, E2EEManagerDecryptOlmClaimMixin, E2EEManagerDecryptOlmDeviceMixin, E2EEManagerDecryptOlmLegacyMixin)
 
 
 __all__ = [

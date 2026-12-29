@@ -3,6 +3,8 @@
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
+
 
 class E2EEManagerDecryptDeviceCandidateMixin:
     """Find a validated device matching the given keys."""
@@ -154,15 +156,7 @@ class E2EEManagerDecryptDeviceValidateMixin(
     """Resolve sender keys to validated user/device pairs."""
 
 
-for _mixin in (
-    E2EEManagerDecryptDeviceOrchestratorMixin,
-    E2EEManagerDecryptDeviceCandidateMixin,
-    E2EEManagerDecryptDeviceLocalMixin,
-    E2EEManagerDecryptDeviceServerMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerDecryptDeviceValidateMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerDecryptDeviceValidateMixin, E2EEManagerDecryptDeviceOrchestratorMixin, E2EEManagerDecryptDeviceCandidateMixin, E2EEManagerDecryptDeviceLocalMixin, E2EEManagerDecryptDeviceServerMixin)
 
 
 __all__ = ["E2EEManagerDecryptDeviceValidateMixin"]

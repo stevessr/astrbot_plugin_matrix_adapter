@@ -69,7 +69,25 @@ def _extract_text_repr(value, *, plain_mimetype_only: bool = False) -> str:
     return ""
 
 
+def copy_mixin_methods(
+    target_cls,
+    *mixins,
+    skip_dunder: bool = False,
+    include_descriptors: bool = True,
+) -> None:
+    """Copy direct mixin methods onto ``target_cls`` to preserve ``__dict__`` lookup."""
+    for mixin in mixins:
+        for method_name, method in mixin.__dict__.items():
+            if skip_dunder and method_name.startswith("__"):
+                continue
+            if (
+                include_descriptors and isinstance(method, (staticmethod, classmethod))
+            ) or callable(method):
+                setattr(target_cls, method_name, method)
+
+
 __all__ = [
+    "copy_mixin_methods",
     "parse_bool",
     "resolve_matrix_room_id",
     "mask_device_id",

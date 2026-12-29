@@ -9,6 +9,7 @@ import aiohttp
 from astrbot.api import logger
 
 from ......constants import HTTP_ERROR_STATUS_400
+from ......utils.utils.helpers import copy_mixin_methods
 from .primary import MediaUploadPrimaryMixin
 from .transfer import MediaUploadTransferMixin
 
@@ -18,10 +19,7 @@ class MediaUploadFileOperationMixin(MediaUploadPrimaryMixin, MediaUploadTransfer
 
 
 
-for _mixin in (MediaUploadPrimaryMixin, MediaUploadTransferMixin):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MediaUploadFileOperationMixin, _method_name, _method)
+copy_mixin_methods(MediaUploadFileOperationMixin, MediaUploadPrimaryMixin, MediaUploadTransferMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

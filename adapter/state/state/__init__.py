@@ -4,6 +4,7 @@
 from collections import deque
 from typing import Any
 
+from ....utils.utils.helpers import copy_mixin_methods
 from ..errors import MatrixRuntimeErrorEntry
 from ..time import _utc_now_iso
 
@@ -145,16 +146,7 @@ class MatrixRuntimeState(
 
 
 
-for _mixin in (
-    MatrixRuntimeStateInitMixin,
-    MatrixRuntimeStateMarksMixin,
-    MatrixRuntimeStateSnapshotMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixRuntimeState, _method_name, _method)
+copy_mixin_methods(MatrixRuntimeState, MatrixRuntimeStateInitMixin, MatrixRuntimeStateMarksMixin, MatrixRuntimeStateSnapshotMixin, skip_dunder=True)
 
 
 __all__ = ["MatrixRuntimeState"]

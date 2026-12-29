@@ -5,6 +5,8 @@ Matrix Event Processor - /sync stream handlers.
 
 from astrbot.api import logger
 
+from ....utils.utils.helpers import copy_mixin_methods
+
 
 class MatrixEventProcessorStreamsAccountMixin:
     """Process global and room account data events from /sync."""
@@ -136,15 +138,7 @@ class MatrixEventProcessorStreams(
     """Mixin for /sync stream processing."""
 
 
-for _mixin in (
-    MatrixEventProcessorStreamsAccountMixin,
-    MatrixEventProcessorStreamsEphemeralMixin,
-    MatrixEventProcessorStreamsDevicesMixin,
-    MatrixEventProcessorStreamsLeaveMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixEventProcessorStreams, _method_name, _method)
+copy_mixin_methods(MatrixEventProcessorStreams, MatrixEventProcessorStreamsAccountMixin, MatrixEventProcessorStreamsEphemeralMixin, MatrixEventProcessorStreamsDevicesMixin, MatrixEventProcessorStreamsLeaveMixin)
 
 
 __all__ = ["MatrixEventProcessorStreams"]

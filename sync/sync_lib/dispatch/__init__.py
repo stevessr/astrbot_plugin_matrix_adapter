@@ -5,6 +5,7 @@ from collections.abc import Callable
 
 from astrbot.api import logger
 
+from ....utils.utils.helpers import copy_mixin_methods
 from .guard import MatrixSyncManagerCallbackGuardMixin
 from .routing import MatrixSyncManagerEventRoutingMixin
 
@@ -18,13 +19,7 @@ class MatrixSyncManagerDispatchMixin(
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _mixin in (
-    MatrixSyncManagerEventRoutingMixin,
-    MatrixSyncManagerCallbackGuardMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixSyncManagerDispatchMixin, _method_name, _method)
+copy_mixin_methods(MatrixSyncManagerDispatchMixin, MatrixSyncManagerEventRoutingMixin, MatrixSyncManagerCallbackGuardMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

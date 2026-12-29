@@ -9,6 +9,7 @@ import aiohttp
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .....path_utils import quote_path_segment
 from .fallback import MediaDownloadThumbnailFallbackMixin
 from .primary import MediaDownloadPrimaryMixin
@@ -22,10 +23,7 @@ class MediaDownloadFileOperationMixin(
 
 
 
-for _mixin in (MediaDownloadPrimaryMixin, MediaDownloadThumbnailFallbackMixin):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MediaDownloadFileOperationMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadFileOperationMixin, MediaDownloadPrimaryMixin, MediaDownloadThumbnailFallbackMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

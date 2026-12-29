@@ -8,6 +8,8 @@ import aiohttp
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
+
 
 class MediaDownloadThumbnailSuccessMixin:
     """Persist a successful thumbnail payload."""
@@ -145,14 +147,7 @@ class MediaDownloadThumbnailTransferMixin(MediaDownloadThumbnailOrchestratorMixi
     """Perform the thumbnail download with retry and flow-control primitives."""
 
 
-for _mixin in (
-    MediaDownloadThumbnailOrchestratorMixin,
-    MediaDownloadThumbnailSuccessMixin,
-    MediaDownloadThumbnailThrottleMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaDownloadThumbnailTransferMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadThumbnailTransferMixin, MediaDownloadThumbnailOrchestratorMixin, MediaDownloadThumbnailSuccessMixin, MediaDownloadThumbnailThrottleMixin)
 
 
 __all__ = [

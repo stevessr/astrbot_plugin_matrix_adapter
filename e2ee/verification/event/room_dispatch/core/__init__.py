@@ -1,5 +1,6 @@
 """In-room verification event routing and session ownership checks."""
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .core import SASVerificationRoomEventDispatchOrchestratorMixin
 from .dispatch import SASVerificationRoomEventDispatchRouteMixin
 from .relates import SASVerificationRoomEventDispatchRelatesMixin
@@ -17,15 +18,7 @@ class SASVerificationRoomEventDispatchCoreMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    SASVerificationRoomEventDispatchOrchestratorMixin,
-    SASVerificationRoomEventDispatchRouteMixin,
-    SASVerificationRoomEventDispatchRelatesMixin,
-    SASVerificationRoomEventDispatchSessionMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(SASVerificationRoomEventDispatchCoreMixin, _method_name, _method)
+copy_mixin_methods(SASVerificationRoomEventDispatchCoreMixin, SASVerificationRoomEventDispatchOrchestratorMixin, SASVerificationRoomEventDispatchRouteMixin, SASVerificationRoomEventDispatchRelatesMixin, SASVerificationRoomEventDispatchSessionMixin)
 
 
 __all__ = [

@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .core import E2EEManagerSecretsRequestCoreMixin
 from .sharing import E2EEManagerSecretsSharingMixin
 
@@ -16,13 +17,7 @@ class E2EEManagerSecretsRequestMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    E2EEManagerSecretsRequestCoreMixin,
-    E2EEManagerSecretsSharingMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerSecretsRequestMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerSecretsRequestMixin, E2EEManagerSecretsRequestCoreMixin, E2EEManagerSecretsSharingMixin)
 
 
 __all__ = [

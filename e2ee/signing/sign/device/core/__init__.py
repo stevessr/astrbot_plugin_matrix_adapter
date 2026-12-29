@@ -6,6 +6,7 @@ import copy
 from astrbot.api import logger
 
 from ......client.http_client import MatrixAPIError
+from ......utils.utils.helpers import copy_mixin_methods
 
 
 class CrossSigningDeviceSignOrchestratorMixin:
@@ -158,15 +159,7 @@ class CrossSigningDeviceSignCoreMixin(
     """为设备上传 self-signing 签名。"""
 
 
-for _mixin in (
-    CrossSigningDeviceSignOrchestratorMixin,
-    CrossSigningDeviceSignFetchMixin,
-    CrossSigningDeviceSignGuardMixin,
-    CrossSigningDeviceSignPayloadMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(CrossSigningDeviceSignCoreMixin, _method_name, _method)
+copy_mixin_methods(CrossSigningDeviceSignCoreMixin, CrossSigningDeviceSignOrchestratorMixin, CrossSigningDeviceSignFetchMixin, CrossSigningDeviceSignGuardMixin, CrossSigningDeviceSignPayloadMixin)
 
 
 __all__ = ["CrossSigningDeviceSignCoreMixin"]

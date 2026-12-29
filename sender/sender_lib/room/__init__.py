@@ -2,6 +2,7 @@
 
 from typing import Any  # noqa: F401
 
+from ....utils.utils.helpers import copy_mixin_methods
 from .operations import SenderRoomOperationsMixin
 
 
@@ -11,9 +12,12 @@ class SenderRoomMixin(SenderRoomOperationsMixin):
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _method_name, _method in SenderRoomOperationsMixin.__dict__.items():
-    if callable(_method) and not _method_name.startswith("__"):
-        setattr(SenderRoomMixin, _method_name, _method)
+copy_mixin_methods(
+    SenderRoomMixin,
+    SenderRoomOperationsMixin,
+    skip_dunder=True,
+    include_descriptors=False,
+)
 
 
 __all__ = ["Any", "SenderRoomMixin"]

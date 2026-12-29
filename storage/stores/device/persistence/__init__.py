@@ -5,6 +5,7 @@ import time
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
 from ....backend import MatrixFolderDataStore
 
 
@@ -138,15 +139,7 @@ class MatrixDevicePersistenceMixin(
     """Persist and validate Matrix device information."""
 
 
-for _mixin in (
-    MatrixDevicePersistenceBackendMixin,
-    MatrixDevicePersistenceLoadMixin,
-    MatrixDevicePersistenceSaveMixin,
-    MatrixDevicePersistenceDeleteMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixDevicePersistenceMixin, _method_name, _method)
+copy_mixin_methods(MatrixDevicePersistenceMixin, MatrixDevicePersistenceBackendMixin, MatrixDevicePersistenceLoadMixin, MatrixDevicePersistenceSaveMixin, MatrixDevicePersistenceDeleteMixin)
 
 
 __all__ = [

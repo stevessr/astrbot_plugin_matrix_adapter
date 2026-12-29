@@ -9,6 +9,8 @@ import aiohttp
 
 from astrbot.api import logger
 
+from ........utils.utils.helpers import copy_mixin_methods
+
 
 class MediaDownloadAttemptErrorMixin:
     """Describe and record the terminal HTTP failure."""
@@ -164,15 +166,7 @@ class MediaDownloadAttemptMixin(MediaDownloadAttemptOrchestratorMixin):
     """Retry-and-breaker aware download attempts against one endpoint."""
 
 
-for _mixin in (
-    MediaDownloadAttemptOrchestratorMixin,
-    MediaDownloadAttemptErrorMixin,
-    MediaDownloadAttemptSuccessMixin,
-    MediaDownloadAttemptThrottleMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaDownloadAttemptMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadAttemptMixin, MediaDownloadAttemptOrchestratorMixin, MediaDownloadAttemptErrorMixin, MediaDownloadAttemptSuccessMixin, MediaDownloadAttemptThrottleMixin)
 
 
 __all__ = [

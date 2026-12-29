@@ -6,6 +6,7 @@ import asyncio
 from astrbot.api import logger
 
 from ......constants import M_ROOM_MEMBER, MEMBERSHIP_JOIN
+from ......utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixEventProcessorRoomMembersOrchestratorMixin:
@@ -138,15 +139,7 @@ class MatrixEventProcessorRoomMembersMixin(
     """Load and persist room members for dispatch."""
 
 
-for _mixin in (
-    MatrixEventProcessorRoomMembersOrchestratorMixin,
-    MatrixEventProcessorRoomMembersFetchMixin,
-    MatrixEventProcessorRoomMembersPersistMixin,
-    MatrixEventProcessorRoomMembersFallbackMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixEventProcessorRoomMembersMixin, _method_name, _method)
+copy_mixin_methods(MatrixEventProcessorRoomMembersMixin, MatrixEventProcessorRoomMembersOrchestratorMixin, MatrixEventProcessorRoomMembersFetchMixin, MatrixEventProcessorRoomMembersPersistMixin, MatrixEventProcessorRoomMembersFallbackMixin)
 
 
 __all__ = [

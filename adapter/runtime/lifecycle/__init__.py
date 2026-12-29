@@ -5,6 +5,7 @@ import asyncio
 from astrbot.api import logger
 
 from ....storage.paths import MatrixStoragePaths
+from ....utils.utils.helpers import copy_mixin_methods
 from .shutdown import MatrixAdapterRuntimeShutdownMixin
 from .startup import MatrixAdapterRuntimeStartupMixin
 
@@ -18,10 +19,7 @@ class MatrixAdapterRuntimeLifecycleMixin(
 
 
 # Preserve direct method attributes exposed by the former lifecycle mixin.
-for _mixin in (MatrixAdapterRuntimeStartupMixin, MatrixAdapterRuntimeShutdownMixin):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixAdapterRuntimeLifecycleMixin, _method_name, _method)
+copy_mixin_methods(MatrixAdapterRuntimeLifecycleMixin, MatrixAdapterRuntimeStartupMixin, MatrixAdapterRuntimeShutdownMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

@@ -6,6 +6,8 @@ from typing import Any
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
+
 
 class MatrixRoomMemberRecordsFieldsMixin:
     """Apply updated fields onto a room member record."""
@@ -213,17 +215,7 @@ class MatrixRoomMemberRecordsCoreMixin(MatrixRoomMemberRecordsUpsertMixin):
 
 
 
-for _mixin in (
-    MatrixRoomMemberRecordsUpsertMixin,
-    MatrixRoomMemberRecordsFieldsMixin,
-    MatrixRoomMemberRecordsLookupMixin,
-    MatrixRoomMemberRecordsPersistMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixRoomMemberRecordsCoreMixin, _method_name, _method)
+copy_mixin_methods(MatrixRoomMemberRecordsCoreMixin, MatrixRoomMemberRecordsUpsertMixin, MatrixRoomMemberRecordsFieldsMixin, MatrixRoomMemberRecordsLookupMixin, MatrixRoomMemberRecordsPersistMixin, skip_dunder=True)
 
 
 __all__ = [

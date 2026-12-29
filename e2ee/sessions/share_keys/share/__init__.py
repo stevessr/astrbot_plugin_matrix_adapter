@@ -5,6 +5,8 @@ import asyncio
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
+
 
 class E2EEManagerSessionShareKeysExistingMixin:
     """Share an existing outbound Megolm session to selected users."""
@@ -158,15 +160,7 @@ class E2EEManagerSessionShareKeysEntryMixin(
     """为选定成员准备并锁定房间密钥分发。"""
 
 
-for _mixin in (
-    E2EEManagerSessionShareKeysShareOrchestratorMixin,
-    E2EEManagerSessionShareKeysExistingMixin,
-    E2EEManagerSessionShareKeysMembersMixin,
-    E2EEManagerSessionShareKeysSessionMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerSessionShareKeysEntryMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerSessionShareKeysEntryMixin, E2EEManagerSessionShareKeysShareOrchestratorMixin, E2EEManagerSessionShareKeysExistingMixin, E2EEManagerSessionShareKeysMembersMixin, E2EEManagerSessionShareKeysSessionMixin)
 
 
 __all__ = [

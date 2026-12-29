@@ -1,5 +1,6 @@
 """Preparing self-verification QR codes for same-account peers."""
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .core import SASVerificationFlowQRPrepareOrchestratorMixin
 from .guard import SASVerificationFlowQRPrepareGuardMixin
 from .keys import SASVerificationFlowQRPrepareKeysMixin
@@ -19,16 +20,7 @@ class SASVerificationFlowQRPrepareMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    SASVerificationFlowQRPrepareOrchestratorMixin,
-    SASVerificationFlowQRPrepareGuardMixin,
-    SASVerificationFlowQRPrepareKeysMixin,
-    SASVerificationFlowQRPrepareModeMixin,
-    SASVerificationFlowQRPreparePayloadMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(SASVerificationFlowQRPrepareMixin, _method_name, _method)
+copy_mixin_methods(SASVerificationFlowQRPrepareMixin, SASVerificationFlowQRPrepareOrchestratorMixin, SASVerificationFlowQRPrepareGuardMixin, SASVerificationFlowQRPrepareKeysMixin, SASVerificationFlowQRPrepareModeMixin, SASVerificationFlowQRPreparePayloadMixin)
 
 
 __all__ = ["SASVerificationFlowQRPrepareMixin"]

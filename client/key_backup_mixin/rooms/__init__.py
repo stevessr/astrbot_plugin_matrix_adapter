@@ -6,6 +6,7 @@ Public symbols re-exported for backward compatibility.
 
 from typing import Any
 
+from ....utils.utils.helpers import copy_mixin_methods
 from ...path_utils import quote_path_segment
 
 
@@ -175,14 +176,7 @@ class KeyBackupRoomKeysMixin(
     """Room key backup key retrieval, storage, and deletion."""
 
 
-for _mixin in (
-    KeyBackupRoomKeysRetrievalMixin,
-    KeyBackupRoomKeysStorageMixin,
-    KeyBackupRoomKeysDeletionMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(KeyBackupRoomKeysMixin, _method_name, _method)
+copy_mixin_methods(KeyBackupRoomKeysMixin, KeyBackupRoomKeysRetrievalMixin, KeyBackupRoomKeysStorageMixin, KeyBackupRoomKeysDeletionMixin)
 
 
 __all__ = [

@@ -3,6 +3,7 @@
 
 from typing import Any
 
+from .....utils.utils.helpers import copy_mixin_methods
 from ....path_utils import quote_path_segment
 
 
@@ -115,13 +116,7 @@ class UserPowerLevelsMixin(
     """Power-level and role-management helpers."""
 
 
-for _mixin in (
-    UserPowerLevelEndpointMixin,
-    UserPowerLevelRoleMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(UserPowerLevelsMixin, _method_name, _method)
+copy_mixin_methods(UserPowerLevelsMixin, UserPowerLevelEndpointMixin, UserPowerLevelRoleMixin)
 
 
 __all__ = ["UserPowerLevelsMixin"]

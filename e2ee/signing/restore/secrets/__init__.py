@@ -10,6 +10,7 @@ from .....constants import (
     SECRET_CROSS_SIGNING_SELF_SIGNING,
     SECRET_CROSS_SIGNING_USER_SIGNING,
 )
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class CrossSigningRestoreSecretsReadMixin:
@@ -120,13 +121,7 @@ class CrossSigningRestoreSecretsMixin(
     """从 Secret Storage 恢复并写入交叉签名私钥。"""
 
 
-for _mixin in (
-    CrossSigningRestoreSecretsReadMixin,
-    CrossSigningRestoreSecretsWriteMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(CrossSigningRestoreSecretsMixin, _method_name, _method)
+copy_mixin_methods(CrossSigningRestoreSecretsMixin, CrossSigningRestoreSecretsReadMixin, CrossSigningRestoreSecretsWriteMixin)
 
 
 __all__ = [

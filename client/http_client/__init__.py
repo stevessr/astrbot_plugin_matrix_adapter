@@ -5,6 +5,7 @@ This package provides a modular HTTP client composed of the base client
 and specialized mixins for each Matrix API category.
 """
 
+
 from ..account_mixin import AccountMixin
 from ..auth import AuthMixin
 from ..base import MatrixAPIError, MatrixClientBase
@@ -23,7 +24,44 @@ from ..thirdparty_mixin import ThirdPartyMixin
 from ..user import UserMixin
 from ..voip_mixin import VoipMixin
 from ..widget_mixin import WidgetMixin
-from .composition import MatrixHTTPClient
+
+
+class MatrixHTTPClient(
+    MatrixClientBase,
+    # 必须排在 RoomMixin / MessageMixin 之前，才能拦截 send_message、
+    # get_event 与 room_messages，并让 super() 沿 MRO 落到真实实现上。
+    MessageOverrideMixin,
+    AccountMixin,
+    AuthMixin,
+    RoomMixin,
+    MessageMixin,
+    MediaMixin,
+    ProfileMixin,
+    DeviceMixin,
+    E2EEMixin,
+    KeyBackupMixin,
+    PushMixin,
+    TagsMixin,
+    ThirdPartyMixin,
+    WidgetMixin,
+    UserMixin,
+    VoipMixin,
+    DelayedEventsMixin,
+):
+    """
+    Complete Matrix HTTP client combining all API modules.
+
+    This class provides a full-featured Matrix client by combining
+    the base HTTP functionality with specialized mixins for different
+    API categories.
+
+    Usage:
+        client = MatrixHTTPClient("https://matrix.example.com")
+        await client.login_password("@user:example.com", "password")
+        await client.send_room_message("!room:example.com", "Hello!")
+        await client.close()
+    """
+
 
 __all__ = [
     "MatrixHTTPClient",

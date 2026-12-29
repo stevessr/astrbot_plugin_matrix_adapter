@@ -2,6 +2,7 @@
 
 from astrbot.api import logger
 
+from ....utils.utils.helpers import copy_mixin_methods
 from .events import MatrixUtilsReactionEventsMixin
 from .keys import MatrixUtilsReactionKeysMixin
 from .platform import MatrixUtilsReactionPlatformMixin
@@ -19,15 +20,7 @@ class MatrixUtilsReactionMixin(
 
 
 # Preserve direct staticmethod attributes exposed by the former monolithic mixin.
-for _mixin in (
-    MatrixUtilsReactionPlatformMixin,
-    MatrixUtilsReactionKeysMixin,
-    MatrixUtilsReactionEventsMixin,
-    MatrixUtilsReactionSendMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixUtilsReactionMixin, _method_name, _method)
+copy_mixin_methods(MatrixUtilsReactionMixin, MatrixUtilsReactionPlatformMixin, MatrixUtilsReactionKeysMixin, MatrixUtilsReactionEventsMixin, MatrixUtilsReactionSendMixin)
 
 
 __all__ = [

@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .core import MediaDownloadThumbnailCoreMixin
 from .transfer import MediaDownloadThumbnailTransferMixin
 
@@ -15,13 +16,7 @@ class MediaDownloadThumbnailMixin(
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _mixin in (
-    MediaDownloadThumbnailCoreMixin,
-    MediaDownloadThumbnailTransferMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaDownloadThumbnailMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadThumbnailMixin, MediaDownloadThumbnailCoreMixin, MediaDownloadThumbnailTransferMixin)
 
 
 __all__ = [

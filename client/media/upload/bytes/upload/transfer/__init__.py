@@ -1,5 +1,6 @@
 """Byte-buffer Matrix media upload transfer with retry and async upload."""
 
+from .......utils.utils.helpers import copy_mixin_methods
 from .core import MediaUploadBytesTransferCoreMixin
 from .request import MediaUploadBytesRequestMixin
 from .result import MediaUploadBytesResultMixin
@@ -13,16 +14,7 @@ class MediaUploadBytesTransferMixin(
 
 
 # Preserve direct method attributes expected by parent mixins.
-for _mixin in (
-    MediaUploadBytesTransferCoreMixin,
-    MediaUploadBytesRequestMixin,
-    MediaUploadBytesResultMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaUploadBytesTransferMixin, _method_name, _method)
+copy_mixin_methods(MediaUploadBytesTransferMixin, MediaUploadBytesTransferCoreMixin, MediaUploadBytesRequestMixin, MediaUploadBytesResultMixin, skip_dunder=True)
 
 
 __all__ = [

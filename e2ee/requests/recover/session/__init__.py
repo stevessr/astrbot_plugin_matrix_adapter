@@ -15,6 +15,7 @@ from .....constants import (
     PREFIX_ED25519,
     SIGNED_CURVE25519,
 )
+from .....utils.utils.helpers import copy_mixin_methods
 from ....constants import DEFAULT_OLM_RECOVERY_RETRY_SEC, M_DUMMY
 
 
@@ -160,13 +161,7 @@ class E2EEManagerRequestsSessionMixin(
     """主动建立新的 Olm 会话并跟踪恢复节流。"""
 
 
-for _mixin in (
-    E2EEManagerRequestsSessionCoreMixin,
-    E2EEManagerRequestsSessionEstablishMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerRequestsSessionMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerRequestsSessionMixin, E2EEManagerRequestsSessionCoreMixin, E2EEManagerRequestsSessionEstablishMixin)
 
 
 __all__ = [

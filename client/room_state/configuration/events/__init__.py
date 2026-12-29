@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .access import RoomStateAccessMixin
 from .aliases import RoomStateAliasesMixin
 from .identity import RoomStateIdentityMixin
@@ -17,14 +18,7 @@ class RoomStateEventsMixin(
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _mixin in (
-    RoomStateIdentityMixin,
-    RoomStateAccessMixin,
-    RoomStateAliasesMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(RoomStateEventsMixin, _method_name, _method)
+copy_mixin_methods(RoomStateEventsMixin, RoomStateIdentityMixin, RoomStateAccessMixin, RoomStateAliasesMixin)
 
 
 __all__ = [

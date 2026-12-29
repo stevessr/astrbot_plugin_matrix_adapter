@@ -4,6 +4,7 @@ from typing import Any
 
 from astrbot.api import logger
 
+from ....utils.utils.helpers import copy_mixin_methods
 from ...path_utils import quote_path_segment
 from .creation import UserRoomCreationMixin
 from .mutual import UserMutualRoomsMixin
@@ -15,10 +16,7 @@ class UserRoomMixin(UserMutualRoomsMixin, UserRoomCreationMixin):
 
 
 # Preserve direct methods exposed by the former rooms mixin.
-for _mixin in (UserMutualRoomsMixin, UserRoomCreationMixin):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(UserRoomMixin, _method_name, _method)
+copy_mixin_methods(UserRoomMixin, UserMutualRoomsMixin, UserRoomCreationMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .core import MediaUploadBytesCoreMixin
 from .transfer import MediaUploadBytesTransferMixin
 
@@ -15,13 +16,7 @@ class MediaUploadBytesOperationMixin(
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _mixin in (
-    MediaUploadBytesCoreMixin,
-    MediaUploadBytesTransferMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaUploadBytesOperationMixin, _method_name, _method)
+copy_mixin_methods(MediaUploadBytesOperationMixin, MediaUploadBytesCoreMixin, MediaUploadBytesTransferMixin)
 
 
 __all__ = [

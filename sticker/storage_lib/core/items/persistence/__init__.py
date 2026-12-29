@@ -7,6 +7,7 @@ import anyio
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .....component import Sticker
 from ....meta import StickerMeta
 
@@ -168,15 +169,7 @@ class StickerStoragePersistenceMixin(StickerStoragePersistenceOrchestratorMixin)
     """Save sticker bytes and update storage metadata."""
 
 
-for _mixin in (
-    StickerStoragePersistenceOrchestratorMixin,
-    StickerStoragePersistenceUpdateMixin,
-    StickerStoragePersistenceFetchMixin,
-    StickerStoragePersistenceDimensionsMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(StickerStoragePersistenceMixin, _method_name, _method)
+copy_mixin_methods(StickerStoragePersistenceMixin, StickerStoragePersistenceOrchestratorMixin, StickerStoragePersistenceUpdateMixin, StickerStoragePersistenceFetchMixin, StickerStoragePersistenceDimensionsMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

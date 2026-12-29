@@ -10,6 +10,7 @@ from ......constants import (
     DEHYDRATED_DEVICE_EVENT,
     MSC2697_DEHYDRATED_DEVICE_EVENT,
 )
+from ......utils.utils.helpers import copy_mixin_methods
 from .....backup.crypto_utils import _decode_recovery_key
 
 
@@ -158,15 +159,7 @@ class KeyBackupSSSSStorageExtractionMixin(
     """Extract the backup key from decrypted dehydrated-device data."""
 
 
-for _mixin in (
-    KeyBackupSSSSStorageExtractionOrchestratorMixin,
-    KeyBackupSSSSStorageDeviceDataMixin,
-    KeyBackupSSSSStorageDecryptDeviceMixin,
-    KeyBackupSSSSStorageKeyExtractMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(KeyBackupSSSSStorageExtractionMixin, _method_name, _method)
+copy_mixin_methods(KeyBackupSSSSStorageExtractionMixin, KeyBackupSSSSStorageExtractionOrchestratorMixin, KeyBackupSSSSStorageDeviceDataMixin, KeyBackupSSSSStorageDecryptDeviceMixin, KeyBackupSSSSStorageKeyExtractMixin)
 
 
 __all__ = [

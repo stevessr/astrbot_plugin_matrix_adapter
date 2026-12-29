@@ -4,6 +4,8 @@
 import copy
 from typing import Any
 
+from ......utils.utils.helpers import copy_mixin_methods
+
 
 class CryptoStoreMegolmInboundMetadataNormalizeMixin:
     """Normalize provenance fields for inbound megolm sessions."""
@@ -158,18 +160,7 @@ class CryptoStoreMegolmInboundSessionsMetadataMixin(
     """Megolm inbound-session provenance and metadata storage."""
 
 
-for _mixin in (
-    CryptoStoreMegolmInboundMetadataSaveMixin,
-    CryptoStoreMegolmInboundMetadataQueryMixin,
-    CryptoStoreMegolmInboundMetadataNormalizeMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(
-                CryptoStoreMegolmInboundSessionsMetadataMixin,
-                _method_name,
-                _method,
-            )
+copy_mixin_methods(CryptoStoreMegolmInboundSessionsMetadataMixin, CryptoStoreMegolmInboundMetadataSaveMixin, CryptoStoreMegolmInboundMetadataQueryMixin, CryptoStoreMegolmInboundMetadataNormalizeMixin)
 
 
 __all__ = ["CryptoStoreMegolmInboundSessionsMetadataMixin"]

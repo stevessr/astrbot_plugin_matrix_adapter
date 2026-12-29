@@ -10,6 +10,7 @@ import time
 from astrbot.api import logger
 
 from .....constants import M_ROOM_KEY_REQUEST, MEGOLM_ALGO
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class E2EEManagerRequestsRoomKeyCancelMixin:
@@ -181,14 +182,7 @@ class E2EEManagerRequestsRoomKeyMixin(
     """发送、节流和取消 m.room_key_request。"""
 
 
-for _mixin in (
-    E2EEManagerRequestsRoomKeyCoreMixin,
-    E2EEManagerRequestsRoomKeyThrottleMixin,
-    E2EEManagerRequestsRoomKeyCancelMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerRequestsRoomKeyMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerRequestsRoomKeyMixin, E2EEManagerRequestsRoomKeyCoreMixin, E2EEManagerRequestsRoomKeyThrottleMixin, E2EEManagerRequestsRoomKeyCancelMixin)
 
 
 __all__ = [

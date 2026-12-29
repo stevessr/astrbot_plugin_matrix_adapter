@@ -8,6 +8,7 @@ import aiohttp
 from astrbot.api import logger
 
 from .......constants import HTTP_ERROR_STATUS_400
+from .......utils.utils.helpers import copy_mixin_methods
 
 
 class MatrixHTTPTransportSetupMixin:
@@ -183,16 +184,7 @@ class MatrixHTTPTransportCoreMixin(MatrixHTTPTransportRequestMixin):
 
 
 
-for _mixin in (
-    MatrixHTTPTransportRequestMixin,
-    MatrixHTTPTransportSetupMixin,
-    MatrixHTTPTransportStatusMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixHTTPTransportCoreMixin, _method_name, _method)
+copy_mixin_methods(MatrixHTTPTransportCoreMixin, MatrixHTTPTransportRequestMixin, MatrixHTTPTransportSetupMixin, MatrixHTTPTransportStatusMixin, skip_dunder=True)
 
 
 __all__ = [

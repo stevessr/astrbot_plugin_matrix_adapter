@@ -3,6 +3,8 @@
 
 from typing import Any
 
+from ....utils.utils.helpers import copy_mixin_methods
+
 
 class WidgetAddMixin:
     """Create room widgets."""
@@ -136,14 +138,7 @@ class WidgetOperationsMixin(
     """Create, remove, and update room widgets."""
 
 
-for _mixin in (
-    WidgetAddMixin,
-    WidgetRemoveMixin,
-    WidgetUpdateMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(WidgetOperationsMixin, _method_name, _method)
+copy_mixin_methods(WidgetOperationsMixin, WidgetAddMixin, WidgetRemoveMixin, WidgetUpdateMixin)
 
 
 __all__ = [

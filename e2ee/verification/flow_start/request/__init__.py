@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .core import SASVerificationFlowRequestCoreMixin
 from .dispatch import SASVerificationFlowRequestDispatchMixin
 from .keys import SASVerificationFlowRequestKeysMixin
@@ -18,14 +19,7 @@ class SASVerificationFlowRequestMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    SASVerificationFlowRequestCoreMixin,
-    SASVerificationFlowRequestKeysMixin,
-    SASVerificationFlowRequestDispatchMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(SASVerificationFlowRequestMixin, _method_name, _method)
+copy_mixin_methods(SASVerificationFlowRequestMixin, SASVerificationFlowRequestCoreMixin, SASVerificationFlowRequestKeysMixin, SASVerificationFlowRequestDispatchMixin)
 
 
 __all__ = [

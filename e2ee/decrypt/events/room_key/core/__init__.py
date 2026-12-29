@@ -1,5 +1,6 @@
 """m.room_key event handling orchestration (Megolm session import)."""
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .backup import E2EEManagerDecryptRoomKeyBackupMixin
 from .core import E2EEManagerDecryptRoomKeyOrchestratorMixin
 from .prepare import E2EEManagerDecryptRoomKeyPrepareMixin
@@ -18,16 +19,7 @@ class E2EEManagerDecryptRoomKeyCoreMixin(
 
 
 # Preserve direct method attributes expected by parent-package __dict__ lookups.
-for _mixin in (
-    E2EEManagerDecryptRoomKeyBackupMixin,
-    E2EEManagerDecryptRoomKeyImportMixin,
-    E2EEManagerDecryptRoomKeyOrchestratorMixin,
-    E2EEManagerDecryptRoomKeyPrepareMixin,
-    E2EEManagerDecryptRoomKeyValidateMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerDecryptRoomKeyCoreMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerDecryptRoomKeyCoreMixin, E2EEManagerDecryptRoomKeyBackupMixin, E2EEManagerDecryptRoomKeyImportMixin, E2EEManagerDecryptRoomKeyOrchestratorMixin, E2EEManagerDecryptRoomKeyPrepareMixin, E2EEManagerDecryptRoomKeyValidateMixin)
 
 
 __all__ = [

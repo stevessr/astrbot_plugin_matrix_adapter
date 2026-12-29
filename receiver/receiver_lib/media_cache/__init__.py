@@ -8,6 +8,7 @@ from astrbot.api import logger  # noqa: F401
 
 from ....config.plugin import get_plugin_config  # noqa: F401
 from ....utils.media_cache_index import MediaCacheIndexStore  # noqa: F401
+from ....utils.utils.helpers import copy_mixin_methods
 from .index import MatrixReceiverMediaCacheOperationsMixin
 
 
@@ -17,9 +18,12 @@ class MatrixReceiverMediaCacheMixin(MatrixReceiverMediaCacheOperationsMixin):
 
 
 # Preserve direct method attributes exposed by the former mixin.
-for _method_name, _method in MatrixReceiverMediaCacheOperationsMixin.__dict__.items():
-    if callable(_method) and not _method_name.startswith("__"):
-        setattr(MatrixReceiverMediaCacheMixin, _method_name, _method)
+copy_mixin_methods(
+    MatrixReceiverMediaCacheMixin,
+    MatrixReceiverMediaCacheOperationsMixin,
+    skip_dunder=True,
+    include_descriptors=False,
+)
 
 
 __all__ = [

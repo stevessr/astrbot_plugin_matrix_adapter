@@ -3,6 +3,7 @@
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .....constants import SUPPORTED_SECRET_NAMES
 
 
@@ -185,16 +186,7 @@ class E2EEManagerSecretsRequestCoreMixin(
     """处理设备间秘密共享请求。"""
 
 
-for _mixin in (
-    E2EEManagerSecretsRequestOrchestratorMixin,
-    E2EEManagerSecretsRequestGuardMixin,
-    E2EEManagerSecretsRequestParseMixin,
-    E2EEManagerSecretsRequestVerifyMixin,
-    E2EEManagerSecretsRequestShareMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerSecretsRequestCoreMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerSecretsRequestCoreMixin, E2EEManagerSecretsRequestOrchestratorMixin, E2EEManagerSecretsRequestGuardMixin, E2EEManagerSecretsRequestParseMixin, E2EEManagerSecretsRequestVerifyMixin, E2EEManagerSecretsRequestShareMixin)
 
 
 __all__ = ["E2EEManagerSecretsRequestCoreMixin"]

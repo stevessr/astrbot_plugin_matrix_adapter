@@ -7,6 +7,7 @@ Public symbols re-exported for backward compatibility.
 from astrbot.api import logger
 
 from .....constants import PREFIX_CURVE25519, PREFIX_ED25519
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class E2EEManagerSessionShareEventsDevicesCoreMixin:
@@ -181,14 +182,7 @@ class E2EEManagerSessionShareEventsDevicesMixin(
     """处理设备列表增删与房间密钥缓存更新。"""
 
 
-for _mixin in (
-    E2EEManagerSessionShareEventsDevicesCoreMixin,
-    E2EEManagerSessionShareEventsDevicesRefreshMixin,
-    E2EEManagerSessionShareEventsDevicesRoomsMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerSessionShareEventsDevicesMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerSessionShareEventsDevicesMixin, E2EEManagerSessionShareEventsDevicesCoreMixin, E2EEManagerSessionShareEventsDevicesRefreshMixin, E2EEManagerSessionShareEventsDevicesRoomsMixin)
 
 
 __all__ = [

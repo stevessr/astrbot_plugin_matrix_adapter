@@ -9,6 +9,8 @@ import aiohttp
 
 from astrbot.api import logger
 
+from .......utils.utils.helpers import copy_mixin_methods
+
 
 class MediaDownloadThumbnailAttemptMixin:
     """Download one thumbnail endpoint with retry handling."""
@@ -148,14 +150,7 @@ class MediaDownloadThumbnailFallbackMixin(
     """Retry media downloads through thumbnail endpoints."""
 
 
-for _mixin in (
-    MediaDownloadThumbnailFallbackOrchestratorMixin,
-    MediaDownloadThumbnailAttemptMixin,
-    MediaDownloadThumbnailEndpointMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaDownloadThumbnailFallbackMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadThumbnailFallbackMixin, MediaDownloadThumbnailFallbackOrchestratorMixin, MediaDownloadThumbnailAttemptMixin, MediaDownloadThumbnailEndpointMixin)
 
 
 __all__ = [

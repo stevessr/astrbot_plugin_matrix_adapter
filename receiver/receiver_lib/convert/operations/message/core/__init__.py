@@ -12,6 +12,7 @@ from .......client.event_types import MatrixRoom
 from .......config.plugin import get_plugin_config
 from .......constants import MSGTYPE_AUDIO, MSGTYPE_REDACTION, REL_TYPE_THREAD
 from .......utils.utils import MatrixUtils
+from .......utils.utils.helpers import copy_mixin_methods
 from ......events.audio.caption import audio_caption_content
 
 
@@ -164,15 +165,7 @@ class MatrixReceiverMessageConvertCoreMixin(
     """Convert Matrix message events to AstrBot messages."""
 
 
-for _mixin in (
-    MatrixReceiverMessageConvertOrchestratorMixin,
-    MatrixReceiverMessageConvertParseMixin,
-    MatrixReceiverMessageConvertSenderMixin,
-    MatrixReceiverMessageConvertTypeMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixReceiverMessageConvertCoreMixin, _method_name, _method)
+copy_mixin_methods(MatrixReceiverMessageConvertCoreMixin, MatrixReceiverMessageConvertOrchestratorMixin, MatrixReceiverMessageConvertParseMixin, MatrixReceiverMessageConvertSenderMixin, MatrixReceiverMessageConvertTypeMixin)
 
 
 __all__ = [

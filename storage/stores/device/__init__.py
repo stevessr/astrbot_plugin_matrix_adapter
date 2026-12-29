@@ -8,6 +8,7 @@ from pathlib import Path
 from astrbot.api import logger
 
 from ....config.plugin import get_plugin_config
+from ....utils.utils.helpers import copy_mixin_methods
 from ...backend import MatrixFolderDataStore, build_folder_namespace
 from .identity import MatrixDeviceIdentityMixin
 from .persistence import MatrixDevicePersistenceMixin
@@ -69,10 +70,7 @@ class MatrixDeviceManager(
 
 
 # Preserve direct method attributes exposed by the former monolithic module.
-for _mixin in (MatrixDevicePersistenceMixin, MatrixDeviceIdentityMixin):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixDeviceManager, _method_name, _method)
+copy_mixin_methods(MatrixDeviceManager, MatrixDevicePersistenceMixin, MatrixDeviceIdentityMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

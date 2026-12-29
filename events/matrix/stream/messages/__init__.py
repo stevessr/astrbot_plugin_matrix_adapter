@@ -20,6 +20,7 @@ from .....sender.event_send.crypto import (
     send_message_plain,
 )
 from .....utils.markdown_utils import markdown_to_html
+from .....utils.utils.helpers import copy_mixin_methods
 from ... import core as _matrix_event_module
 from .relations import MatrixPlatformEventMessagesRelationsMixin
 from .sending import MatrixPlatformEventMessagesSendingMixin
@@ -34,13 +35,7 @@ class MatrixPlatformEventMessagesMixin(
 
 
 # Preserve direct methods exposed by the former messages mixin.
-for _mixin in (
-    MatrixPlatformEventMessagesRelationsMixin,
-    MatrixPlatformEventMessagesSendingMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixPlatformEventMessagesMixin, _method_name, _method)
+copy_mixin_methods(MatrixPlatformEventMessagesMixin, MatrixPlatformEventMessagesRelationsMixin, MatrixPlatformEventMessagesSendingMixin)
 
 
 __all__ = [

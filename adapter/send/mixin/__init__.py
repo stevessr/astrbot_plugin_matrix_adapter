@@ -1,5 +1,6 @@
 """Session-oriented Matrix adapter send operations."""
 
+from ....utils.utils.helpers import copy_mixin_methods
 from .config import _get_plugin_config
 from .context import MatrixAdapterSendContextMixin
 from .core import MatrixAdapterSendCoreMixin
@@ -13,17 +14,7 @@ class MatrixAdapterSendMixin(MatrixAdapterSendCoreMixin):
 
 
 # Preserve direct method attributes expected by parent mixins.
-for _mixin in (
-    MatrixAdapterSendCoreMixin,
-    MatrixAdapterSendContextMixin,
-    MatrixAdapterSendDeliveryMixin,
-    MatrixAdapterSendTypingMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if _method_name.startswith("__"):
-            continue
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixAdapterSendMixin, _method_name, _method)
+copy_mixin_methods(MatrixAdapterSendMixin, MatrixAdapterSendCoreMixin, MatrixAdapterSendContextMixin, MatrixAdapterSendDeliveryMixin, MatrixAdapterSendTypingMixin, skip_dunder=True)
 
 
 __all__ = ["MatrixAdapterSendMixin", "_get_plugin_config"]

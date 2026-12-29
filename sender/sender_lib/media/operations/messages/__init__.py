@@ -5,6 +5,7 @@ from typing import Any
 from astrbot.api.event import MessageChain
 from astrbot.api.message_components import Record, Video
 
+from ......utils.utils.helpers import copy_mixin_methods
 from .core import SenderMediaCoreMixin
 from .custom import SenderMediaCustomMixin
 from .status import SenderMediaStatusMixin
@@ -19,14 +20,7 @@ class SenderMediaMessagesMixin(
 
 
 
-for _mixin in (
-    SenderMediaCoreMixin,
-    SenderMediaCustomMixin,
-    SenderMediaStatusMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(SenderMediaMessagesMixin, _method_name, _method)
+copy_mixin_methods(SenderMediaMessagesMixin, SenderMediaCoreMixin, SenderMediaCustomMixin, SenderMediaStatusMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = ["Any", "MessageChain", "Record", "SenderMediaMessagesMixin", "Video"]

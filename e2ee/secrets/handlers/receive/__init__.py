@@ -14,6 +14,7 @@ from .....constants import (
     SECRET_CROSS_SIGNING_USER_SIGNING,
     SECRET_MEGOLM_BACKUP_V1,
 )
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class E2EEManagerSecretsReceiveCoreMixin:
@@ -172,13 +173,7 @@ class E2EEManagerSecretsReceiveMixin(
     """接收并处理设备间共享秘密。"""
 
 
-for _mixin in (
-    E2EEManagerSecretsReceiveCoreMixin,
-    E2EEManagerSecretsReceiveStoreMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerSecretsReceiveMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerSecretsReceiveMixin, E2EEManagerSecretsReceiveCoreMixin, E2EEManagerSecretsReceiveStoreMixin)
 
 
 __all__ = [

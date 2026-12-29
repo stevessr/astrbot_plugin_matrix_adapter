@@ -28,6 +28,7 @@ from .....constants import (
     REL_TYPE_THREAD,
 )
 from .....utils.utils import MatrixUtils
+from .....utils.utils.helpers import copy_mixin_methods
 from ....events import (
     BEACON_EVENT_TYPES,
     ROOM_STATE_HANDLERS,
@@ -54,13 +55,7 @@ class MatrixReceiverConvertOperationsMixin(
 
 
 
-for _mixin in (
-    MatrixReceiverMessageConvertMixin,
-    MatrixReceiverSystemConvertMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixReceiverConvertOperationsMixin, _method_name, _method)
+copy_mixin_methods(MatrixReceiverConvertOperationsMixin, MatrixReceiverMessageConvertMixin, MatrixReceiverSystemConvertMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

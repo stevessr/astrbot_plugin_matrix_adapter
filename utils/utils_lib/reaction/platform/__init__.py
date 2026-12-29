@@ -3,6 +3,8 @@
 
 from astrbot.api import logger
 
+from .....utils.utils.helpers import copy_mixin_methods
+
 
 class MatrixUtilsReactionPlatformInstancesMixin:
     """Iterate Matrix platform instances."""
@@ -133,14 +135,7 @@ class MatrixUtilsReactionPlatformMixin(
     """Find Matrix platform, client, and E2EE instances."""
 
 
-for _mixin in (
-    MatrixUtilsReactionPlatformInstancesMixin,
-    MatrixUtilsReactionPlatformSelectionMixin,
-    MatrixUtilsReactionPlatformAccessMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MatrixUtilsReactionPlatformMixin, _method_name, _method)
+copy_mixin_methods(MatrixUtilsReactionPlatformMixin, MatrixUtilsReactionPlatformInstancesMixin, MatrixUtilsReactionPlatformSelectionMixin, MatrixUtilsReactionPlatformAccessMixin)
 
 
 __all__ = [

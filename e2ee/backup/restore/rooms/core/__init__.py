@@ -5,6 +5,7 @@ import time
 
 from astrbot.api import logger
 
+from ......utils.utils.helpers import copy_mixin_methods
 from ....crypto_utils import (
     VODOZEMAC_PK_AVAILABLE as _DEFAULT_VODOZEMAC_PK_AVAILABLE,
 )
@@ -155,15 +156,7 @@ class KeyBackupRoomKeysRestoreCoreMixin(
     """从密钥备份恢复房间会话。"""
 
 
-for _mixin in (
-    KeyBackupRoomKeysRestoreOrchestratorMixin,
-    KeyBackupRoomKeysRestoreKeyMixin,
-    KeyBackupRoomKeysRestoreDecryptionMixin,
-    KeyBackupRoomKeysRestoreSessionsMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(KeyBackupRoomKeysRestoreCoreMixin, _method_name, _method)
+copy_mixin_methods(KeyBackupRoomKeysRestoreCoreMixin, KeyBackupRoomKeysRestoreOrchestratorMixin, KeyBackupRoomKeysRestoreKeyMixin, KeyBackupRoomKeysRestoreDecryptionMixin, KeyBackupRoomKeysRestoreSessionsMixin)
 
 
 __all__ = [

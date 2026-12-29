@@ -9,6 +9,7 @@ from astrbot.api import logger
 from astrbot.api.star import StarTools
 
 from ....config.plugin import get_plugin_config
+from ....utils.utils.helpers import copy_mixin_methods
 from ...backend import MatrixFolderDataStore
 from ...paths import MatrixStoragePaths
 
@@ -128,14 +129,7 @@ class MatrixUserStore(
         self._store = self._build_store()
 
 
-for _mixin in (
-    MatrixUserStorageMixin,
-    MatrixUserCacheMixin,
-    MatrixUserProfileMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if callable(_method) and not _method_name.startswith("__"):
-            setattr(MatrixUserStore, _method_name, _method)
+copy_mixin_methods(MatrixUserStore, MatrixUserStorageMixin, MatrixUserCacheMixin, MatrixUserProfileMixin, skip_dunder=True, include_descriptors=False)
 
 
 __all__ = [

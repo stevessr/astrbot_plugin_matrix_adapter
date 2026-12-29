@@ -6,6 +6,7 @@ import json
 from astrbot.api import logger
 
 from .....constants import MEGOLM_ALGO
+from .....utils.utils.helpers import copy_mixin_methods
 
 
 class KeyBackupUploadSessionOrchestratorMixin:
@@ -137,14 +138,7 @@ class KeyBackupUploadSessionMixin(
     """上传单个房间会话密钥并处理接口回退。"""
 
 
-for _mixin in (
-    KeyBackupUploadSessionOrchestratorMixin,
-    KeyBackupUploadSessionFallbackMixin,
-    KeyBackupUploadSessionGuardMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(KeyBackupUploadSessionMixin, _method_name, _method)
+copy_mixin_methods(KeyBackupUploadSessionMixin, KeyBackupUploadSessionOrchestratorMixin, KeyBackupUploadSessionFallbackMixin, KeyBackupUploadSessionGuardMixin)
 
 
 __all__ = [

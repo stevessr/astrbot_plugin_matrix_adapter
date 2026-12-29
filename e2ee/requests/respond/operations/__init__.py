@@ -3,6 +3,7 @@
 Public symbols re-exported for backward compatibility.
 """
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .core import E2EEManagerRequestsRespondCoreMixin
 from .export import E2EEManagerRequestsRespondExportMixin
 from .forward import E2EEManagerRequestsRespondForwardMixin
@@ -22,16 +23,7 @@ class E2EEManagerRequestsRespondOperationsMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    E2EEManagerRequestsRespondCoreMixin,
-    E2EEManagerRequestsRespondVerifyMixin,
-    E2EEManagerRequestsRespondExportMixin,
-    E2EEManagerRequestsRespondProvenanceMixin,
-    E2EEManagerRequestsRespondForwardMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerRequestsRespondOperationsMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerRequestsRespondOperationsMixin, E2EEManagerRequestsRespondCoreMixin, E2EEManagerRequestsRespondVerifyMixin, E2EEManagerRequestsRespondExportMixin, E2EEManagerRequestsRespondProvenanceMixin, E2EEManagerRequestsRespondForwardMixin)
 
 
 __all__ = [

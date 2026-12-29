@@ -1,5 +1,6 @@
 """Direct-message and general room creation operations."""
 
+from .....utils.utils.helpers import copy_mixin_methods
 from .dm import UserRoomCreationDirectMixin
 from .general import UserRoomCreationGeneralMixin
 
@@ -13,13 +14,7 @@ class UserRoomCreationMixin(
 
 # Preserve direct method attributes exposed by the former flat mixin:
 # callers use Mixin.__dict__ lookups, which miss inherited methods.
-for _mixin in (
-    UserRoomCreationDirectMixin,
-    UserRoomCreationGeneralMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(UserRoomCreationMixin, _method_name, _method)
+copy_mixin_methods(UserRoomCreationMixin, UserRoomCreationDirectMixin, UserRoomCreationGeneralMixin)
 
 
 __all__ = ["UserRoomCreationMixin"]

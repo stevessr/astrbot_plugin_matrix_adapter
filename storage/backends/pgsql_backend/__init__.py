@@ -4,6 +4,7 @@ PostgreSQL storage backend.
 
 from __future__ import annotations
 
+from ....utils.utils.helpers import copy_mixin_methods
 from .connection import PgSQLBackendConnectionMixin
 from .read import PgSQLBackendReadMixin
 from .table import PgSQLBackendTableMixin
@@ -21,15 +22,7 @@ class PgSQLBackend(
 
 # Preserve direct method attributes expected by callers using
 # PgSQLBackend.__dict__ lookups.
-for _mixin in (
-    PgSQLBackendConnectionMixin,
-    PgSQLBackendTableMixin,
-    PgSQLBackendReadMixin,
-    PgSQLBackendWriteMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(PgSQLBackend, _method_name, _method)
+copy_mixin_methods(PgSQLBackend, PgSQLBackendConnectionMixin, PgSQLBackendTableMixin, PgSQLBackendReadMixin, PgSQLBackendWriteMixin)
 
 
 __all__ = ["PgSQLBackend"]

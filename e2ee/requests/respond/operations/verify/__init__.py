@@ -4,6 +4,7 @@
 from astrbot.api import logger
 
 from ......constants import PREFIX_CURVE25519, PREFIX_ED25519
+from ......utils.utils.helpers import copy_mixin_methods
 from .....constants import (
     WITHHELD_UNAUTHORISED,
     WITHHELD_UNAVAILABLE,
@@ -127,13 +128,7 @@ class E2EEManagerRequestsRespondVerifyMixin(
     """Verify a requesting device and load its identity keys."""
 
 
-for _mixin in (
-    E2EEManagerRequestsRespondVerifyOrchestratorMixin,
-    E2EEManagerRequestsRespondIdentityMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(E2EEManagerRequestsRespondVerifyMixin, _method_name, _method)
+copy_mixin_methods(E2EEManagerRequestsRespondVerifyMixin, E2EEManagerRequestsRespondVerifyOrchestratorMixin, E2EEManagerRequestsRespondIdentityMixin)
 
 
 __all__ = [

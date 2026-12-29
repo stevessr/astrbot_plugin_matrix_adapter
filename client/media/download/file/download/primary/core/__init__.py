@@ -5,6 +5,7 @@ from pathlib import Path
 
 from astrbot.api import logger
 
+from ........utils.utils.helpers import copy_mixin_methods
 from .......path_utils import quote_path_segment
 
 
@@ -180,15 +181,7 @@ class MediaDownloadPrimaryCoreMixin(
     """Download full-size media from Matrix."""
 
 
-for _mixin in (
-    MediaDownloadPrimaryOrchestratorMixin,
-    MediaDownloadPrimarySetupMixin,
-    MediaDownloadPrimaryEndpointMixin,
-    MediaDownloadPrimaryAttemptMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(MediaDownloadPrimaryCoreMixin, _method_name, _method)
+copy_mixin_methods(MediaDownloadPrimaryCoreMixin, MediaDownloadPrimaryOrchestratorMixin, MediaDownloadPrimarySetupMixin, MediaDownloadPrimaryEndpointMixin, MediaDownloadPrimaryAttemptMixin)
 
 
 __all__ = [

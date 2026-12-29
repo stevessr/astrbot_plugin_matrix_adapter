@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 
+from ......utils.utils.helpers import copy_mixin_methods
 from ....types import (
     AnyOlmMessage,
     Curve25519PublicKey,
@@ -111,14 +112,7 @@ class OlmMachineMessageDecryptionMixin(
     """解密 Olm 消息并从 PreKey 消息创建入站会话。"""
 
 
-for _mixin in (
-    OlmMachineMessageDecryptionCoreMixin,
-    OlmMachineMessageDecryptionSessionsMixin,
-    OlmMachineMessageDecryptionPreKeyMixin,
-):
-    for _method_name, _method in _mixin.__dict__.items():
-        if isinstance(_method, (staticmethod, classmethod)) or callable(_method):
-            setattr(OlmMachineMessageDecryptionMixin, _method_name, _method)
+copy_mixin_methods(OlmMachineMessageDecryptionMixin, OlmMachineMessageDecryptionCoreMixin, OlmMachineMessageDecryptionSessionsMixin, OlmMachineMessageDecryptionPreKeyMixin)
 
 
 __all__ = [
