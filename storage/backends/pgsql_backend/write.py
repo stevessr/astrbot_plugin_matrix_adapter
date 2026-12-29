@@ -20,9 +20,8 @@ class PgSQLBackendWriteMixin:
             """
         ).format(self._table_sql())
         payload = json.dumps(data, ensure_ascii=False)
-        with self._conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(query, (record_key, payload))
+        with self._conn() as conn, conn.cursor() as cur:
+            cur.execute(query, (record_key, payload))
 
     def delete(self, record_key: str) -> None:
         from psycopg import sql
@@ -30,9 +29,8 @@ class PgSQLBackendWriteMixin:
         query = sql.SQL("DELETE FROM {} WHERE record_key = %s").format(
             self._table_sql()
         )
-        with self._conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(query, (record_key,))
+        with self._conn() as conn, conn.cursor() as cur:
+            cur.execute(query, (record_key,))
 
 
 __all__ = ["PgSQLBackendWriteMixin"]

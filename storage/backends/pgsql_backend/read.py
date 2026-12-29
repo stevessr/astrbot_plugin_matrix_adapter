@@ -16,10 +16,9 @@ class PgSQLBackendReadMixin:
             self._table_sql()
         )
         try:
-            with self._conn() as conn:
-                with conn.cursor() as cur:
-                    cur.execute(query, (record_key,))
-                    row = cur.fetchone()
+            with self._conn() as conn, conn.cursor() as cur:
+                cur.execute(query, (record_key,))
+                row = cur.fetchone()
             if not row:
                 return None
             payload_text = row[0]

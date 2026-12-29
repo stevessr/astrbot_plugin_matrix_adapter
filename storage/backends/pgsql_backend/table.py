@@ -39,10 +39,9 @@ class PgSQLBackendTableMixin:
             )
             """
         ).format(self._hash_table_sql())
-        with self._conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(query)
-                cur.execute(hash_query)
+        with self._conn() as conn, conn.cursor() as cur:
+            cur.execute(query)
+            cur.execute(hash_query)
 
     def has_olm_message_hash(self, sender_key: str, message_hash: str) -> bool:
         from psycopg import sql

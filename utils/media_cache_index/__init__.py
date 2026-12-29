@@ -11,23 +11,21 @@ from astrbot.api import logger
 
 class MediaCacheIndexCleanupMixin:
     def remove(self, cache_key: str) -> None:
-        with self._lock:
-            with self._connect() as conn:
-                conn.execute(
-                    "DELETE FROM media_cache_index WHERE cache_key = ?",
-                    (cache_key,),
-                )
-                conn.commit()
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "DELETE FROM media_cache_index WHERE cache_key = ?",
+                (cache_key,),
+            )
+            conn.commit()
 
     def remove_by_path(self, path: Path) -> None:
         rel_path = self._to_rel_path(path)
-        with self._lock:
-            with self._connect() as conn:
-                conn.execute(
-                    "DELETE FROM media_cache_index WHERE rel_path = ?",
-                    (rel_path,),
-                )
-                conn.commit()
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                "DELETE FROM media_cache_index WHERE rel_path = ?",
+                (rel_path,),
+            )
+            conn.commit()
 
     def safe_remove(self, cache_key: str) -> None:
         try:
@@ -48,12 +46,11 @@ class MediaCacheIndexDatabaseMixin:
 
     def _ensure_db(self) -> None:
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
-        with self._lock:
-            with self._connect() as conn:
-                conn.execute("PRAGMA journal_mode=WAL")
-                conn.execute("PRAGMA synchronous=NORMAL")
-                conn.execute(
-                    """
+        with self._lock, self._connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")
+            conn.execute(
+                """
                     CREATE TABLE IF NOT EXISTS media_cache_index (
                         cache_key TEXT PRIMARY KEY,
                         rel_path TEXT NOT NULL,
@@ -62,24 +59,23 @@ class MediaCacheIndexDatabaseMixin:
                         updated_at REAL NOT NULL
                     )
                     """
-                )
-                conn.execute(
-                    """
+            )
+            conn.execute(
+                """
                     CREATE INDEX IF NOT EXISTS idx_media_cache_index_accessed_at
                     ON media_cache_index(accessed_at)
                     """
-                )
-                conn.commit()
+            )
+            conn.commit()
 
 
 class MediaCacheIndexEntriesMixin:
     def get(self, cache_key: str) -> Path | None:
-        with self._lock:
-            with self._connect() as conn:
-                row = conn.execute(
-                    "SELECT rel_path FROM media_cache_index WHERE cache_key = ?",
-                    (cache_key,),
-                ).fetchone()
+        with self._lock, self._connect() as conn:
+            row = conn.execute(
+                "SELECT rel_path FROM media_cache_index WHERE cache_key = ?",
+                (cache_key,),
+            ).fetchone()
         if not row:
             return None
         stored_path = row[0]
@@ -88,11 +84,10 @@ class MediaCacheIndexEntriesMixin:
         return self._to_abs_path(stored_path)
 
     def list_entries(self) -> list[tuple[str, Path]]:
-        with self._lock:
-            with self._connect() as conn:
-                rows = conn.execute(
-                    "SELECT cache_key, rel_path FROM media_cache_index"
-                ).fetchall()
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT cache_key, rel_path FROM media_cache_index"
+            ).fetchall()
         entries: list[tuple[str, Path]] = []
         for row in rows:
             if not isinstance(row, tuple) or len(row) != 2:
@@ -118,10 +113,9 @@ class MediaCacheIndexEntriesMixin:
                 normalized_size = max(0, int(size_bytes))
             except (TypeError, ValueError):
                 normalized_size = 0
-        with self._lock:
-            with self._connect() as conn:
-                conn.execute(
-                    """
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
                     INSERT INTO media_cache_index (
                         cache_key, rel_path, size_bytes, accessed_at, updated_at
                     ) VALUES (?, ?, ?, ?, ?)
@@ -131,23 +125,22 @@ class MediaCacheIndexEntriesMixin:
                         accessed_at=excluded.accessed_at,
                         updated_at=excluded.updated_at
                     """,
-                    (cache_key, rel_path, normalized_size, now, now),
-                )
-                conn.commit()
+                (cache_key, rel_path, normalized_size, now, now),
+            )
+            conn.commit()
 
     def touch(self, cache_key: str) -> None:
         now = time.time()
-        with self._lock:
-            with self._connect() as conn:
-                conn.execute(
-                    """
+        with self._lock, self._connect() as conn:
+            conn.execute(
+                """
                     UPDATE media_cache_index
                     SET accessed_at = ?, updated_at = ?
                     WHERE cache_key = ?
                     """,
-                    (now, now, cache_key),
-                )
-                conn.commit()
+                (now, now, cache_key),
+            )
+            conn.commit()
 
 
 class MediaCacheIndexPathsMixin:
