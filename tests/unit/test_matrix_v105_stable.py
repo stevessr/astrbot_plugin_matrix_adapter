@@ -5,7 +5,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV105RefreshTests(unittest.IsolatedAsyncioTestCase):
     async def test_refresh_requires_and_sends_refresh_token(self):
-        mod = load_module("client.auth.session.lifecycle")
+        mod = load_module("client.auth.session")
         calls = []
 
         class Client(mod.AuthSessionLifecycleMixin):

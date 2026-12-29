@@ -41,7 +41,7 @@ class MatrixV114ViaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls[0]["params"], {"via": ["stable.example"]})
 
     async def test_knock_uses_via_query_and_reason_body(self):
-        mod = load_module("client.room_management_mixin.lifecycle.knock")
+        mod = load_module("client.room_management_mixin.lifecycle")
         calls = []
 
         class Client(mod.RoomKnockMixin):

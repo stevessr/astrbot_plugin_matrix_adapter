@@ -362,7 +362,7 @@ class DeferredUserTests(OlmReauthTestCase):
             ):
                 await adapter.auth.login()
             adapter.client.access_token = adapter.auth.access_token
-            startup = load_module("adapter.runtime.lifecycle.startup.core")
+            startup = load_module("adapter.runtime.lifecycle.startup")
             await startup._startup_sync_identity(adapter)
             manager = adapter.e2ee_manager
             manager._verify_uploaded_device_keys = AsyncMock()

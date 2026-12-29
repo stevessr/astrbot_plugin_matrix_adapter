@@ -179,7 +179,7 @@ class MatrixSessionIsolationTests(unittest.IsolatedAsyncioTestCase):
 
         # Load this after the AstrBot stubs/config setup so its MessageChain
         # and Plain references belong to the same stub generation.
-        send_core = load_module("adapter.send.mixin.core")
+        send_core = load_module("adapter.send.mixin")
         plain_cls = send_core.build_message_chain.__globals__["Plain"]
         message_chain = send_core.MessageChain([plain_cls("hello")])
 

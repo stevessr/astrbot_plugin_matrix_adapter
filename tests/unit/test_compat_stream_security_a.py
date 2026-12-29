@@ -130,7 +130,7 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
         self.assertNotIn("SECRET", repr(event.client.writes))
 
     async def test_stream_security_manual_notification_redacts_server_data(self):
-        notify = load_module("e2ee.verification.manual_notify.sending")
+        notify = load_module("e2ee.verification.manual_notify")
         notifier = notify.SASVerificationManualNotifySendingMixin()
         event = self._stream_fixture()
         notifier.client = event.client

@@ -118,7 +118,7 @@ class StableOAuthFlowSelectionTests(unittest.IsolatedAsyncioTestCase):
 
 class StableOAuthAwareSSOTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.mod = load_module("auth.sso.flow.login.core")
+        self.mod = load_module("auth.sso.flow.login")
 
     async def test_sso_redirect_carries_stable_action(self):
         urls = []

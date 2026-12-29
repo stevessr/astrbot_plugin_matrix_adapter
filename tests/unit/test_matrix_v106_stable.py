@@ -8,7 +8,7 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV106TimestampTests(unittest.IsolatedAsyncioTestCase):
     async def test_timestamp_to_event_uses_stable_endpoint(self):
-        mod = load_module("client.room_state.inspection.endpoints")
+        mod = load_module("client.room_state.inspection")
         calls = []
 
         class Client(mod.RoomStateInspectionEndpointMixin):
@@ -27,7 +27,7 @@ class MatrixV106TimestampTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls[0][2]["params"], {"ts": 1234, "dir": "f"})
 
     async def test_timestamp_to_event_rejects_bad_direction(self):
-        mod = load_module("client.room_state.inspection.endpoints")
+        mod = load_module("client.room_state.inspection")
         with self.assertRaises(ValueError):
             await mod.RoomStateInspectionEndpointMixin().timestamp_to_event(
                 "!room:example.org", 1, direction="sideways"

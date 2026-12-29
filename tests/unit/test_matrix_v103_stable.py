@@ -5,14 +5,14 @@ from test_matrix_new_spec_compat import load_module
 
 class MatrixV103RefreshLoginTests(unittest.TestCase):
     def test_password_login_requests_refresh_token_by_default(self):
-        mod = load_module("client.auth.login.credentials.password")
+        mod = load_module("client.auth.login.credentials")
         data = mod.AuthLoginCredentialsPasswordMixin()._build_password_login_data(
             "@alice:example.org", "secret", "AstrBot", None
         )
         self.assertIs(data["refresh_token"], True)
 
     def test_token_login_can_disable_refresh_token_request(self):
-        mod = load_module("client.auth.login.credentials.token")
+        mod = load_module("client.auth.login.credentials")
         data = mod.AuthLoginCredentialsTokenMixin()._build_token_login_data(
             "login-token", "AstrBot", None, False
         )

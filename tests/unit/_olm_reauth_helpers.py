@@ -200,7 +200,7 @@ class OlmReauthTestCase(unittest.IsolatedAsyncioTestCase):
         ):
             setattr(manager, stage, AsyncMock())
 
-        startup = load_module("adapter.runtime.lifecycle.startup.core")
+        startup = load_module("adapter.runtime.lifecycle.startup")
         sync_manager = load_module("sync.core").MatrixSyncManager(
             client, homeserver=HS, user_id=USER, store_path=config.store_path
         )

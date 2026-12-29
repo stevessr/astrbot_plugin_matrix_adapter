@@ -441,7 +441,7 @@ class MatrixStreamSecurityPartBTests(MatrixThreadCompatBase):
 
     async def test_stream_security_approval_notice(self):
         approval = load_module("e2ee.verification.display.approval")
-        notify = load_module("e2ee.verification.manual_notify.sending")
+        notify = load_module("e2ee.verification.manual_notify")
 
         class Verification(
             approval.SASVerificationDisplayApprovalMixin,

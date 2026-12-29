@@ -44,7 +44,7 @@ class OlmStartupTests(unittest.IsolatedAsyncioTestCase):
         self.store.close()
 
     async def test_damaged_account_stops_sync_and_preserves_records(self):
-        startup = load_module("adapter.runtime.lifecycle.startup.core")
+        startup = load_module("adapter.runtime.lifecycle.startup")
         adapter = SimpleNamespace(
             client=self.client,
             e2ee_manager=self.manager,

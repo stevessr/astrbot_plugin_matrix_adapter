@@ -161,8 +161,8 @@ class MatrixV116ReplacementOrderingTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV116MSC4311StrippedStateTests(unittest.IsolatedAsyncioTestCase):
     async def test_invite_and_knock_create_state_is_passed_through_unchanged(self):
-        invite_mod = load_module("sync.sync_lib.dispatch.routing.rooms.invite")
-        knock_mod = load_module("sync.sync_lib.dispatch.routing.rooms.knock")
+        invite_mod = load_module("sync.sync_lib.dispatch.routing.rooms")
+        knock_mod = load_module("sync.sync_lib.dispatch.routing.rooms")
         received = []
 
         class Router(

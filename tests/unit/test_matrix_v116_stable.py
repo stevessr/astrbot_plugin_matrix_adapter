@@ -130,7 +130,7 @@ class MatrixV116StateEventFormatTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV116SyncStateAfterTests(unittest.IsolatedAsyncioTestCase):
     async def test_sync_requests_stable_state_after(self):
-        mod = load_module("client.auth.sync.polling")
+        mod = load_module("client.auth.sync")
         calls = []
 
         class Client(mod.AuthSyncPollingMixin):
@@ -227,7 +227,7 @@ class MatrixV116ReplyMentionTests(unittest.TestCase):
 
 class MatrixV116RoomV12Tests(unittest.IsolatedAsyncioTestCase):
     async def test_upgrade_sends_full_additional_creator_set(self):
-        mod = load_module("client.room_management_mixin.lifecycle.transition")
+        mod = load_module("client.room_management_mixin.lifecycle")
         calls = []
 
         class Client(mod.RoomTransitionMixin):

@@ -59,7 +59,7 @@ class MatrixV115RichTopicTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_set_room_topic_emits_stable_and_legacy_fields(self):
-        mod = load_module("client.room_state.configuration.events.identity")
+        mod = load_module("client.room_state.configuration.events")
         calls = []
 
         class Client(mod.RoomStateIdentityMixin):
@@ -107,7 +107,7 @@ class MatrixV115RichTopicTests(unittest.IsolatedAsyncioTestCase):
 
 class MatrixV115MSC4147Tests(unittest.TestCase):
     def test_olm_envelope_includes_signed_sender_device_keys(self):
-        mod = load_module("e2ee.olm.olm.messages.encryption.envelope")
+        mod = load_module("e2ee.olm.olm.messages.encryption")
         signed_device = {
             "user_id": "@alice:example.org",
             "device_id": "ALICE",

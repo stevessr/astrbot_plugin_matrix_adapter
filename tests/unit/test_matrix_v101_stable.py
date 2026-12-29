@@ -14,7 +14,7 @@ class _FakeCallbackServer:
 
 class MatrixV101SsoTests(unittest.IsolatedAsyncioTestCase):
     async def test_named_sso_provider_uses_stable_idp_redirect(self):
-        mod = load_module("auth.sso.flow.login.core")
+        mod = load_module("auth.sso.flow.login")
         announced = []
 
         class Client:
@@ -62,7 +62,7 @@ class MatrixV101SsoTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_unknown_advertised_sso_provider_is_rejected(self):
-        mod = load_module("auth.sso.flow.login.core")
+        mod = load_module("auth.sso.flow.login")
 
         class Client:
             async def get_login_flows(self):
