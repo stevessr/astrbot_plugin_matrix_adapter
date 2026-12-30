@@ -37,7 +37,7 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
         event = self._stream_fixture()
         event._record_streaming_send = mock.Mock()
 
-        await event._mark_stream_operation(None)
+        await event._mark_stream_operation()
 
         event._record_streaming_send.assert_called_once_with()
         self.assertFalse(getattr(event, "_has_send_oper", False))

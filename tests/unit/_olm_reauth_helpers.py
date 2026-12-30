@@ -121,7 +121,8 @@ class MemoryPgSQL:
                 backend,
                 "has_olm_message_hash",
                 lambda store, sender_key, message_hash: (
-                    (sender_key, message_hash) in hashes.setdefault(store.table_name, set())
+                    (sender_key, message_hash)
+                    in hashes.setdefault(store.table_name, set())
                 ),
             ),
             patch.object(
@@ -214,6 +215,7 @@ class OlmReauthTestCase(unittest.IsolatedAsyncioTestCase):
             receiver=SimpleNamespace(),
             _matrix_config=config,
             _mask_device_id=str,
+            unified_webhook=lambda: False,
         )
 
         async def sso_login(sso, device_name, device_id, **kwargs):

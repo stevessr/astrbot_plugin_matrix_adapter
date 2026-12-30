@@ -6,7 +6,7 @@ from astrbot.api.event import MessageChain
 class MatrixPlatformEventMessagesAggregateMixin:
     """Aggregate generator output into plain room messages."""
 
-    async def _send_streaming_aggregated(self, generator, *, metric_cls) -> None:
+    async def _send_streaming_aggregated(self, generator) -> None:
         used_self_send = False
         buffer = ""
         async for chain in generator:
@@ -26,4 +26,4 @@ class MatrixPlatformEventMessagesAggregateMixin:
             await self.send(MessageChain().message(buffer))
             used_self_send = True
         if not used_self_send:
-            await self._mark_stream_operation(metric_cls)
+            await self._mark_stream_operation()

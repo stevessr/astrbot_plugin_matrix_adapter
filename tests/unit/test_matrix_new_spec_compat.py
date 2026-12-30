@@ -157,6 +157,9 @@ def _install_astrbot_stubs() -> None:
         def get_extra(self, key, default=None):
             return self._extras.get(key, default)
 
+        def _record_streaming_send(self):
+            self._has_send_oper = True
+
     class MessageChain:
         def __init__(self, chain=None, type=None):
             self.chain = list(chain or [])
@@ -214,6 +217,10 @@ def _install_astrbot_stubs() -> None:
     platform_core_module = sys.modules.setdefault(
         "astrbot.core.platform", types.ModuleType("astrbot.core.platform")
     )
+    platform_base_module = sys.modules.setdefault(
+        "astrbot.core.platform.platform",
+        types.ModuleType("astrbot.core.platform.platform"),
+    )
     platform_message_module = sys.modules.setdefault(
         "astrbot.core.platform.astrbot_message",
         types.ModuleType("astrbot.core.platform.astrbot_message"),
@@ -254,6 +261,14 @@ def _install_astrbot_stubs() -> None:
         GROUP_MESSAGE = "group"
         OTHER_MESSAGE = "other"
 
+    class StatefulPlatform:
+        def __init__(self, config, event_queue):
+            self.config = dict(config)
+            self._event_queue = event_queue
+
+        def unified_webhook(self):
+            return False
+
     class _AstrbotPath:
         @staticmethod
         def get_astrbot_data_path():
@@ -264,6 +279,30 @@ def _install_astrbot_stubs() -> None:
             return str(Path(tempfile.gettempdir()) / "astrbot_data" / "temp")
 
     metrics_module.Metric = Metric
+    webhook_utils_module = sys.modules.setdefault(
+        "astrbot.core.utils.webhook_utils",
+        types.ModuleType("astrbot.core.utils.webhook_utils"),
+    )
+
+    class WebhookConfig:
+        def __init__(
+            self,
+            callback_api_base: str = "",
+            port: int = 6185,
+            ssl_enabled: bool = False,
+        ):
+            self.callback_api_base = callback_api_base
+            self.port = port
+            self.ssl_enabled = ssl_enabled
+
+        def get_callback_url(self, webhook_uuid: str) -> str:
+            base = self.callback_api_base.strip().rstrip("/")
+            if not base:
+                return ""
+            return f"{base}/api/platform/webhook/{webhook_uuid}"
+
+    webhook_utils_module.WebhookConfig = WebhookConfig
+    webhook_utils_module.log_webhook_info = lambda *args, **kwargs: None
     setattr(core_module, "utils", utils_module)
     setattr(core_module, "platform", platform_core_module)
     setattr(utils_module, "metrics", metrics_module)
@@ -281,6 +320,7 @@ def _install_astrbot_stubs() -> None:
     platform_module.MessageType = MessageType
     platform_module.Platform = type("Platform", (), {})
     platform_module.register_platform_adapter = _identity_decorator
+    platform_base_module.StatefulPlatform = StatefulPlatform
 
 
 def _install_aiohttp_stub() -> None:

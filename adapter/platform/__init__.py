@@ -8,11 +8,7 @@ from astrbot.api.platform import (
     PlatformMetadata,
     register_platform_adapter,
 )
-
-try:
-    from astrbot.core.platform.platform import StatefulPlatform as _PlatformBase
-except ImportError:
-    from astrbot.api.platform import Platform as _PlatformBase
+from astrbot.core.platform.platform import StatefulPlatform
 
 from ...client import MatrixHTTPClient
 from ...config.matrix import MatrixConfig
@@ -61,7 +57,7 @@ class MatrixPlatformAdapter(
     MatrixAdapterSendMixin,
     MatrixAdapterRuntimeMixin,
     MatrixAdapterMessageMixin,
-    _PlatformBase,
+    StatefulPlatform,
 ):
     def __init__(
         self,
@@ -195,34 +191,8 @@ class MatrixPlatformAdapter(
                     return True
                 logger.warning("保存 Matrix 配置失败：平台状态未提交")
                 return False
-
-            config_owner = getattr(self, "config_owner", None)
-            if config_owner is None:
-                try:
-                    from astrbot.core import astrbot_config as global_astrbot_config
-
-                    platform_id = str(self.config.get("id") or "")
-                    platform_type = str(self.config.get("type") or "matrix")
-                    for platform in global_astrbot_config.get("platform", []):
-                        if not isinstance(platform, dict):
-                            continue
-                        if platform is self.config or (
-                            str(platform.get("id") or "") == platform_id
-                            and str(platform.get("type") or "") == platform_type
-                        ):
-                            self.config = platform
-                            config_owner = global_astrbot_config
-                            break
-                except Exception as e:
-                    logger.debug(f"定位全局 Matrix 配置失败：{e}")
-
-            if config_owner is None:
-                logger.warning("保存 Matrix 配置失败：未找到可用的配置所有者")
-                return False
-
-            config_owner.save_config()
-            logger.info(f"Matrix 适配器配置已更新：{', '.join(changed_fields)}")
-            return True
+            logger.warning("保存 Matrix 配置失败：平台未提供状态持久化回调")
+            return False
         except Exception as e:
             logger.warning(f"保存 Matrix 配置失败：{e}")
             return False

@@ -3,6 +3,7 @@
 import asyncio
 
 from astrbot.api import logger
+from astrbot.core.utils.webhook_utils import log_webhook_info
 
 
 async def _startup_auth(self) -> None:
@@ -13,10 +14,10 @@ async def _startup_auth(self) -> None:
     if callable(save_config):
         await save_config()
 
-    if getattr(self, "unified_webhook", None) and self.unified_webhook():
+    if self.unified_webhook():
         webhook_uuid = str(self.config.get("webhook_uuid") or "").strip()
         if webhook_uuid:
-            webhook_config = getattr(self, "webhook_config", None)
+            webhook_config = self.webhook_config
             matrix_config = getattr(self, "_matrix_config", None)
             if matrix_config is not None:
                 matrix_config.webhook_config = webhook_config
@@ -24,22 +25,11 @@ async def _startup_auth(self) -> None:
                 f"Matrix 认证回调将复用 AstrBot Webhook: {self._matrix_config.auth_callback_url}"
             )
             try:
-                from astrbot.core.utils.webhook_utils import log_webhook_info
-
-                try:
-                    if webhook_config is not None:
-                        log_webhook_info(
-                            f"{self.meta().id}(Matrix Auth)",
-                            webhook_uuid,
-                            webhook_config,
-                        )
-                    else:
-                        log_webhook_info(
-                            f"{self.meta().id}(Matrix Auth)",
-                            webhook_uuid,
-                        )
-                except TypeError:
-                    log_webhook_info(f"{self.meta().id}(Matrix Auth)", webhook_uuid)
+                log_webhook_info(
+                    f"{self.meta().id}(Matrix Auth)",
+                    webhook_uuid,
+                    webhook_config,
+                )
             except Exception as e:
                 logger.debug(f"打印 Matrix Webhook 信息失败：{e}")
 

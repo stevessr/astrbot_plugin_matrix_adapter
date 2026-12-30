@@ -1,6 +1,5 @@
 """Live message edit-loop state machine."""
 
-
 import time
 
 from astrbot.api.event import MessageChain
@@ -64,7 +63,6 @@ class MatrixPlatformEventMessagesLiveOrchestratorMixin:
         initial_relation,
         stream_thread_root,
         is_encrypted_room: bool,
-        metric_cls,
     ) -> None:
         used_self_send = False
         buffer = ""
@@ -125,7 +123,6 @@ class MatrixPlatformEventMessagesLiveOrchestratorMixin:
             last_sent_text=last_sent_text,
             last_flush_at=last_flush_at,
             used_self_send=used_self_send,
-            metric_cls=metric_cls,
             room_id=room_id,
             msg_type=msg_type,
             initial_relation=initial_relation,
@@ -145,7 +142,6 @@ class MatrixPlatformEventMessagesLiveFinalizeMixin:
         last_sent_text: str,
         last_flush_at: float,
         used_self_send: bool,
-        metric_cls,
         room_id: str,
         msg_type: str,
         initial_relation,
@@ -157,7 +153,7 @@ class MatrixPlatformEventMessagesLiveFinalizeMixin:
             if buffer:
                 raise RuntimeError("Matrix live message missing initial event")
             if not used_self_send:
-                await self._mark_stream_operation(metric_cls)
+                await self._mark_stream_operation()
             return
 
         if buffer != last_sent_text or last_sent_text:
@@ -180,8 +176,8 @@ class MatrixPlatformEventMessagesLiveFinalizeMixin:
                     stream_thread_root=stream_thread_root,
                 )
             else:
-                await self._mark_stream_operation(metric_cls)
-        await self._mark_stream_operation(metric_cls)
+                await self._mark_stream_operation()
+        await self._mark_stream_operation()
 
 
 class MatrixPlatformEventMessagesLiveFlushMixin:
@@ -239,7 +235,13 @@ class MatrixPlatformEventMessagesLiveMixin(
     """Emit streaming chunks via MSC4357 marker and ``m.replace`` edits."""
 
 
-copy_mixin_methods(MatrixPlatformEventMessagesLiveMixin, MatrixPlatformEventMessagesLiveOrchestratorMixin, MatrixPlatformEventMessagesLiveBreakMixin, MatrixPlatformEventMessagesLiveFlushMixin, MatrixPlatformEventMessagesLiveFinalizeMixin)
+copy_mixin_methods(
+    MatrixPlatformEventMessagesLiveMixin,
+    MatrixPlatformEventMessagesLiveOrchestratorMixin,
+    MatrixPlatformEventMessagesLiveBreakMixin,
+    MatrixPlatformEventMessagesLiveFlushMixin,
+    MatrixPlatformEventMessagesLiveFinalizeMixin,
+)
 
 
 __all__ = [

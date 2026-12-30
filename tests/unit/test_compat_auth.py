@@ -331,23 +331,22 @@ class MatrixOAuth2CompatTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(Exception, "state mismatch"):
             await controller.wait_for_callback()
 
-    def test_webhook_url_builder_prefers_callback_api_base(self):
+    def test_webhook_url_builder_uses_webhook_config_listener_fallback(self):
         webhook_module = load_module("auth.webhook")
-
-        fake_webhook_utils = types.ModuleType("astrbot.core.utils.webhook_utils")
-        fake_webhook_utils._get_callback_api_base = lambda: "https://bot.example.com"
-        fake_webhook_utils._get_dashboard_port = lambda: 6185
-        fake_webhook_utils._is_dashboard_ssl_enabled = lambda: True
-
-        with mock.patch.dict(
-            sys.modules,
-            {"astrbot.core.utils.webhook_utils": fake_webhook_utils},
-        ):
-            url = webhook_module.build_unified_webhook_url("matrix123")
+        webhook_config = types.SimpleNamespace(
+            callback_api_base="",
+            port=8443,
+            ssl_enabled=True,
+            get_callback_url=lambda _uuid: "",
+        )
+        url = webhook_module.build_unified_webhook_url(
+            "matrix123",
+            webhook_config,
+        )
 
         self.assertEqual(
             url,
-            "https://bot.example.com/api/platform/webhook/matrix123",
+            "https://127.0.0.1:8443/api/platform/webhook/matrix123",
         )
 
     def test_webhook_url_builder_prefers_webhook_config_snapshot(self):

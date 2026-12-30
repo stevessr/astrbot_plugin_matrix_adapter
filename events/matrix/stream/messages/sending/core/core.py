@@ -7,18 +7,8 @@ from .......sender.events.common import require_room_encryption_state
 class MatrixPlatformEventMessagesSendStreamCoreMixin:
     """Send live Matrix messages and preserve thread updates."""
 
-    async def _mark_stream_operation(self, metric_cls=None) -> None:
-        record_streaming_send = getattr(self, "_record_streaming_send", None)
-        if callable(record_streaming_send):
-            record_streaming_send()
-            return
-        if metric_cls is not None:
-            await metric_cls.upload(
-                msg_event_tick=1,
-                adapter_name=self.platform_meta.name,
-                adapter_id=getattr(self.platform_meta, "id", None),
-            )
-        self._has_send_oper = True
+    async def _mark_stream_operation(self) -> None:
+        self._record_streaming_send()
 
     async def send_streaming(self, generator, use_fallback: bool = False) -> None:
         """发送流式消息。
@@ -46,23 +36,13 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
         stream_thread_root = None
         if isinstance(initial_relation, dict):
             stream_thread_root = initial_relation.get("event_id")
-        metric_cls = None
-        try:
-            from astrbot.core.utils.metrics import Metric
-
-            metric_cls = Metric
-        except Exception:
-            metric_cls = None
 
         # 流式生成期间持续声明 typing。生成器可能提前 return 或抛错，
         # 因此统一在 finally 中停止保活并清除状态。
         typing_task = await self._start_typing_keepalive(room_id)
         try:
             if not self.live_messages_allowed:
-                await self._send_streaming_aggregated(
-                    generator,
-                    metric_cls=metric_cls,
-                )
+                await self._send_streaming_aggregated(generator)
                 return
             is_encrypted_room = await require_room_encryption_state(
                 self.client, room_id
@@ -75,7 +55,6 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
                 initial_relation=initial_relation,
                 stream_thread_root=stream_thread_root,
                 is_encrypted_room=is_encrypted_room,
-                metric_cls=metric_cls,
             )
         finally:
             await self._stop_typing_keepalive(typing_task, room_id)
