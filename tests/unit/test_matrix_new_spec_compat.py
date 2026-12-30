@@ -188,6 +188,7 @@ def _install_astrbot_stubs() -> None:
         types.ModuleType("astrbot.core.star.filter.permission"),
     )
     permission_module.PermissionType = types.SimpleNamespace(ADMIN="admin")
+    event_module.filter.PermissionType = permission_module.PermissionType
 
     platform_module = sys.modules.setdefault(
         "astrbot.api.platform", types.ModuleType("astrbot.api.platform")
@@ -275,6 +276,11 @@ def _install_astrbot_stubs() -> None:
     platform_message_module.MessageMember = MessageMember
     platform_message_module.Group = Group
     message_type_module.MessageType = MessageType
+    platform_module.Group = Group
+    platform_module.MessageMember = MessageMember
+    platform_module.MessageType = MessageType
+    platform_module.Platform = type("Platform", (), {})
+    platform_module.register_platform_adapter = _identity_decorator
 
 
 def _install_aiohttp_stub() -> None:

@@ -1,12 +1,9 @@
 """Matrix message event conversion orchestrator."""
 
-
 from astrbot.api import logger
 from astrbot.api.event import MessageChain
 from astrbot.api.message_components import Record
-from astrbot.api.platform import AstrBotMessage
-from astrbot.core.platform.astrbot_message import MessageMember
-from astrbot.core.platform.message_type import MessageType
+from astrbot.api.platform import AstrBotMessage, MessageMember, MessageType
 
 from ......client.event_types import MatrixRoom
 from ......config.plugin import get_plugin_config
@@ -147,7 +144,7 @@ class MatrixReceiverMessageConvertTypeMixin:
         else:
             message.type = MessageType.GROUP_MESSAGE
             # 设置 group 以支持白名单的 group_id 匹配
-            from astrbot.core.platform.astrbot_message import Group
+            from astrbot.api.platform import Group
 
             message.group = Group(group_id=room.room_id)
             logger.debug(
@@ -165,7 +162,13 @@ class MatrixReceiverMessageConvertCoreMixin(
     """Convert Matrix message events to AstrBot messages."""
 
 
-copy_mixin_methods(MatrixReceiverMessageConvertCoreMixin, MatrixReceiverMessageConvertOrchestratorMixin, MatrixReceiverMessageConvertParseMixin, MatrixReceiverMessageConvertSenderMixin, MatrixReceiverMessageConvertTypeMixin)
+copy_mixin_methods(
+    MatrixReceiverMessageConvertCoreMixin,
+    MatrixReceiverMessageConvertOrchestratorMixin,
+    MatrixReceiverMessageConvertParseMixin,
+    MatrixReceiverMessageConvertSenderMixin,
+    MatrixReceiverMessageConvertTypeMixin,
+)
 
 
 __all__ = [

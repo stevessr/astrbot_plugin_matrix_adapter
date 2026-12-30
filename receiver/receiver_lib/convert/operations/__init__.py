@@ -4,9 +4,7 @@ import asyncio
 
 from astrbot.api import logger
 from astrbot.api.event import MessageChain
-from astrbot.api.platform import AstrBotMessage
-from astrbot.core.platform.astrbot_message import MessageMember
-from astrbot.core.platform.message_type import MessageType
+from astrbot.api.platform import AstrBotMessage, MessageMember, MessageType
 
 from .....client.event_types import MatrixRoom
 from .....config.plugin import get_plugin_config
@@ -54,8 +52,13 @@ class MatrixReceiverConvertOperationsMixin(
     """MatrixReceiver 消息转换 mixin"""
 
 
-
-copy_mixin_methods(MatrixReceiverConvertOperationsMixin, MatrixReceiverMessageConvertMixin, MatrixReceiverSystemConvertMixin, skip_dunder=True, include_descriptors=False)
+copy_mixin_methods(
+    MatrixReceiverConvertOperationsMixin,
+    MatrixReceiverMessageConvertMixin,
+    MatrixReceiverSystemConvertMixin,
+    skip_dunder=True,
+    include_descriptors=False,
+)
 
 
 __all__ = [

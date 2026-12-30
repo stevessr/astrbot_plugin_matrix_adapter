@@ -1,7 +1,5 @@
 """Live Matrix message sending orchestration."""
 
-from astrbot.api.event import MessageChain
-
 from .......constants import MSGTYPE_NOTICE, MSGTYPE_TEXT
 from .......sender.events.common import require_room_encryption_state
 
@@ -9,11 +7,16 @@ from .......sender.events.common import require_room_encryption_state
 class MatrixPlatformEventMessagesSendStreamCoreMixin:
     """Send live Matrix messages and preserve thread updates."""
 
-    async def _mark_stream_operation(self, metric_cls) -> None:
+    async def _mark_stream_operation(self, metric_cls=None) -> None:
+        record_streaming_send = getattr(self, "_record_streaming_send", None)
+        if callable(record_streaming_send):
+            record_streaming_send()
+            return
         if metric_cls is not None:
             await metric_cls.upload(
                 msg_event_tick=1,
                 adapter_name=self.platform_meta.name,
+                adapter_id=getattr(self.platform_meta, "id", None),
             )
         self._has_send_oper = True
 
@@ -27,8 +30,12 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
         from .......sender.events.common import _check_olm_startup
 
         _check_olm_startup(getattr(self, "e2ee_manager", None))
-        if use_fallback:
-            await self._send_streaming_fallback(generator)
+        if use_fallback and not getattr(
+            self.platform_meta,
+            "support_streaming_message",
+            True,
+        ):
+            await super().send_streaming(generator, use_fallback)
             return
 
         # ``session_id`` may be sender-scoped by AstrBot unique sessions.
@@ -76,18 +83,3 @@ class MatrixPlatformEventMessagesSendStreamCoreMixin:
             aclose = getattr(generator, "aclose", None)
             if aclose is not None:
                 await aclose()
-
-    async def _send_streaming_fallback(self, generator) -> None:
-        """回退：缓存整个生成器然后作为一条消息发送."""
-        full_text = ""
-        async for chain in generator:
-            if not isinstance(chain, MessageChain):
-                continue
-            if chain.type == "break":
-                continue
-            text = chain.get_plain_text()
-            if text:
-                full_text += text
-        if full_text:
-            await self.send(MessageChain().message(full_text))
-        self._has_send_oper = True

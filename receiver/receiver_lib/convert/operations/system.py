@@ -2,9 +2,7 @@
 
 from astrbot.api import logger
 from astrbot.api.event import MessageChain
-from astrbot.api.platform import AstrBotMessage
-from astrbot.core.platform.astrbot_message import MessageMember
-from astrbot.core.platform.message_type import MessageType
+from astrbot.api.platform import AstrBotMessage, MessageMember, MessageType
 
 from .....client.event_types import MatrixRoom
 from .....config.plugin import get_plugin_config
@@ -27,7 +25,7 @@ class MatrixReceiverSystemConvertMixin:
 
         force_type = get_plugin_config().force_message_type
         if force_type == "group" or (force_type in {"auto", "stalk"} and room.is_group):
-            from astrbot.core.platform.astrbot_message import Group
+            from astrbot.api.platform import Group
 
             message.group = Group(group_id=room.room_id)
 

@@ -350,6 +350,23 @@ class MatrixOAuth2CompatTests(unittest.IsolatedAsyncioTestCase):
             "https://bot.example.com/api/platform/webhook/matrix123",
         )
 
+    def test_webhook_url_builder_prefers_webhook_config_snapshot(self):
+        webhook_module = load_module("auth.webhook")
+
+        class FakeWebhookConfig:
+            @staticmethod
+            def get_callback_url(webhook_uuid: str) -> str:
+                return f"https://new.example.com/api/platform/webhook/{webhook_uuid}"
+
+        url = webhook_module.build_unified_webhook_url(
+            "matrix123",
+            FakeWebhookConfig(),
+        )
+        self.assertEqual(
+            url,
+            "https://new.example.com/api/platform/webhook/matrix123",
+        )
+
 
 class MatrixDehydratedDeviceCompatTests(unittest.IsolatedAsyncioTestCase):
     async def test_restore_skips_dehydrated_when_local_recovery_key_is_valid(self):

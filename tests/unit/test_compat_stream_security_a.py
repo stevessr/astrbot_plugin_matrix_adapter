@@ -21,7 +21,6 @@ except ImportError:
 
 
 class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
-
     async def test_stream_security_diagnostics_do_not_store_server_text(self):
         event = self._stream_fixture()
         client = event.client
@@ -33,6 +32,15 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
         failure = client.outbound_tracker.mark_failure.call_args.args[1]
         self.assertEqual(failure, "TimeoutError")
         client.runtime_state.mark_send_failed.assert_called_once_with(failure)
+
+    async def test_stream_mark_operation_prefers_new_record_helper(self):
+        event = self._stream_fixture()
+        event._record_streaming_send = mock.Mock()
+
+        await event._mark_stream_operation(None)
+
+        event._record_streaming_send.assert_called_once_with()
+        self.assertFalse(getattr(event, "_has_send_oper", False))
 
     async def test_stream_security_previous_state_observations(self):
         room = "!room:example.org"
@@ -365,13 +373,13 @@ class MatrixStreamSecurityPartATests(MatrixThreadCompatBase):
                     chunks = self._chunks("SECRET", None, "B")
                     if success:
                         await event.send_streaming(chunks, use_fallback=fallback)
-                        self.assertEqual(len(event.client.writes), 1 if fallback else 2)
+                        self.assertEqual(len(event.client.writes), 2)
                         if state:
                             self.assertNotIn("SECRET", repr(event.client.writes))
                         else:
                             self.assertEqual(
                                 event.client.writes[0][1]["body"],
-                                "SECRETB" if fallback else "SECRET",
+                                "SECRET",
                             )
                     else:
                         with self.assertRaises(RuntimeError):

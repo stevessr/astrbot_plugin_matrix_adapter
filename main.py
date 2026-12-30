@@ -20,7 +20,6 @@ import markdown_it  # noqa: F401
 
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star
-from astrbot.core.star.filter.permission import PermissionType
 
 from .adapter.plugin.commands import approve_device as _approve_device
 from .adapter.plugin.reaction import matrix_react_to_event as _matrix_react_to_event
@@ -84,7 +83,7 @@ class MatrixPlugin(Star):
     # 因此装饰器需定义在本模块中。
 
     @filter.command("approve_device")
-    @filter.permission_type(PermissionType.ADMIN)
+    @filter.permission_type(filter.PermissionType.ADMIN)
     async def approve_device(
         self,
         event: AstrMessageEvent,

@@ -38,7 +38,10 @@ class MatrixConfigPropertiesMixin:
     def auth_callback_url(self) -> str:
         if not self.webhook_uuid:
             raise ValueError("webhook_uuid is required for Matrix auth callback")
-        return build_unified_webhook_url(self.webhook_uuid)
+        return build_unified_webhook_url(
+            self.webhook_uuid,
+            getattr(self, "webhook_config", None),
+        )
 
     @property
     def storage_backend_config(self) -> StorageBackendConfig:

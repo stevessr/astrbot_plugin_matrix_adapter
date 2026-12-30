@@ -3,13 +3,22 @@ import time
 import uuid
 
 from astrbot.api import logger
-from astrbot.api.platform import Platform, PlatformMetadata, register_platform_adapter
+from astrbot.api.platform import (
+    AstrBotMessage,
+    PlatformMetadata,
+    register_platform_adapter,
+)
+
+try:
+    from astrbot.core.platform.platform import StatefulPlatform as _PlatformBase
+except ImportError:
+    from astrbot.api.platform import Platform as _PlatformBase
 
 from ...client import MatrixHTTPClient
 from ...config.matrix import MatrixConfig
 from ...constants import DEFAULT_CONFIG, LOGO_PATH
 from ..composition import build_adapter_services
-from ..message import MatrixAdapterMessageMixin
+from ..message import MatrixAdapterMessageMixin, get_plugin_config
 from ..registration import load_config_metadata as _inject_astrbot_field_metadata
 from ..registration import load_i18n_resources as _load_i18n_resources
 from ..runtime import MatrixAdapterRuntimeMixin
@@ -52,7 +61,7 @@ class MatrixPlatformAdapter(
     MatrixAdapterSendMixin,
     MatrixAdapterRuntimeMixin,
     MatrixAdapterMessageMixin,
-    Platform,
+    _PlatformBase,
 ):
     def __init__(
         self,
@@ -66,6 +75,7 @@ class MatrixPlatformAdapter(
 
         super().__init__(platform_config, event_queue)
         self._matrix_config = MatrixConfig(platform_config)
+        self._matrix_config.webhook_config = getattr(self, "webhook_config", None)
         self._startup_ts = int(time.time() * 1000)
 
         services = build_adapter_services(
@@ -170,6 +180,22 @@ class MatrixPlatformAdapter(
                 logger.debug("Matrix 配置无变化，跳过保存")
                 return True
 
+            persist_state = getattr(self, "persist_state", None)
+            if callable(persist_state):
+                try:
+                    changed_updates = {
+                        field: config_updates[field] for field in changed_fields
+                    }
+                    committed = await persist_state(changed_updates)
+                except Exception as e:
+                    logger.warning(f"保存 Matrix 配置失败：{e}")
+                    return False
+                if committed:
+                    logger.info(f"Matrix 适配器配置已更新：{', '.join(changed_fields)}")
+                    return True
+                logger.warning("保存 Matrix 配置失败：平台状态未提交")
+                return False
+
             config_owner = getattr(self, "config_owner", None)
             if config_owner is None:
                 try:
@@ -200,6 +226,34 @@ class MatrixPlatformAdapter(
         except Exception as e:
             logger.warning(f"保存 Matrix 配置失败：{e}")
             return False
+
+    def create_event(
+        self,
+        message: AstrBotMessage,
+        room_live_messaging_enabled: bool | None = None,
+    ):
+        """Create a Matrix platform event for AstrBot-injected messages."""
+        from ...events.matrix import MatrixPlatformEvent
+
+        plugin_config = get_plugin_config()
+        return MatrixPlatformEvent(
+            message_str=message.message_str,
+            message_obj=message,
+            platform_meta=self.meta(),
+            session_id=message.session_id,
+            client=self.client,
+            enable_threading=self._matrix_config.enable_threading,
+            room_live_messaging_enabled=room_live_messaging_enabled,
+            live_message_update_interval_ms=getattr(
+                self._matrix_config,
+                "live_message_update_interval_ms",
+                2000,
+            ),
+            e2ee_manager=self.e2ee_manager,
+            use_notice=self._matrix_config.use_notice,
+            adaptive_thread_reply=plugin_config.adaptive_thread_reply,
+            send_typing=plugin_config.send_typing,
+        )
 
     def get_client(self) -> MatrixHTTPClient:
         return self.client
