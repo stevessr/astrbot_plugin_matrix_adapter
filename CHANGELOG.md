@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **全面迁移到新版 AstrBot API**：移除旧版兼容回退，改用 `StatefulPlatform.persist_state`、`WebhookConfig`、新版 `log_webhook_info`、`_record_streaming_send`、`Platform.create_event` 与 `astrbot.api.platform` 公开导入；插件配置 Schema 迁移为 `config.schema.json`，同步更新测试桩与回归测试。
+
 ## 0.5.5 - 2026-12-30
 
 - **适配新版 AstrBot 插件/平台 API**：新版本插件平台状态持久化改用 `StatefulPlatform.persist_state`（旧版回退 `astrbot_config`）；统一 Webhook 回调地址改用平台 `webhook_config` / `WebhookConfig` 快照（旧版回退私有 helper）；实现 `Platform.create_event` 以支持 `StarTools.create_event` 等注入消息路径返回 `MatrixPlatformEvent`；流式发送改用新版 `_record_streaming_send()` 统计并遵循原生流式语义；迁移到 `astrbot.api.platform`、`filter.PermissionType` 等公开导入。
