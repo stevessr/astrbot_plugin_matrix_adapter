@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5 - 2026-12-30
+
+- **适配新版 AstrBot 插件/平台 API**：新版本插件平台状态持久化改用 `StatefulPlatform.persist_state`（旧版回退 `astrbot_config`）；统一 Webhook 回调地址改用平台 `webhook_config` / `WebhookConfig` 快照（旧版回退私有 helper）；实现 `Platform.create_event` 以支持 `StarTools.create_event` 等注入消息路径返回 `MatrixPlatformEvent`；流式发送改用新版 `_record_streaming_send()` 统计并遵循原生流式语义；迁移到 `astrbot.api.platform`、`filter.PermissionType` 等公开导入。
+- **回归测试**：补充新版 `WebhookConfig` 快照与流式发送统计路径测试，全量单元测试 `576 passed (skipped=1)` 通过。
+
 ## 0.5.4 - 2026-12-30
 
 - **修复已安装插件列表重复条目（issue #25）**：将 `MatrixPlugin` 及带装饰器的方法移回根 `main.py`，使类与 handler 的 `__module__` 与 AstrBot 加载路径一致；移除旧的 `@register` 与硬编码版本 `0.3.1`，统一由 `metadata.yaml` 提供元数据，修复与 `metadata.yaml` 0.5.3 条目无法合并的问题。
