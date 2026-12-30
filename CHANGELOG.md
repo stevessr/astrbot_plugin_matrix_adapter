@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.4 - 2026-12-30
+
+- **修复已安装插件列表重复条目（issue #25）**：将 `MatrixPlugin` 及带装饰器的方法移回根 `main.py`，使类与 handler 的 `__module__` 与 AstrBot 加载路径一致；移除旧的 `@register` 与硬编码版本 `0.3.1`，统一由 `metadata.yaml` 提供元数据，修复与 `metadata.yaml` 0.5.3 条目无法合并的问题。
+- **提取公共注册流程**：新增 `adapter/registration.py`，集中提供插件配置初始化、字段元数据、i18n 资源加载与平台适配器加载；插件入口与 `MatrixPlatformAdapter` 注册共用同一套流程，并移除 `initialize_plugin` 中重复的字段元数据读取。
+- **AstrBot 版本要求**：AstrBot v3.5.20 起插件注册改为 `Star` 子类自动发现（`__init_subclass__`），v3.5.21 修复注册表处理；插件元数据现使用 v4.30.0 支持的 `category`/`links` 等字段，`astrbot_version` 更新为 `>=4.30.0`。
+- **回归测试**：新增 `tests/unit/test_plugin_entrypoint.py`，模拟 AstrBot 注册流程，验证仅登记一条 Star 记录、入口与 handler 模块路径一致、注册版本与 `metadata.yaml` 一致。
+
 ## 0.5.3 - 2026-12-29
 
 - **跨用户设备验证对齐与静态安全清理**：跨用户验证支持通告 QR 方式与 `ready_for_qr_scan`，跨用户 SAS MAC 纳入 `master_key` 并在验证 `their_mac` 后再执行 TOFU 钉扎与 `verify_user`；`_handle_start` 增加前置状态守卫并避免覆盖 `their_commitment`；`_device_trusts_master_key` 改为真实 Ed25519 签名校验；移除 `__import__("time")` 与未使用的 `M_KEY_VERIFICATION_CANCEL`（全仓静态核查通过）。
